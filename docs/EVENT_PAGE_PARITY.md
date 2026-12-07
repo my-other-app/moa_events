@@ -112,6 +112,10 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G71 | W3.3 "New events in Kochi" alert box | No alerts API (G53, G62). |
 | G72 | W3.3 "Also within 2 hours" | No travel-time data (G65); "Events in other cities" is kept, now with a "Nearby" eyebrow. |
 | G73 | W3.3 "About events in Kochi" questions | No per-city facts to answer them truthfully. |
+| G74 | W4 event-type landing pages ("Hackathons" hub, "Hackathons in Kochi") | Not built. The API's categories have no slugs to make stable addresses from, so /events?category=… with its heading does this job meanwhile. Needs the backend to give categories slugs. |
+| G75 | W5.2 "People who talk about AI here" (speakers for a topic) | No API lists speakers by topic. |
+| G76 | W5.2 "New AI & data events" alert box | No alerts API (G53). |
+| G77 | W5.1 topics index | The existing coloured topic cards are kept (now in dark too); not redrawn from the frame. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -275,3 +279,11 @@ W2.3 (no results) is the existing empty state with "Clear search and filters".
 | Dark | `[data-dark]` on the city pages; the "Free" picture pill stays dark-on-white |
 
 W3.4 (few events) is the same page with fewer cards, or the existing empty state.
+
+## W5 · Topics
+
+| Design piece | Where |
+| --- | --- |
+| Plain head: breadcrumb, "Development events", the line, counts and RSS; no wash or mark | topicspage.jsx, topics.css "W5" block |
+| "All" lime with a tick, three-across cards, "Clubs that run … events" and "More topics" with eyebrows | same |
+| Dark | `[data-dark]` on /topics and every topic page |

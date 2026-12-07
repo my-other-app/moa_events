@@ -240,7 +240,7 @@ describe("a topic's page", () => {
         </Routes>
       </MemoryRouter>
     );
-    expect(screen.getByRole("heading", { level: 1, name: "Development" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Development events" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toHaveTextContent("HomeTopicsDevelopment");
     expect(screen.getByRole("link", { name: "Arts" })).toHaveAttribute("href", "/topics/arts");
 

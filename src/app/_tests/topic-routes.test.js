@@ -169,7 +169,7 @@ describe("/topics/{slug}", () => {
 
   it("is the topic, its interests as links, its events and clubs, read for nobody and everywhere", async () => {
     const out = await render("development");
-    expect(out).toContain("<h1>Development</h1>");
+    expect(out).toContain("<h1>Development events</h1>");
     for (const words of [
       "Build things for the web",
       "12 upcoming events · 30 clubs",
@@ -179,7 +179,7 @@ describe("/topics/{slug}", () => {
       "Event 1",
       "Event 2",
       'href="/clubs?topic=development"',
-      "Development clubs",
+      "Clubs that run Development events",
       "Circuit Society",
       'href="/topics/arts"',
       'href="/topics/development/rss.xml"',
@@ -260,7 +260,7 @@ describe("/topics/{slug}", () => {
   it("is still the topic's page when only the list has it (no /interests/topics/{slug} yet)", async () => {
     mode = "list";
     const out = await render("development");
-    expect(out).toContain("<h1>Development</h1>");
+    expect(out).toContain("<h1>Development events</h1>");
     expect(out).not.toContain("upcoming events ·");
   });
 

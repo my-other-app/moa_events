@@ -339,3 +339,25 @@ a.ep-chip--topic:hover {
   font-size: 13px;
   color: var(--dc-muted);
 }
+
+/* ---------- W5 topic page: a plain head as in the design, no wash ---------- */
+.tp--page .tp-hero {
+  display: block;
+  margin: 8px 0 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tp--page .tp-hero .tp-mark {
+  display: none;
+}
+.tp--page .tp-hero .tp-lede {
+  margin-top: 16px;
+  max-width: 720px;
+}
+.tp .dc-chipbtn.is-on {
+  background: var(--dc-accent);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .tp-card {
+  background: var(--dc-bg);
+}

@@ -50,7 +50,7 @@ function TopicCard({ topic }) {
  */
 export function TopicsView({ topics }) {
   return (
-    <div className="dc-wrap tp">
+    <div className="dc-wrap tp" data-dark="">
       <header className="dc-findhead tp-head">
         <h1>Topics</h1>
         <p className="tp-lede">Find events and clubs by what you&rsquo;re into: pick a topic, then narrow it down by interest.</p>
@@ -100,12 +100,12 @@ export function TopicView({ data, others = [] }) {
 
   return (
     <Finder path={path} filters={filters}>
-      <div className="dc-wrap tp" style={topicTone(topic)}>
+      <div className="dc-wrap tp tp--page" style={topicTone(topic)} data-dark="">
         <Crumbs topic={topic} />
         <header className="tp-hero">
           <TopicMark topic={topic} size={64} />
           <div className="tp-hero-text">
-            <h1>{topic.name}</h1>
+            <h1>{`${topic.name} events`}</h1>
             {topic.description ? <p className="tp-lede">{topic.description}</p> : null}
             <p className="tp-meta">
               {counts ? <span>{counts}</span> : null}
@@ -119,6 +119,7 @@ export function TopicView({ data, others = [] }) {
         {topic.interests.length ? (
           <div className="dc-chiprow tp-interests" role="group" aria-label={`Interests in ${topic.name}`}>
             <FilterLink className={`dc-chipbtn${interest ? "" : " is-on"}`} href={path} current={!interest}>
+              {interest ? null : <Icon name="check" size={14} />}
               All
             </FilterLink>
             {topic.interests.map((i) => {
@@ -145,7 +146,7 @@ export function TopicView({ data, others = [] }) {
           </div>
           <Results>
             {events.items.length ? (
-              <MoreResults key={topicPagePath(topic, interest?.id)} kind="events" ids={events.items.map((e) => e.id)} total={events.total} capped={events.capped} first={{ cursored: events.cursored, cursor: events.cursor }} noun="events" headingLevel={3}>
+              <MoreResults key={topicPagePath(topic, interest?.id)} kind="events" ids={events.items.map((e) => e.id)} total={events.total} capped={events.capped} first={{ cursored: events.cursored, cursor: events.cursor }} noun="events" headingLevel={3} className="dc-grid">
                 {events.items.map((e) => (
                   <EventCard key={e.id} event={e} headingLevel={3} />
                 ))}
@@ -166,8 +167,8 @@ export function TopicView({ data, others = [] }) {
         </section>
 
         {clubs && clubs.items.length ? (
-          <Section id="clubs" title={`${what} clubs`} sub={`Clubs into ${what} on MyOtherApp`} seeAll={clubsLink}>
-            <div className="dc-grid dc-grid--4">
+          <Section id="clubs" eyebrow="Clubs" title={`Clubs that run ${what} events`} sub={`Clubs into ${what} on MyOtherApp`} seeAll={clubsLink}>
+            <div className="dc-grid">
               {clubs.items.map((c) => (
                 <ClubCard key={c.slug || c.id} club={c} headingLevel={3} />
               ))}
@@ -176,7 +177,7 @@ export function TopicView({ data, others = [] }) {
         ) : null}
 
         {others.length ? (
-          <Section id="more-topics" title="More topics" seeAll="/topics">
+          <Section id="more-topics" eyebrow="Topics" title="More topics" seeAll="/topics">
             <TopicChips topics={others} className="tp-chips tp-chips--wide" />
           </Section>
         ) : null}
