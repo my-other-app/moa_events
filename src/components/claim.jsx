@@ -394,7 +394,7 @@ function OfferForm({ offer, token, onOutcome }) {
           <PayNote problem={problem} className="cl-problem" />
 
           <div className="cl-actions">
-            <button type="submit" className="dc-btn" disabled={busy}>
+            <button type="submit" className="dc-btn dc-btn--accent" disabled={busy}>
               {busy && phase !== "declining" ? (
                 <>
                   <Spinner />

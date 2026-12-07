@@ -481,7 +481,7 @@ function CommentBox({ onPosted }) {
             <span className="dc-sr">{`${plural(COMMENT_MAX - draft.length, "character")} left`}</span>
           </span>
         ) : null}
-        <button type="submit" className="dc-btn dc-btn--sm" disabled={!words || sending}>
+        <button type="submit" className="dc-btn dc-btn--accent dc-btn--sm" disabled={!words || sending}>
           {sending ? "Posting…" : "Post"}
         </button>
       </div>

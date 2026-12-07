@@ -253,7 +253,7 @@ export function FormNote({ problem, calm = false, children = null }) {
 /** The form's one action. Stays focusable while busy (aria-disabled), so focus never drops to the page. */
 export function Submit({ busy, busyLabel, children }) {
   return (
-    <button type="submit" className="dc-btn dc-btn--block ac-submit" aria-disabled={busy || undefined} aria-busy={busy || undefined}>
+    <button type="submit" className="dc-btn dc-btn--accent dc-btn--block ac-submit" aria-disabled={busy || undefined} aria-busy={busy || undefined}>
       {busy ? (
         <>
           <span className="ac-spin ac-spin--light" aria-hidden="true" />

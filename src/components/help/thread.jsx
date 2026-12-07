@@ -147,7 +147,7 @@ function Reply({ id, onSent }) {
       {looksLikeCard(message) ? <SecretsNote card /> : <SecretsNote />}
       <Attachments files={files} onChange={setFiles} disabled={busy} id="hp-reply-files" />
       <div className="hp-actions">
-        <button type="submit" className="dc-btn" disabled={busy}>
+        <button type="submit" className="dc-btn dc-btn--accent" disabled={busy}>
           {busy ? (
             <>
               <Spinner />
@@ -221,7 +221,7 @@ export function SurveyBox({ send, initial = null, onDone }) {
         </p>
       ) : null}
       <div className="hp-actions">
-        <button type="submit" className="dc-btn" disabled={busy}>
+        <button type="submit" className="dc-btn dc-btn--accent" disabled={busy}>
           {busy ? (
             <>
               <Spinner />
@@ -288,7 +288,7 @@ export default function RequestThread({ id }) {
         <p className="rg-closed-text">Your requests and our replies are kept with your account. Sign in with the account you asked from.</p>
         <div className="rg-closed-actions">
           {auth.enabled ? (
-            <button type="button" className="dc-btn" onClick={() => auth.openSignIn({ reason: "help" })}>
+            <button type="button" className="dc-btn dc-btn--accent" onClick={() => auth.openSignIn({ reason: "help" })}>
               Sign in
             </button>
           ) : null}

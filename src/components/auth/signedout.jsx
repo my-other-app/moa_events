@@ -28,7 +28,7 @@ export default function SignedOutNotice({ reason, onSignIn, onDismiss }) {
             Open the clubs dashboard
           </a>
         ) : null}
-        <button type="button" className="dc-btn dc-btn--sm" onClick={onSignIn}>
+        <button type="button" className="dc-btn dc-btn--accent dc-btn--sm" onClick={onSignIn}>
           Sign in
         </button>
         <button type="button" className="dc-iconbtn" aria-label="Dismiss" onClick={onDismiss}>

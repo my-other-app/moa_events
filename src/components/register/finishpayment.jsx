@@ -110,7 +110,7 @@ export function Spinner() {
  * The button itself, with what went wrong under it. `label` names it for a
  * screen reader when several are on one page ("Finish payment for Hack Night").
  */
-export function FinishPaymentButton({ eventId, registrationId = null, className = "dc-btn", label = null, onPaid, onOldServer }) {
+export function FinishPaymentButton({ eventId, registrationId = null, className = "dc-btn dc-btn--accent", label = null, onPaid, onOldServer }) {
   const { busy, problem, pay } = useFinishPayment({ eventId, registrationId, onPaid, onOldServer });
   return (
     <>

@@ -71,7 +71,7 @@ export function CodeEntry({ onSubmit, lockedLine = null, disabled = false, hint 
           aria-invalid={line?.tone === "bad" ? true : undefined}
           aria-describedby={[hint && !line ? `${id}-hint` : null, `${id}-said`].filter(Boolean).join(" ")}
         />
-        <button type="submit" className="dc-btn dc-btn--sm qs-code-go" disabled={off || busy}>
+        <button type="submit" className="dc-btn dc-btn--accent dc-btn--sm qs-code-go" disabled={off || busy}>
           {busy ? "Checking…" : "Check"}
         </button>
       </div>

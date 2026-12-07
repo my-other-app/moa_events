@@ -330,7 +330,7 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
           </p>
         );
         actions = (
-          <Link className="dc-btn" href={`/claim/${encodeURIComponent(request.pay.claimToken)}`}>
+          <Link className="dc-btn dc-btn--accent" href={`/claim/${encodeURIComponent(request.pay.claimToken)}`}>
             {amount ? `Pay ${amount}` : "Pay now"}
           </Link>
         );

@@ -216,7 +216,7 @@ function AwaitingActions({ eventId, onPaid }) {
   if (signedIn) {
     return (
       <>
-        <button type="button" className="dc-btn dc-btn--sm" onClick={pay} disabled={busy}>
+        <button type="button" className="dc-btn dc-btn--accent dc-btn--sm" onClick={pay} disabled={busy}>
           {busy ? (
             <>
               <Spinner />
@@ -233,7 +233,7 @@ function AwaitingActions({ eventId, onPaid }) {
   return (
     <>
       {auth.enabled ? (
-        <button type="button" className="dc-btn dc-btn--sm" onClick={() => auth.openSignIn({ reason: "register" })}>
+        <button type="button" className="dc-btn dc-btn--accent dc-btn--sm" onClick={() => auth.openSignIn({ reason: "register" })}>
           Sign in to finish payment
         </button>
       ) : null}
@@ -288,7 +288,7 @@ function Problem({ problem, event, signedIn, onRetry, onChangeEmail, onSignIn, o
     tone = "calm";
     title = "Sign in again";
     actions = onSignIn ? (
-      <button type="button" className="dc-btn dc-btn--sm" onClick={onSignIn}>
+      <button type="button" className="dc-btn dc-btn--accent dc-btn--sm" onClick={onSignIn}>
         Sign in
       </button>
     ) : null;

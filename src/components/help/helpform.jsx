@@ -365,7 +365,7 @@ export function HelpForm({ topics: initialTopics = null }) {
         </p>
       ) : null}
       <div className="hp-actions">
-        <button type="submit" className="dc-btn" disabled={busy}>
+        <button type="submit" className="dc-btn dc-btn--accent" disabled={busy}>
           {busy ? (
             <>
               <Spinner />

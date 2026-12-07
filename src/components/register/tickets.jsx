@@ -584,7 +584,7 @@ export function WaitlistJoin({ eventId, types, typeId: firstType = null, account
       <div className="wl-join-actions">
         {/* The server says the club reviews every registration here: there is nothing to join, so no button to try again. */}
         {problem?.kind === "approval" ? null : (
-          <button type="button" className="dc-btn dc-btn--sm" onClick={submit} disabled={busy}>
+          <button type="button" className="dc-btn dc-btn--accent dc-btn--sm" onClick={submit} disabled={busy}>
             {busy ? (
               <>
                 <Spinner />

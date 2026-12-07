@@ -174,7 +174,7 @@ function Editor({ profile, onSaved }) {
         </p>
       ) : null}
       <div className="sp-edit-actions">
-        <button type="submit" className="dc-btn" disabled={busy}>
+        <button type="submit" className="dc-btn dc-btn--accent" disabled={busy}>
           {busy ? (
             <>
               <Spinner />
@@ -232,7 +232,7 @@ export default function MySpeakerProfile() {
         <p className="rg-closed-text">Use the account you claimed your profile with.</p>
         <div className="rg-closed-actions">
           {auth.enabled ? (
-            <button type="button" className="dc-btn" onClick={() => auth.openSignIn({ reason: "speaker" })}>
+            <button type="button" className="dc-btn dc-btn--accent" onClick={() => auth.openSignIn({ reason: "speaker" })}>
               Sign in
             </button>
           ) : null}

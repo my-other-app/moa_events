@@ -162,7 +162,7 @@ function SignInPrompt({ icon, title, text, reason }) {
       <h1>{title}</h1>
       <p>{text}</p>
       <div className="me-prompt-actions">
-        <button type="button" className="dc-btn" onClick={() => auth.openSignIn({ reason })}>
+        <button type="button" className="dc-btn dc-btn--accent" onClick={() => auth.openSignIn({ reason })}>
           Sign in
         </button>
         <Link className="dc-btn dc-btn--ghost" href="/events">
@@ -365,7 +365,7 @@ function RequestRow({ request }) {
         </div>
         <div className="me-ticket-actions">
           {pay ? (
-            <Link className="dc-btn dc-btn--sm" href={`/claim/${encodeURIComponent(pay.claimToken)}`} aria-label={`${payLabel} for ${e.name}`}>
+            <Link className="dc-btn dc-btn--accent dc-btn--sm" href={`/claim/${encodeURIComponent(pay.claimToken)}`} aria-label={`${payLabel} for ${e.name}`}>
               {payLabel}
             </Link>
           ) : null}

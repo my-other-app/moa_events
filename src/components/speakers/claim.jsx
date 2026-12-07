@@ -177,7 +177,7 @@ export default function SpeakerClaim({ token }) {
           ) : null}
           <div className="rg-closed-actions">
             {!auth.ready ? null : signedIn ? (
-              <button type="button" className="dc-btn" onClick={claim} disabled={busy}>
+              <button type="button" className="dc-btn dc-btn--accent" onClick={claim} disabled={busy}>
                 {busy ? (
                   <>
                     <Spinner />
@@ -188,7 +188,7 @@ export default function SpeakerClaim({ token }) {
                 )}
               </button>
             ) : auth.enabled ? (
-              <button type="button" className="dc-btn" onClick={() => auth.openSignIn({ reason: "speaker", onDone: () => claim() })}>
+              <button type="button" className="dc-btn dc-btn--accent" onClick={() => auth.openSignIn({ reason: "speaker", onDone: () => claim() })}>
                 Sign in to claim
               </button>
             ) : (
