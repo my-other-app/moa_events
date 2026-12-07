@@ -46,7 +46,10 @@ describe("downloading the ticket as a PDF", () => {
     page();
     fireEvent.click(screen.getByRole("button", { name: "Download" }));
     await waitFor(() => expect(made.pdfs).toHaveLength(1));
-    expect(html2canvas).toHaveBeenCalledWith(document.getElementById("ticket"), { scale: 2 });
+    expect(html2canvas).toHaveBeenCalledWith(
+      document.getElementById("ticket"),
+      expect.objectContaining({ scale: 2, backgroundColor: "#ffffff", onclone: expect.any(Function) }),
+    );
     expect(drawn.toDataURL).toHaveBeenCalledWith("image/png");
     const [pdf] = made.pdfs;
     expect(pdf.options).toEqual({ orientation: "portrait", unit: "px", format: [900, 1400] });

@@ -19,7 +19,16 @@ const Download = ({ inline = false }) => {
     setState("busy");
     try {
       const [{ default: html2canvas }, { default: JsPDF }] = await Promise.all([import("html2canvas"), import("jspdf")]);
-      const canvas = await html2canvas(ticketElement, { scale: 2 });
+      // Always the light ticket, whatever theme the page is in: the copy
+      // html2canvas draws from drops the dark theme (the page itself keeps it).
+      const canvas = await html2canvas(ticketElement, {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        onclone: (doc) => {
+          doc.documentElement.removeAttribute("data-theme");
+          doc.documentElement.style.colorScheme = "light";
+        },
+      });
       const imgData = canvas.toDataURL("image/png");
       const pdf = new JsPDF({
         orientation: "portrait",
