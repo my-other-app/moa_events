@@ -82,13 +82,10 @@ describe("the home hero", () => {
     // The live one is also one tap from the headline.
     expect(screen.getByRole("link", { name: /Live now/ })).toHaveAttribute("href", "/2");
 
-    // Categories, busiest first.
-    const cats = within(screen.getByRole("navigation", { name: "Browse by category" })).getAllByRole("link");
-    expect(cats.map((a) => a.getAttribute("href"))).toEqual(["/events?category=1", "/events?category=2"]);
-    expect(cats[0]).toHaveTextContent("Workshop6");
-
-    expect(screen.getByText("upcoming events", { exact: false })).toBeInTheDocument();
-    expect(screen.getByText("cities")).toBeInTheDocument();
+    // The categories have their own section now (homesections.jsx); the hero keeps the eyebrow and no counts.
+    expect(screen.getByText("Events and clubs near you")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Browse by category" })).toBeNull();
+    expect(screen.queryByText("upcoming events", { exact: false })).toBeNull();
     // The place is the visitor's, filled in by the island.
     expect(screen.getByText("Anywhere")).toBeInTheDocument();
     expect(await screen.findByText("Near Pune")).toBeInTheDocument();

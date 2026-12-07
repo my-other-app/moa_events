@@ -80,7 +80,7 @@ export function NearEvents() {
   if (!near.near.length || !placed(near.where)) return null;
   const city = near.where.city;
   return (
-    <Section id="near" title={`Events near ${city || "you"}`} seeAll={`/events?sort=distance&near=${encodeURIComponent(nearParam(near.where))}`}>
+    <Section id="near" className="hm-band hm-band--subtle" eyebrow="Near you" title={`Happening near ${city || "you"}`} seeAll={`/events?sort=distance&near=${encodeURIComponent(nearParam(near.where))}`}>
       <EventRail events={near.near} limit={RAIL} />
     </Section>
   );
@@ -101,12 +101,12 @@ export function NearClubs({ clubs }) {
   return (
     <>
       {shown.length ? (
-        <Section id="clubs" title={local.length ? `Clubs near ${where}` : "Popular clubs"} seeAll="/clubs">
+        <Section id="clubs" className="hm-band" eyebrow="Clubs" title={local.length ? `Clubs near ${where}` : "Popular clubs"} sub="Follow a club to hear about its next event first" seeAll="/clubs">
           <ClubRail clubs={shown} />
         </Section>
       ) : null}
       {local.length && further.length ? (
-        <Section id="clubs-further" title="Further afield" sub={`Clubs more than ${NEAR_KM} km from ${where}, nearest first`}>
+        <Section id="clubs-further" className="hm-band" title="Further afield" sub={`Clubs more than ${NEAR_KM} km from ${where}, nearest first`}>
           <ClubRail clubs={further} />
         </Section>
       ) : null}

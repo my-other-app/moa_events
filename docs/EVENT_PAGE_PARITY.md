@@ -95,6 +95,11 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G54 | W15.6 Settings, W15.7 Privacy & data (download, delete account) | Not built: no web endpoints for settings, export or deletion; the app and support handle these. |
 | G55 | W15 side column "View public profile" | The web session carries no profile handle, so it can't link to /u/{handle}. |
 | G56 | W15 signed-in view in screenshots | Local sign-in is off (no Google client), so only the signed-out view was shot; the signed-in shell is covered by tests. |
+| G57 | W1.1 hero art: one large drawn cover | The fan of real upcoming events (drawn covers when there are none) is kept: it opens real pages. |
+| G58 | W1.1 "Near me" chip with a tick in the hero | The place is set by the search's "Change"; the chips under it are the busiest cities and Online. |
+| G59 | W1.2 signed-in home: greeting, "Your next event is in 6 days" card, "New from clubs you follow", "Picked for you" | Not built. The home is one static page for everyone. No API gives events from followed clubs or picks for a person. The next-event card could come from /me's ticket list as a browser-only island; that is left for a later pass. |
+| G60 | W1 footer: Partners column (For sponsors, For colleges), Hackathons, Customer stories, Guides, Compare, Careers, Press, Changelog, Refund policy, Grievance officer, social links | The pages don't exist yet (W18–W27), so the links are left out. |
+| G61 | W1.1 type chips include "Online 53" | Online isn't a category in the API; it is a chip under the search, without a count. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -222,3 +227,18 @@ Kept though the design leaves them out: the check's link shown in full with "Che
 | Side column: initials, name, email, vertical tabs (My tickets, Following) with the lime active state | `AccountShell` (me/mepages.jsx), account.css "W15" block |
 | Bebas head, the email moved from "Signed in as" into the side column | same |
 | Dark | `[data-dark]` on the /me roots; prompt icon stays dark on lime |
+
+## W1.1 · Home
+
+| Design piece | Where |
+| --- | --- |
+| Eyebrow "Events and clubs near you", the design's lede, lime search box and button | hero.jsx, discover.css "W1.1" block |
+| City chips under the search (busiest cities, then Online) | `HeroCities` (homesections.jsx) |
+| Eyebrowed section heads (eyebrow, Bebas 36, line, teal "See all →"), full-width bands, pale grey ones | `Section` `eyebrow` (bits.jsx), `HomeHead`/`HomeBand` |
+| "Happening near X", "Happening this week", Popular clubs with their line | homeislands.jsx, homepage.jsx |
+| Browse by type, with counts | `BrowseTypes` |
+| Find events in your city: tiles with state and count, "All cities →" | `CityTiles` (getCitySummaries on the home page) |
+| How it works, the ink band for clubs (Start a club → sign-up with the Pro trial, See pricing), Good to know | `HowItWorks`, `ForOrganisers`, `HomeFaq` |
+| Dark | `[data-dark]` on the home; lime "Show up." words, dark search, cards and bands |
+
+Left out: the hero's counts line (the design has none). "Your ticket works offline" isn't claimed in the steps while the owner decides (G23).

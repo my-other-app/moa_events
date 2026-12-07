@@ -5,6 +5,7 @@ import { EventRail } from "./eventcard";
 import { ThreadCard } from "./threadcard";
 import { HomeHero } from "./hero";
 import { NearClubs, NearEvents, NearYou } from "./homeislands";
+import { BrowseTypes, CityTiles, ForOrganisers, HomeFaq, HowItWorks } from "./homesections";
 
 function AppBand() {
   return (
@@ -32,11 +33,11 @@ function AppBand() {
  * in it. What is about the reader — where they are, the events near them,
  * the clubs nearest them, the search — are the islands in homeislands.jsx.
  */
-export function HomeView({ data }) {
+export function HomeView({ data, cities = [] }) {
   return (
     <NearYou>
-      <div className="dc-wrap">
-        <HomeHero data={data} />
+      <div className="dc-wrap hm" data-dark="">
+        <HomeHero data={data} cities={cities} />
 
         <NearEvents />
 
@@ -51,27 +52,31 @@ export function HomeView({ data }) {
         ) : null}
 
         {data.this_week.length ? (
-          <Section id="this-week" title="This week" seeAll="/events?when=this_week">
+          <Section id="this-week" className="hm-band" eyebrow="This week" title="Happening this week" sub="Free and paid events in the next 7 days" seeAll="/events?when=this_week">
             <EventRail events={data.this_week} />
           </Section>
         ) : null}
 
+        <BrowseTypes categories={data.categories} />
+
+        <CityTiles cities={cities} />
+
         <NearClubs clubs={data.clubs.slice(0, 8)} />
 
         {data.online.length ? (
-          <Section id="online" title="Online events" seeAll="/events?type=online">
+          <Section id="online" className="hm-band" eyebrow="Online" title="Online events" seeAll="/events?type=online">
             <EventRail events={data.online} />
           </Section>
         ) : null}
 
         {data.popular.length ? (
-          <Section id="popular" title="Popular" seeAll="/events?sort=popular">
+          <Section id="popular" className="hm-band" eyebrow="Filling up" title="Popular" seeAll="/events?sort=popular">
             <EventRail events={data.popular} />
           </Section>
         ) : null}
 
         {data.threads.length ? (
-          <Section id="threads" title="From the clubs" sub="The latest posts and polls from clubs on MyOtherApp" seeAll="/threads">
+          <Section id="threads" className="hm-band" eyebrow="Threads" title="From the clubs" sub="The latest posts and polls from clubs on MyOtherApp" seeAll="/threads">
             <div className="dc-threads dc-threads--cols">
               {data.threads.slice(0, 6).map((t) => (
                 <ThreadCard key={t.id} thread={t} />
@@ -79,6 +84,12 @@ export function HomeView({ data }) {
             </div>
           </Section>
         ) : null}
+
+        <HowItWorks />
+
+        <ForOrganisers />
+
+        <HomeFaq />
 
         <AppBand />
       </div>

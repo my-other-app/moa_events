@@ -28,12 +28,13 @@ export function Avatar({ name, src, size = 32, alt = "" }) {
 }
 
 /** A titled block on a page, with an optional "See all". */
-export function Section({ id, title, sub, seeAll, children, className = "" }) {
+export function Section({ id, title, sub, seeAll, children, className = "", eyebrow = null }) {
   const headingId = `${id}-title`;
   return (
     <section id={id} className={`dc-section ${className}`} aria-labelledby={headingId}>
       <div className="dc-section-head">
         <div>
+          {eyebrow ? <p className="dc-section-eyebrow">{eyebrow}</p> : null}
           <h2 className="dc-section-title" id={headingId}>
             {title}
           </h2>

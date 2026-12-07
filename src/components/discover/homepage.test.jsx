@@ -66,16 +66,16 @@ afterEach(() => vi.unstubAllGlobals());
 describe("the home page", () => {
   it("shows what's on for everyone, a section only when it has something", async () => {
     show(everyone({ online: [] }));
-    for (const name of ["This week", "Popular clubs", "Popular", "From the clubs"]) expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+    for (const name of ["Happening this week", "Popular clubs", "Popular", "From the clubs", "From finding to showing up", "Good to know"]) expect(screen.getByRole("heading", { name })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Online events" })).toBeNull();
-    expect(screen.getByRole("link", { name: "See all: This week" })).toHaveAttribute("href", "/events?when=this_week");
+    expect(screen.getByRole("link", { name: "See all: Happening this week" })).toHaveAttribute("href", "/events?when=this_week");
     expect(screen.getByRole("link", { name: "See all: Popular" })).toHaveAttribute("href", "/events?sort=popular");
     // Every picture on a stable address, never an expiring link.
     expect(within(screen.getByRole("heading", { name: "From the clubs" }).closest("section")).getByRole("link", { name: "Club 5" })).toHaveAttribute("href", "/clubs/club-5");
     // Near you: placed by nothing here, so nothing shows once the answer is in.
     await waitFor(() => expect(nearFetch).toHaveBeenCalledWith("/api/near", expect.anything()));
     await waitFor(() => expect(screen.queryByLabelText("Finding events near you")).toBeNull());
-    expect(screen.queryByRole("heading", { name: /Events near/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /Happening near/ })).toBeNull();
     expect(screen.queryByText(/km away/)).toBeNull();
   });
 
@@ -88,8 +88,8 @@ describe("the home page", () => {
     show();
     // A skeleton holds the place while it is asked.
     expect(screen.getByLabelText("Finding events near you")).toHaveAttribute("aria-busy", "true");
-    expect(await screen.findByRole("heading", { name: "Events near Pune" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See all: Events near Pune" })).toHaveAttribute("href", "/events?sort=distance&near=18.52%2C73.86");
+    expect(await screen.findByRole("heading", { name: "Happening near Pune" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See all: Happening near Pune" })).toHaveAttribute("href", "/events?sort=distance&near=18.52%2C73.86");
     expect(screen.getByText("· 2.5 km away")).toBeInTheDocument();
     const clubs = screen.getByRole("heading", { name: "Clubs near Pune" }).closest("section");
     expect(within(clubs).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Club 7", "Club 5"]);
@@ -134,14 +134,14 @@ describe("the home page", () => {
     show();
     await screen.findByText("Near Pune");
     expect(screen.getByRole("heading", { name: "Popular clubs" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /Events near/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /Happening near/ })).toBeNull();
   });
 
   it("asks with the place kept in this browser, and again when a place is shared", async () => {
     localStorage.setItem("moa.where", JSON.stringify({ lat: 18.52, lng: 73.86 }));
     answers = (url) => (url.includes("lat=") ? { where: { lat: 18.52, lng: 73.86, source: "browser" }, near: [event(1)], clubs: [] } : NOWHERE);
     show();
-    expect(await screen.findByRole("heading", { name: "Events near you" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Happening near you" })).toBeInTheDocument();
     expect(nearFetch).toHaveBeenCalledTimes(1);
     expect(nearFetch).toHaveBeenCalledWith("/api/near?lat=18.52&lng=73.86", expect.anything());
 
@@ -176,7 +176,7 @@ describe("the home page", () => {
     answers = new TypeError("offline");
     show();
     await waitFor(() => expect(screen.queryByLabelText("Finding events near you")).toBeNull());
-    expect(screen.queryByRole("heading", { name: /Events near/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /Happening near/ })).toBeNull();
     expect(screen.getByRole("heading", { name: "Popular clubs" })).toBeInTheDocument();
   });
 
@@ -204,7 +204,7 @@ describe("the home page", () => {
     // On the server: everything but near you, which is a skeleton.
     expect(html).toContain("This week");
     expect(html).toContain('aria-label="Finding events near you"');
-    expect(html).not.toMatch(/Events near/);
+    expect(html).not.toMatch(/Happening near/);
     expect(problems.filter((p) => /hydrat|did not match|mismatch/i.test(p))).toEqual([]);
     // In the browser, once hydrated: one question, with the kept place.
     await waitFor(() => expect(nearFetch).toHaveBeenCalledTimes(1));

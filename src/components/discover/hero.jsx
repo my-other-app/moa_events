@@ -1,5 +1,5 @@
 import { Link } from "@/lib/router";
-import { formatCount, formatWhen, imageUrl } from "@/utils/format";
+import { formatWhen, imageUrl } from "@/utils/format";
 import { coverFields, eventHref, heroPicks } from "@/utils/cover";
 import { eventHosts, hostsShort } from "@/utils/hosts";
 import { sizeFor } from "@/utils/pictures";
@@ -7,9 +7,9 @@ import { Avatar, PosterImg } from "./bits";
 import { DateBadge, EventCover } from "./cover";
 import { HostFaces } from "./hosts";
 import { HeroSearch } from "./homeislands";
+import { HeroCities } from "./homesections";
 import Icon from "./icons";
 
-const CHIPS = 8;
 /** The widest a fan tile's poster is drawn (--fan-w in styles/cards-hero.css). */
 const FAN_POSTER_W = 216;
 
@@ -72,45 +72,15 @@ function Fan({ events }) {
   );
 }
 
-/** Upcoming events, clubs and cities, with a few of the clubs' faces. */
-function Stats({ stats, clubs }) {
-  if (!stats || !(stats.upcoming_events > 0 || stats.clubs > 0)) return null;
-  const faces = clubs.filter((c) => c.logo).slice(0, 4);
-  return (
-    <p className="dc-hero2-stats">
-      {faces.length ? (
-        <span className="dc-hero2-faces" aria-hidden="true">
-          {faces.map((c) => (
-            <Avatar key={c.slug || c.id} name={c.name} src={c.logo} size={30} />
-          ))}
-        </span>
-      ) : null}
-      <span className="dc-hero2-stat">
-        <strong>{formatCount(stats.upcoming_events)}</strong> upcoming {stats.upcoming_events === 1 ? "event" : "events"}
-      </span>
-      <span className="dc-hero2-stat">
-        <strong>{formatCount(stats.clubs)}</strong> {stats.clubs === 1 ? "club" : "clubs"}
-      </span>
-      {stats.cities > 1 ? (
-        <span className="dc-hero2-stat">
-          <strong>{formatCount(stats.cities)}</strong> cities
-        </span>
-      ) : null}
-    </p>
-  );
-}
-
 /**
  * The front of the site: what this is in one line, a search for what and
  * where, the categories one tap away, and a fan of real events coming up
  * that open straight into their pages. Rendered on the server from the
  * home page's data; the search (and its place) is the island.
  */
-export function HomeHero({ data = null }) {
+export function HomeHero({ data = null, cities = [] }) {
   const events = heroPicks(data, 3);
   const live = events.find((e) => e.status === "live");
-  const categories = [...(data?.categories || [])].sort((a, b) => b.upcoming - a.upcoming);
-  const shown = categories.slice(0, CHIPS);
 
   return (
     <section className="dc-hero2" aria-labelledby="dc-hero-title">
@@ -123,36 +93,15 @@ export function HomeHero({ data = null }) {
             <Icon name="arrowRight" size={14} />
           </Link>
         ) : null}
+        <p className="hm-eyebrow">Events and clubs near you</p>
         <h1 id="dc-hero-title" className="dc-hero2-title">
           <span>Find your people.</span> <span className="dc-hl">Show up.</span>
         </h1>
-        <p className="dc-hero2-lede">Hackathons, workshops and meetups from the student clubs around you — find one this week and grab a spot in a tap.</p>
+        <p className="dc-hero2-lede">Hackathons, workshops and meetups run by student and tech clubs across India. Free to browse, one tap to register.</p>
 
         <HeroSearch />
 
-        {shown.length ? (
-          <nav className="dc-hero2-cats" aria-label="Browse by category">
-            <ul>
-              {shown.map((c) => (
-                <li key={c.id}>
-                  <Link className="dc-hero2-cat" to={`/events?category=${encodeURIComponent(c.id)}`}>
-                    {c.name}
-                    {c.upcoming > 0 ? <small>{formatCount(c.upcoming)}</small> : null}
-                  </Link>
-                </li>
-              ))}
-              {categories.length > CHIPS ? (
-                <li>
-                  <Link className="dc-hero2-cat dc-hero2-cat--more" to="/events">
-                    All events <Icon name="arrowRight" size={14} />
-                  </Link>
-                </li>
-              ) : null}
-            </ul>
-          </nav>
-        ) : null}
-
-        <Stats stats={data?.stats} clubs={data?.clubs || []} />
+        <HeroCities cities={cities} />
       </div>
 
       <div className="dc-hero2-visual">
