@@ -94,7 +94,7 @@
   padding: 8px;
   border: 1px solid var(--dc-line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--dc-bg);
   box-shadow: var(--dc-shadow);
 }
 .ac-menu-who {
@@ -383,7 +383,7 @@
 /* ---------- follow ---------- */
 
 .dc-btn.ac-follow.is-on {
-  background: #fff;
+  background: var(--dc-bg);
   color: var(--dc-ink);
   box-shadow: inset 0 0 0 1px var(--dc-line);
 }
@@ -494,7 +494,7 @@
   padding: 12px 14px;
   border: 1px solid #d1d5db;
   border-radius: 12px;
-  background: #fff;
+  background: var(--dc-bg);
   /* 16px: iPhone doesn't zoom into the box. */
   font-size: 16px;
   line-height: 1.45;
@@ -613,7 +613,7 @@
   grid-template-columns: minmax(0, 1fr);
   border: 1px solid var(--dc-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--dc-bg);
   box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
 }
 .me-ticket-main {
@@ -1050,4 +1050,10 @@
 }
 :root[data-theme="dark"]:has(.dc-page [data-dark]) .ac-sheet .dc-modal-mark {
   filter: invert(1);
+}
+
+/* Dark: the red notes take a dark red (the signed-out bar sits outside the page, so it keys off the root). */
+:root[data-theme="dark"]:has(.dc-page [data-dark]) :is(.ac-note, .ac-signedout) {
+  border-color: #5c2a24;
+  background: #2a1816;
 }
