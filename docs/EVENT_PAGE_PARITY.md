@@ -133,6 +133,9 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G92 | W0.2a full-screen dim behind the suggestions, "Pages" for types ("Hackathons in India") | The list drops under the box without dimming the page; "Pages" are the city pages only (types have no pages, G74). |
 | G93 | W0.3a/b passwordless sign-in ("No password — we email you a 6-digit code", Enter the code) | The API signs people in with Google or an email and password; emailed codes are only for checking an email and resetting a password. The existing sheet is kept, restyled. Needs a backend "email me a sign-in code" endpoint. |
 | G94 | W0.3c "Link or code expired" page | No sign-in links or codes to expire; a wrong or old verification code is said in the sheet. |
+| G95 | W0.5a cookie consent ("With your OK we also measure which pages help") | Not built: the site sets no analytics or advertising cookies (the privacy policy says so), so there is nothing to ask consent for. Owner decision if analytics are ever added. |
+| G96 | W0.5a app banner on first visit | The existing "Get the app" button and dialog are kept; no banner that covers the page on arrival. |
+| G97 | W0.5b one toast style across the site | Each page keeps its own in-place notes and live regions (copy, follow, vote, comment); no shared toast system was added. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -354,3 +357,7 @@ W6.3 (following) is the existing follow state; W6.4 (nothing upcoming) the exist
 | --- | --- |
 | Bebas title, lime primary button, outlined second, "Running a club? Sign in to the club dashboard →" | signinsheet.jsx, account.css "W0.3" block |
 | Dark: the sheet takes the dark tokens when the page under it is dark (it renders outside the page) | account.css |
+
+## W0.4c–d, W0.5 · Offline, maintenance, consent, toasts
+
+Not built, logged: offline and maintenance pages (G32: there is no service worker and no maintenance switch), consent (G95), the first-visit app banner (G96), shared toasts (G97).
