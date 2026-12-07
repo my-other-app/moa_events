@@ -126,7 +126,7 @@ export default function Certificate({ id, result, apiBase = API_BASE_URL }) {
 
   if (state === "revoked") {
     return (
-      <div className="dc-wrap vf-wrap">
+      <div className="dc-wrap vf-wrap" data-dark="">
         <section className="cert-own" aria-labelledby="cert-own-title">
           <Heading title={result.eventName} />
           <div className="vf-result vf-tone--revoked cert-own-missing" role="status">
@@ -156,7 +156,7 @@ export default function Certificate({ id, result, apiBase = API_BASE_URL }) {
   if (state !== "valid") {
     const missing = state === "not_found" || state === "invalid";
     return (
-      <div className="dc-wrap vf-wrap">
+      <div className="dc-wrap vf-wrap" data-dark="">
         <section className="cert-own" aria-labelledby="cert-own-title">
           <Heading />
           {missing ? (
@@ -366,7 +366,7 @@ export function OldCertificateAddress({ ticketId, loadTicket = eventsApi.fetchTi
   }, [ticketId, attempt, loadTicket, canAsk]);
 
   return (
-    <div className="dc-wrap vf-wrap">
+    <div className="dc-wrap vf-wrap" data-dark="">
       <section className="cert-own" aria-labelledby="cert-own-title">
         <Heading />
         {state === "missing" ? (

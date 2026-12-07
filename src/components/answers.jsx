@@ -478,7 +478,7 @@ export default function Answers({ eventId, answerRef, k = "" }) {
 
   return (
     <SitePage>
-      <div className="dc-wrap rg an">{body}</div>
+      <div className="dc-wrap rg an" data-dark="">{body}</div>
     </SitePage>
   );
 }
