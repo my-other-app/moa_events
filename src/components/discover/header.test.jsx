@@ -55,6 +55,8 @@ describe("the header, signing in", () => {
     const sheet = await screen.findByRole("dialog", { name: "Sign in" });
     expect(within(sheet).getByText("Your tickets in one place, on the web and in the app.")).toBeInTheDocument();
     expect(await within(sheet).findByRole("button", { name: "Sign in with Google" })).toBeInTheDocument();
+    // Organisers are pointed to their own sign-in (W0.3).
+    expect(within(sheet).getByRole("link", { name: /Running a club\? Sign in to the club dashboard/ })).toHaveAttribute("href", "https://club-dashboard.myotherapp.in/login");
     fireEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });

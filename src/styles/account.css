@@ -998,3 +998,56 @@
 :root[data-theme="dark"] .me-side .me-tabs a.active {
   background: #23260f;
 }
+
+/* ---------- W0.3 sign-in sheet: Bebas title, lime primary, outlined second, the clubs link ---------- */
+.ac-sheet h2 {
+  font-family: var(--dc-display);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--dc-ink);
+}
+.ac-sheet .dc-btn:not(.dc-btn--ghost):not(.dc-btn--sm) {
+  border: 1px solid #c5cf3a;
+  border-radius: 2px;
+  background: var(--dc-accent);
+  color: #111827;
+}
+.ac-sheet .dc-btn:not(.dc-btn--ghost):not(.dc-btn--sm):hover {
+  background: var(--dc-accent-strong);
+}
+.ac-sheet .dc-btn--ghost:not(.dc-btn--sm) {
+  border-radius: 2px;
+}
+.ac-clubs {
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ep-link-text, #0c7360);
+}
+.ac-clubs:hover {
+  text-decoration: underline;
+}
+/* The sheet opens outside the page: it takes the dark tokens when the page under it is dark. */
+:root[data-theme="dark"]:has(.dc-page [data-dark]) .ac-sheet {
+  --dc-ink: #eef1ee;
+  --dc-text: #a4aba6;
+  --dc-muted: #8a918d;
+  --dc-line: #2a302d;
+  --dc-sunken: #1b201e;
+  --dc-bg: #151918;
+  --ep-link-text: #4fcdb0;
+  background: #181c1b;
+  color: var(--dc-text);
+  color-scheme: dark;
+}
+:root[data-theme="dark"]:has(.dc-page [data-dark]) .ac-sheet .dc-btn--ghost {
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+  border-color: var(--dc-line);
+}
+:root[data-theme="dark"]:has(.dc-page [data-dark]) .ac-sheet .dc-modal-mark {
+  filter: invert(1);
+}

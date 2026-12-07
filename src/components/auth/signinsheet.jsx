@@ -11,6 +11,8 @@ import { ForgotForm, ResetForm, SignInForm, SignUpForm, TotpForm } from "./email
 import { Verified, VerifyEmail } from "./verifyemail";
 import logoIcon from "@/assets/logo-icon.png";
 import { assetSrc } from "@/utils/asset";
+import { CLUBS_URL } from "@/config";
+import { loginUrl } from "@/utils/pricing";
 
 const TITLES = {
   tickets: "Sign in to see your tickets",
@@ -273,6 +275,11 @@ export default function SignInSheet({ open, reason, start = "start", email: type
         <p className="ac-sheet-fine">Use the Google account or email you use in the MyOtherApp app. New here? Either way makes your account — it&rsquo;s free.</p>
       ) : view === "signin" ? (
         <p className="ac-sheet-fine">Use the Google account or email you use in the MyOtherApp app.</p>
+      ) : null}
+      {view === "start" || view === "signin" ? (
+        <a className="ac-clubs" href={loginUrl(CLUBS_URL)}>
+          Running a club? Sign in to the club dashboard →
+        </a>
       ) : null}
       {view === "verified" ? null : (
         <button type="button" className="dc-modal-later" onClick={onClose}>

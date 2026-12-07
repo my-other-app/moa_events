@@ -131,6 +131,8 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G90 | W9 tabs that filter in place | "Events" and "Clubs" open the finders with the same words (where every filter is); "Topics" jumps to its section. |
 | G91 | W0.2b search overlay with an empty box (suggested searches, recent ones) | Not built: the list opens once two characters are typed. Recent searches could be kept in this browser later. |
 | G92 | W0.2a full-screen dim behind the suggestions, "Pages" for types ("Hackathons in India") | The list drops under the box without dimming the page; "Pages" are the city pages only (types have no pages, G74). |
+| G93 | W0.3a/b passwordless sign-in ("No password — we email you a 6-digit code", Enter the code) | The API signs people in with Google or an email and password; emailed codes are only for checking an email and resetting a password. The existing sheet is kept, restyled. Needs a backend "email me a sign-in code" endpoint. |
+| G94 | W0.3c "Link or code expired" page | No sign-in links or codes to expire; a wrong or old verification code is said in the sheet. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -345,3 +347,10 @@ W6.3 (following) is the existing follow state; W6.4 (nothing upcoming) the exist
 | ↑↓ move, Enter opens the chosen one, Esc closes, Enter with none chosen shows every result (/search); the keys line under the list | header.jsx (combobox with aria-activedescendant) |
 | Read 200 ms after typing stops; an older answer never replaces a newer one | `useSuggestions` |
 | Dark | the page's tokens |
+
+## W0.3 · Sign in
+
+| Design piece | Where |
+| --- | --- |
+| Bebas title, lime primary button, outlined second, "Running a club? Sign in to the club dashboard →" | signinsheet.jsx, account.css "W0.3" block |
+| Dark: the sheet takes the dark tokens when the page under it is dark (it renders outside the page) | account.css |
