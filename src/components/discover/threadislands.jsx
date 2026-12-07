@@ -374,7 +374,7 @@ export function ThreadComments({ clubLogo = null }) {
         </p>
       ) : null}
       {talk.list.length ? (
-        <ul>
+        <ul aria-label="Comments">
           {talk.list.map((c) => (
             <li key={c.id} className="dc-comment">
               <Avatar name={c.author.name} src={c.author.is_club ? clubLogo : null} size={32} />

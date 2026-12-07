@@ -125,6 +125,8 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G84 | W7.2 "Register" beside each upcoming talk | Each talk opens its event page, where registering is. |
 | G85 | W7.2 "Slides and recordings" per talk | No slide or recording links in the API. |
 | G86 | W7.2 "Is this you? Claim and edit this profile." | Claiming needs the invite link from the email (/speakers/claim/{token}); there is no public claim request. |
+| G87 | W8.1 feed chips "Near me, Clubs I follow, Polls, Announcements" | The threads API takes no filters; the feed is newest first for everyone. |
+| G88 | W8.1 "Pinned" label and Share on each post | No pinned flag in the API; each post has its own page to share. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -313,3 +315,10 @@ W6.3 (following) is the existing follow state; W6.4 (nothing upcoming) the exist
 | --- | --- |
 | Breadcrumb, eyebrowed sections ("Speaking next / Upcoming talks", "Past talks / Talks they've given", About) | speakerpage.jsx |
 | Dark | `[data-dark]` on the speaker page; talk cards and topic chips on the dark surface |
+
+## W8 · Threads
+
+| Design piece | Where |
+| --- | --- |
+| Breadcrumb (Home › Threads, and › the club on a post), one left column 680 wide | threadspage.jsx, discover.css "W8" block |
+| Dark | `[data-dark]` on the feed, a post and the missing-post page; the comment list is now labelled "Comments" |

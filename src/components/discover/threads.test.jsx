@@ -149,7 +149,7 @@ describe("one post", () => {
     expect(screen.getByText("Kits are in! Pick yours up at Lab 3B.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Comments (2)" })).toBeInTheDocument();
     expect(screen.getByText("Comments couldn’t load just now.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /All posts/ })).toHaveAttribute("href", "/threads");
+    expect(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole("link", { name: "Threads" })).toHaveAttribute("href", "/threads");
   });
 
   it("says when a post is gone", () => {

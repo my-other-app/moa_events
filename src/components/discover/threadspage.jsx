@@ -4,6 +4,7 @@ import { MoreResults } from "./finderislands";
 import { ThreadCard } from "./threadcard";
 import { ThreadActions, ThreadComments, ThreadNote, ThreadPoll, ThreadReader, ThreadsLede } from "./threadislands";
 import Icon from "./icons";
+import { Crumbs } from "./chrome";
 
 /**
  * The clubs' latest posts, newest first: the first page rendered on the
@@ -12,7 +13,8 @@ import Icon from "./icons";
  */
 export function ThreadsView({ page }) {
   return (
-    <div className="dc-wrap dc-wrap--narrow">
+    <div className="dc-wrap th" data-dark="">
+      <Crumbs trail={[["Home", "/"], ["Threads", null]]} />
       <header className="dc-findhead">
         <h1>From the clubs</h1>
         <ThreadsLede />
@@ -49,10 +51,8 @@ export function ThreadView({ thread, comments }) {
   const count = comments ? Math.max(comments.length, 0) : t.comments;
   return (
     <ThreadReader thread={{ id: t.id, likes: t.likes, comments: count, poll: t.poll }} comments={comments}>
-      <div className="dc-wrap dc-wrap--narrow">
-        <Link className="dc-back" to="/threads">
-          <Icon name="arrowLeft" size={16} /> All posts
-        </Link>
+      <div className="dc-wrap th" data-dark="">
+        <Crumbs trail={[["Home", "/"], ["Threads", "/threads"], [t.club.name, null]]} />
         <h1 className="dc-sr">Post from {t.club.name}</h1>
         <ThreadCard thread={t} full headingLevel={2} poll={t.poll ? <ThreadPoll /> : null} actions={<ThreadActions />} />
         <ThreadNote />
@@ -65,10 +65,8 @@ export function ThreadView({ thread, comments }) {
 /** The page for a post that is gone (or never was). */
 export function ThreadMissing() {
   return (
-    <div className="dc-wrap dc-wrap--narrow">
-      <Link className="dc-back" to="/threads">
-        <Icon name="arrowLeft" size={16} /> All posts
-      </Link>
+    <div className="dc-wrap th" data-dark="">
+      <Crumbs trail={[["Home", "/"], ["Threads", "/threads"], ["Post", null]]} />
       <EmptyState as="h1" title="This post is gone" message="It may have been removed by the club, or the link is incomplete.">
         <Link className="dc-btn" to="/threads">
           See the latest posts

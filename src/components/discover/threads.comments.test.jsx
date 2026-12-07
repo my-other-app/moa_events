@@ -88,7 +88,7 @@ const box = () => screen.getByRole("textbox", { name: "Write a comment" });
 const postButton = () => screen.getByRole("button", { name: /^Post(ing…)?$/ });
 const write = (text) => fireEvent.change(box(), { target: { value: text } });
 const commentPosts = () => post.mock.calls.filter(([url]) => url === "/api/v1/threads/t1/comments");
-const listed = () => within(screen.getByRole("list")).getAllByRole("listitem");
+const listed = () => within(screen.getByRole("list", { name: "Comments" })).getAllByRole("listitem");
 
 describe("commenting, signed in", () => {
   beforeEach(() => {
