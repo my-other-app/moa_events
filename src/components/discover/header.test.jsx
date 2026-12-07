@@ -145,3 +145,37 @@ describe("the header, menus and theme (Figma W0.1)", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
   });
 });
+
+describe("the header search's suggestions (W0.2a)", () => {
+  it("suggests events, city pages and clubs as you type; arrows move, Enter opens, Escape closes", async () => {
+    get.mockImplementation(async (url) => {
+      if (url === "/api/v1/discover/events") return { data: { items: [{ id: 5, slug: "kochi-hack", name: "Kochi Hack Night", starts_at: "2026-12-20T13:30:00Z", status: "upcoming" }], total: 1 } };
+      if (url === "/api/v1/discover/clubs") return { data: { items: [{ id: 2, slug: "kochi-devs", name: "Kochi Devs", location_name: "Kochi" }], total: 1 } };
+      return { data: {} };
+    });
+    show();
+    const box = screen.getByRole("combobox", { name: "Search events, clubs and topics" });
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: "k" } });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.change(box, { target: { value: "koc" } });
+    const list = await screen.findByRole("listbox", { name: "Suggestions" });
+    expect(within(list).getAllByRole("option").map((o) => o.querySelector("span").textContent)).toEqual(["Kochi Hack Night", "Events in Kochi", "Kochi Devs"]);
+    expect(get).toHaveBeenCalledWith("/api/v1/discover/events", expect.objectContaining({ params: expect.objectContaining({ q: "koc" }) }));
+
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(box).toHaveAttribute("aria-activedescendant", within(list).getAllByRole("option")[1].id);
+    fireEvent.keyDown(box, { key: "Enter" });
+    await waitFor(() => expect(screen.getByTestId("where")).toHaveTextContent("/events/in/kochi"));
+    expect(screen.queryByRole("listbox")).toBeNull();
+
+    fireEvent.change(box, { target: { value: "kochi" } });
+    await screen.findByRole("listbox");
+    fireEvent.keyDown(box, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    // Enter with nothing chosen shows every result.
+    fireEvent.submit(box.closest("form"));
+    await waitFor(() => expect(screen.getByTestId("where")).toHaveTextContent("/search"));
+  });
+});

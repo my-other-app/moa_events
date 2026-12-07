@@ -8,6 +8,7 @@ import { HeaderAccount } from "../auth/account";
 import Icon from "./icons";
 import { ThemeButton, ThemeSwitch } from "./theme";
 import { useTopicsNav } from "./topicsnav";
+import { Suggestions, useSuggestions } from "./searchsuggest";
 
 // "Get the app" opens a dialog: its code comes the first time it is opened.
 const AppPrompt = lazy(() => import("./dialog").then((m) => ({ default: m.AppPrompt })));
@@ -251,6 +252,12 @@ function FullHeader() {
   const pathname = usePathname();
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  // The suggestions under the box (W0.2a): shown while it has the focus and words.
+  const [suggesting, setSuggesting] = useState(false);
+  const [active, setActive] = useState(-1);
+  const suggestions = useSuggestions(q);
+  const shown = suggesting ? suggestions : [];
+  const suggestId = useId();
   const [mega, setMega] = useState(false);
   const [sheet, setSheet] = useState(false);
   // The app prompt's code comes the first time it is opened; after that it stays, so it can fade away.
@@ -282,8 +289,31 @@ function FullHeader() {
     if (searchOpen) input.current?.focus();
   }, [searchOpen]);
 
+  const pick = (s) => {
+    setSuggesting(false);
+    setActive(-1);
+    setSearchOpen(false);
+    navigate(s.href);
+  };
+  const onSearchKey = (e) => {
+    if (e.key === "Escape") {
+      setSuggesting(false);
+      setActive(-1);
+    } else if (e.key === "ArrowDown" && shown.length) {
+      e.preventDefault();
+      setActive((a) => (a + 1) % shown.length);
+    } else if (e.key === "ArrowUp" && shown.length) {
+      e.preventDefault();
+      setActive((a) => (a <= 0 ? shown.length - 1 : a - 1));
+    } else if (e.key === "Enter" && active >= 0 && shown[active]) {
+      e.preventDefault();
+      pick(shown[active]);
+    }
+  };
   const submit = (e) => {
     e.preventDefault();
+    setSuggesting(false);
+    setActive(-1);
     const term = q.trim();
     navigate(term ? `/search?q=${encodeURIComponent(term)}` : "/search");
     setSearchOpen(false);
@@ -330,9 +360,31 @@ function FullHeader() {
             <label className="dc-sr" htmlFor={inputId}>
               Search events, clubs and topics
             </label>
-            <input ref={input} id={inputId} type="search" placeholder="Search events, clubs, topics" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
+            <input
+              ref={input}
+              id={inputId}
+              type="search"
+              placeholder="Search events, clubs, topics"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setSuggesting(true);
+                setActive(-1);
+              }}
+              onFocus={() => setSuggesting(true)}
+              onBlur={() => setSuggesting(false)}
+              onKeyDown={onSearchKey}
+              enterKeyHint="search"
+              role="combobox"
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={shown.length > 0}
+              aria-controls={suggestId}
+              aria-activedescendant={active >= 0 && shown[active] ? `${suggestId}-${active}` : undefined}
+            />
             <button type="submit">Search</button>
           </div>
+          <Suggestions id={suggestId} items={shown} active={active} onPick={pick} />
         </form>
         <button
           type="button"

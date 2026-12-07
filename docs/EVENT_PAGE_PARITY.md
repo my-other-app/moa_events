@@ -129,6 +129,8 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G88 | W8.1 Share on each post | Not added to the card; each post has its own page to share. ("Pinned" is already shown.) |
 | G89 | W9 "Speakers" and "Posts" results | No search API for speakers or posts; topics and interests are matched by name on the server. |
 | G90 | W9 tabs that filter in place | "Events" and "Clubs" open the finders with the same words (where every filter is); "Topics" jumps to its section. |
+| G91 | W0.2b search overlay with an empty box (suggested searches, recent ones) | Not built: the list opens once two characters are typed. Recent searches could be kept in this browser later. |
+| G92 | W0.2a full-screen dim behind the suggestions, "Pages" for types ("Hackathons in India") | The list drops under the box without dimming the page; "Pages" are the city pages only (types have no pages, G74). |
 
 ## D — data the design shows that the API doesn't send
 
@@ -334,3 +336,12 @@ W6.3 (following) is the existing follow state; W6.4 (nothing upcoming) the exist
 | The header's search now goes to /search ("Search events, clubs, topics") | header.jsx |
 | Never indexed (noindex, follow); rendered per request | page metadata |
 | Dark | `[data-dark]` |
+
+## W0.2 · Search overlay
+
+| Design piece | Where |
+| --- | --- |
+| Suggestions under the header search from two characters: Events (name · date), Pages (city pages), Clubs (name · place) | `useSuggestions`, `Suggestions` (searchsuggest.jsx), header.jsx |
+| ↑↓ move, Enter opens the chosen one, Esc closes, Enter with none chosen shows every result (/search); the keys line under the list | header.jsx (combobox with aria-activedescendant) |
+| Read 200 ms after typing stops; an older answer never replaces a newer one | `useSuggestions` |
+| Dark | the page's tokens |
