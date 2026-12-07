@@ -2490,7 +2490,7 @@
 :root[data-theme="dark"] .dc-page:has([data-dark]) :is(.rg-choice:not(.is-on), .rg-choice-mark, .rg-check-mark, .rg-merch-item, .rg-size:not(.is-on):not(.is-out), .rg-stepper, .rg-rblock) {
   background: var(--dc-bg);
 }
-:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-scope .rg-field.is-invalid .rg-input {
+:root[data-theme="dark"] .dc-page:has([data-dark]) .rg-field.is-invalid .rg-input {
   background: #2a1816;
 }
 /* The picked size and a ticked box: lime with dark words, as the lit chips are. */
@@ -2533,4 +2533,8 @@
 :root[data-theme="dark"] .dc-page:has([data-dark]) .rg-merch-low {
   background: #2a2214;
   color: #e3b86a;
+}
+/* The add-ons total when something is picked: lime, so dark words. */
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.rg-merch-total.is-on, .rg-merch-total.is-on strong) {
+  color: #111827;
 }

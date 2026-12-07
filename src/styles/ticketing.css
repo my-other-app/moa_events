@@ -160,7 +160,7 @@
   padding: 18px;
   border: 1px solid var(--dc-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--dc-bg);
 }
 .wl-title {
   font-family: var(--dc-display);
@@ -192,7 +192,7 @@
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--dc-bg);
   color: var(--dc-ink);
 }
 .wl-entry-title {
@@ -272,7 +272,7 @@
   padding: 14px 16px;
   border: 1px solid var(--dc-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--dc-bg);
 }
 .ep-tt.is-off {
   background: var(--dc-sunken);
@@ -759,4 +759,24 @@
 .rq-answers {
   max-width: 54ch;
   margin-top: 16px;
+}
+
+/* Dark: the green, red and amber notes take dark tints of the same colours. */
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.rg-code.is-applied, .rg-refund) {
+  border-color: #255a3a;
+  background: #122a1c;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .cx-note {
+  border-color: #5c2a24;
+  background: #2a1816;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .cx-note--needed {
+  border-color: #5a4a20;
+  background: #2a2214;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.cx-title, .ep-cta--cancelled .ep-cta-price) {
+  color: #f08b7d;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .cx-note--needed .cx-title {
+  color: #e3b86a;
 }
