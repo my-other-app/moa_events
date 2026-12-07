@@ -47,6 +47,20 @@ beforeEach(() => {
 });
 
 describe("find events", () => {
+  it("has the design's one-tap filters, each turning itself on or off, and a breadcrumb (W2)", async () => {
+    show("/events?when=this_week&type=online", vi.fn(() => firstPage()));
+    expect(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole("link", { name: "Events" })).toHaveAttribute("href", "/events");
+    const quick = screen.getByRole("group", { name: "Quick filters" });
+    expect(within(quick).getAllByRole("link").map((a) => a.textContent)).toEqual(["Today", "This weekend", "This week", "This month", "Free", "Paid", "Online"]);
+    // On: it takes itself off; off: it sets its own value, a "when" replacing the other.
+    expect(within(quick).getByRole("link", { name: "This week" })).toHaveAttribute("aria-current", "true");
+    expect(within(quick).getByRole("link", { name: "This week" })).toHaveAttribute("href", "/events?type=online");
+    expect(within(quick).getByRole("link", { name: "Today" })).toHaveAttribute("href", "/events?when=today&type=online");
+    expect(within(quick).getByRole("link", { name: "Free" })).toHaveAttribute("href", "/events?when=this_week&type=online&price=free");
+    fireEvent.click(within(quick).getByRole("link", { name: "Online" }));
+    await waitFor(() => expect(search()).toBe("?when=this_week"));
+  });
+
   it("shows what the address asks for, and puts every filter change back in the address", async () => {
     const page = vi.fn(() => firstPage());
     show("/events?when=this_week&type=online&sort=popular", page);

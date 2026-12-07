@@ -2718,3 +2718,48 @@ a.dc-store:active {
   background: none;
   color: var(--dc-accent);
 }
+
+/* ---------- W2 events: quick chips, crumbs, dark ---------- */
+.ev .dc-crumbs {
+  margin-top: 24px;
+}
+.dc-quick {
+  margin-top: 4px;
+}
+.dc-chipbtn.is-on {
+  border-color: #c5cf3a;
+  color: #111827;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-chipbtn {
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-chipbtn.is-on {
+  background: var(--dc-accent);
+  color: #111827;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-chipbtn.is-on small {
+  color: #4b5563;
+}
+/* The discovery pages' white surfaces, on the dark page (any page with a [data-dark] root). */
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.dc-evcard, .dc-ccard, .dc-tcard, .dc-field, .dc-where, .dc-where-pop, .dc-tabs, .dc-btn--ghost, .dc-modal, .dc-hero2-search, .dc-hero2-cat, .dc-member, .dc-ptile, .dc-poll-option, .dc-fan-tile) {
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-btn:not(.dc-btn--ghost) {
+  color: #111827;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.dc-sort, .dc-viewtoggle button[aria-pressed="true"], .dc-datepop) {
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-select select {
+  background-color: var(--dc-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23eef1ee' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  color: var(--dc-ink);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-select.is-on select {
+  background-color: var(--dc-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  color: #111827;
+}

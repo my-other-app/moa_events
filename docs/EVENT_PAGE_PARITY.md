@@ -100,6 +100,11 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G59 | W1.2 signed-in home: greeting, "Your next event is in 6 days" card, "New from clubs you follow", "Picked for you" | Not built. The home is one static page for everyone. No API gives events from followed clubs or picks for a person. The next-event card could come from /me's ticket list as a browser-only island; that is left for a later pass. |
 | G60 | W1 footer: Partners column (For sponsors, For colleges), Hackathons, Customer stories, Guides, Compare, Careers, Press, Changelog, Refund policy, Grievance officer, social links | The pages don't exist yet (W18–W27), so the links are left out. |
 | G61 | W1.1 type chips include "Online 53" | Online isn't a category in the API; it is a chip under the search, without a count. |
+| G62 | W2.2 "Get these by email" alert box and "we'll email you when there's a new one" | No alerts API (also G53). |
+| G63 | W2.5 "More filters" button that hides the dropdowns | The dropdowns stay in view on wide screens (each is labelled and keyboard-reachable); on a phone they are in the Filters sheet as before. |
+| G64 | Applied-filter chips with × ("Kochi ×", "Clear all") | The chosen filters show as lime dropdowns and lime quick chips, with "Clear filters". |
+| G65 | W2.2 "Also near Kochi: Thrissur and Kottayam are under 2 hours away" | No travel-time data; "Browse by city" is kept. |
+| G66 | W2.4 skeleton cards while loading | The list dims while the next one loads (as before). |
 
 ## D — data the design shows that the API doesn't send
 
@@ -242,3 +247,14 @@ Kept though the design leaves them out: the check's link shown in full with "Che
 | Dark | `[data-dark]` on the home; lime "Show up." words, dark search, cards and bands |
 
 Left out: the hero's counts line (the design has none). "Your ticket works offline" isn't claimed in the steps while the owner decides (G23).
+
+
+## W2 · Events
+
+| Design piece | Where |
+| --- | --- |
+| Breadcrumb (Home › Events › the heading) | eventspage.jsx |
+| One-tap chips: Today, This weekend, This week, This month, Free, Paid, Online; lime with a tick when on, each one turns itself off | `QuickChips` (eventspage.jsx) |
+| Dark: every white surface on the discovery pages (cards, fields, selects, sort, view toggle, date popover, buttons) | discover.css "W2" block, `[data-dark]` on /events |
+
+W2.3 (no results) is the existing empty state with "Clear search and filters".

@@ -20,6 +20,7 @@ import {
   SheetButton,
 } from "./finderislands";
 import Icon from "./icons";
+import { Crumbs } from "./chrome";
 
 /** The category chips, as links: each a page of its own (src/seo/listings.js keeps one alone in search results). */
 function CategoryChips({ categories, filters, hrefFor }) {
@@ -46,6 +47,35 @@ function CategoryChips({ categories, filters, hrefFor }) {
  * A picked topic's interests, as links (the topic page's chips, on the
  * list): "All Design", then each interest, with how many are coming up.
  */
+/** The design's one-tap filters (W2): when, price, online. Each one turns itself on or off. */
+const QUICK = [
+  ["when", "today", "Today"],
+  ["when", "this_weekend", "This weekend"],
+  ["when", "this_week", "This week"],
+  ["when", "this_month", "This month"],
+  ["price", "free", "Free"],
+  ["price", "paid", "Paid"],
+  ["type", "online", "Online"],
+];
+
+function QuickChips({ filters, hrefFor, calendar }) {
+  const shown = calendar ? QUICK.filter(([k]) => k !== "when") : QUICK;
+  return (
+    <div className="dc-chiprow dc-quick" role="group" aria-label="Quick filters">
+      {shown.map(([k, v, label]) => {
+        const on = filters[k] === v;
+        const patch = { [k]: on ? "" : v, ...(k === "when" ? { from: "", to: "" } : {}) };
+        return (
+          <FilterLink key={`${k}-${v}`} className={`dc-chipbtn${on ? " is-on" : ""}`} href={hrefFor(patch)} current={on}>
+            {on ? <Icon name="check" size={14} /> : null}
+            {label}
+          </FilterLink>
+        );
+      })}
+    </div>
+  );
+}
+
 function InterestChips({ topic, interest, hrefFor }) {
   if (!topic?.interests?.length) return null;
   return (
@@ -127,7 +157,8 @@ export function EventsView({ state, page, heading, topics = null }) {
 
   return (
     <Finder path="/events" filters={filters} keep={keep}>
-      <div className="dc-wrap">
+      <div className="dc-wrap ev" data-dark="">
+        <Crumbs trail={heading === "Upcoming events" ? [["Home", "/"], ["Events", null]] : [["Home", "/"], ["Events", "/events"], [heading, null]]} />
         <header className="dc-findhead">
           <h1>{heading}</h1>
           <div className="dc-findhead-row">
@@ -147,6 +178,8 @@ export function EventsView({ state, page, heading, topics = null }) {
           topics={topics?.options.map((t) => [t.slug, t.name])}
           topic={topics?.current?.slug || topics?.topicSlug || filters.topic}
         />
+
+        <QuickChips filters={filters} hrefFor={hrefFor} calendar={calendar} />
 
         <CategoryChips categories={categories} filters={filters} hrefFor={hrefFor} />
 
