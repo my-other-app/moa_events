@@ -341,3 +341,37 @@ Also shareable: the screenshot harness (frame → route → width map, threshold
 ### 5.4 Fonts (step 2)
 - DM Sans pinned to `font-variation-settings: "opsz" 14` on `body` (from the shared `--dc-font-sans-variation`), T1.
 - IBM Plex Mono 500 loads in the root layout for every page (next/font self-hosts it at build), no longer on `/events/[slug]` only. Register codes, account, compete and developers' code use `--dc-font-mono` instead of the system mono, T2.
+
+### 5.5 Shared components (step 3)
+- **Buttons:** `.dc-btn` is Figma's Ghost (bg, ink, 1px `--dc-line`); lime is opt-in `.dc-btn--accent` with its 1px `--border-primary` (C1, C7). 21 main actions were promoted to lime (form submits, pay/claim, sign-in gates, finish payment); back-to-list links stayed ghost. Old-page panels that used the slate token now read `--dc-slate`.
+- **Header:** 24px gaps, wordmark 26/1.02 with a 6px gap and no top padding, nav 14/600 links 36 tall (padding 8/12, radius 4), Sign in / Get the app at Button SM 18/0.04em, theme toggle radius 10, search placeholder `--dc-text` with an 8px icon gap (T5–T7, R2, R3).
+- **Fields:** one field everywhere (`.rg-input`, `.ac-input`, verify box, home hero field): 52 tall, radius 8, padding 14, 16px text, `--dc-field-line` border; focus ink border + 3px `--dc-focus-halo`; disabled sunken at 55% (R1, T4).
+- **Chips:** `--dc-bg` surface, count weight 600. **Pills:** Elevation/Pill.
+- **Event card:** `--dc-bg` surface (no more literal #fff), title 26, when and where as two 13px muted lines with 14px calendar/pin icons, 6 gap, 4 apart; date badge padding 6/8 and Elevation/Float (T8, T9).
+- **Footer:** brand column 290 + 40 to the columns, 32 between them; blurb 14/1.5 with 12px gaps; heads 18/0.04em with 10px to the links; links 14/1.5; store buttons radius 10, 41.6 tall, 8 apart; dark bg = sunken (T10, R4, C14).
+- **Register rhythm:** title 36/0.02em (Display/L), lede 16/1.5, one 20px stack (head, lede, fields), labels 14/600 with 6px gap; stepper labels 14, to-do dot `--dc-field-line` (T3, T11).
+- **Shadows:** menus, sheets, the event page's phone bar and the date badge use Elevation/Float; pills Elevation/Pill (E1).
+
+### 5.6 Token mismatches left
+- C4 `--dc-live` light (#dc2626 shared vs #b91c1c frames) and M1/M2 durations: settle in tokens.json (5.3).
+- Type tokens (T-styles as variables) are not in tokens.json; sizes were fixed as literals with the style named in a comment.
+- S1 spacing: still literals (on the scale where touched); R5 radius literals (999/16/14/12px) outside the components above.
+- About 800 hex literals in the old and per-page sheets (§2 scale note) still need the per-screen sweep (P6); dark `#181c1b` menu/sheet surface has no Figma token.
+- Placeholder colour `#9ca3af` in fields: not read from Figma yet.
+- `.ep-chip` lime pills keep a transparent 1px border (2px taller than Figma's Free pill): left for the W10 pass.
+- Event card's dashed foot row (price/going) is still there: owner decision (§3.1 item 6).
+- Footer has 4 columns, Figma 5 (G60, content).
+- Breakpoints: the site keeps its 768/1024 media queries; frames must be checked at exactly 390, 834, 1440.
+
+### 5.7 Visual checks to run when the lane is free (light + dark, 390 / 834 / 1440)
+1. Every page with a [data-dark] root in dark: colours come from `tokens-dark.css`; non-redesigned pages must stay light (the `.dc` class on `<html>` only gives light).
+2. Sign-in sheet in dark over a dark page (`.ac-sheet` is in the gate).
+3. Header W1.1: logo 123×27 at x 120, nav at x 267, links 36 tall; wordmark baseline with no top padding (was 3px).
+4. Buttons: every page's ghost-by-default buttons (117 former slate) for anything that now looks wrong on a coloured band (ink bands, `.fc-btn-ondark`, `.tc-refused`, `.pr-*`, `.pp-*`, `.ep-strip`); the 21 lime promotions; empty-state "Browse events" links (ghost now; Figma may want lime).
+5. Fields W11.2, W0.3a, W14.3, W1.1 hero search: 52 tall, radius 8, grey #878e99 / #565d65, focus halo, disabled.
+6. Register W11.2: stack rhythm, 36px title, stepper.
+7. Event card W2.1/W1.1: two meta lines with icons; card + date badge in dark.
+8. Footer W1.1 at 1440 (290 column, 18px heads) and 834/390 wraps.
+9. Old pages that read `--dc-slate` (pricing, for-clubs, live, quests, poster, calendar) unchanged.
+10. DM Sans opsz 14: compare W10.01 title/body glyph widths; Plex Mono on verify, ticket, register codes, account.
+11. Motion: durations 150/220/320, press 0.98, reveal 16px/80ms.

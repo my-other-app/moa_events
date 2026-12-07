@@ -473,11 +473,11 @@
 .dc-scope .rg-input {
   display: block;
   width: 100%;
-  min-height: 52px;
-  padding: 13px 16px;
+  min-height: 52px; /* Figma Text Field: the one field everywhere */
+  padding: 13px 14px;
   border: 1px solid var(--rg-field);
-  border-radius: 12px;
-  background: #fff;
+  border-radius: var(--dc-radius);
+  background: var(--dc-bg);
   font-size: 16px;
   line-height: 1.4;
   color: var(--dc-ink);
