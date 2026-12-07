@@ -2,6 +2,8 @@
 body {
   margin: 0;
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
+  /* Figma sets DM Sans at optical size 14 on every style, whatever the size. */
+  font-variation-settings: var(--dc-font-sans-variation);
   line-height: 1.5;
   color: #333;
   background-color: #fff;

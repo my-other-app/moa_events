@@ -1,4 +1,4 @@
-import { Bebas_Neue, DM_Sans } from "next/font/google";
+import { Bebas_Neue, DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import { SITE_URL } from "@/config";
 import { DEFAULT_DESCRIPTION, HOME_TITLE, OG_IMAGE, SITE_NAME, TITLE_TEMPLATE } from "@/seo/metadata";
 import { TopicsNavProvider } from "@/components/discover/topicsnav";
@@ -52,9 +52,12 @@ import "@/styles/motion.css";
  * nothing moves when it arrives. Only Latin is preloaded; the other subsets
  * (Latin Extended has the ₹) are declared and load when a page uses them.
  * No italics: the site sets none (every <em> is upright). The stylesheets
- * name them through these variables (--dc-font, --dc-display and friends).
+ * name them through these variables (--dc-font, --dc-display and friends). DM Sans is pinned to
+ * optical size 14 as Figma sets it (index.css, --dc-font-sans-variation).
  */
 const dmSans = DM_Sans({ subsets: ["latin"], style: ["normal"], axes: ["opsz"], display: "swap", variable: "--font-dm-sans" });
+/* App/Mono (IBM Plex Mono 500): agenda times, codes, certificate and ticket numbers, on every page. */
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: "500", display: "swap", variable: "--font-plex-mono" });
 const bebasNeue = Bebas_Neue({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-bebas-neue" });
 
 export const metadata = {
@@ -98,7 +101,7 @@ export default async function RootLayout({ children }) {
   const topics = await hasTopics();
   return (
     // The kept theme goes on <html> before the first paint (utils/theme.js), hence the hydration note.
-    <html lang="en-IN" className={`dc ${dmSans.variable} ${bebasNeue.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`dc ${dmSans.variable} ${bebasNeue.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

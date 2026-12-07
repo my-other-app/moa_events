@@ -211,7 +211,7 @@
   border-color: #4fcdb0;
 }
 .cp-rank {
-  font-family: ui-monospace, monospace;
+  font-family: var(--dc-font-mono);
   color: #9aa39e;
 }
 .cp-name small {
@@ -220,6 +220,6 @@
   font-size: 12px;
 }
 .cp-score {
-  font-family: ui-monospace, monospace;
+  font-family: var(--dc-font-mono);
   font-size: 16px;
 }

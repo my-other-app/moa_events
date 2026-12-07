@@ -8,7 +8,7 @@
  */
 
 .dv {
-  --dv-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --dv-mono: var(--dc-font-mono);
   --dv-code-bg: #0f172a;
   --dv-code-ink: #e5e7eb;
   padding-bottom: 56px;

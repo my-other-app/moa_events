@@ -337,3 +337,7 @@ Also shareable: the screenshot harness (frame → route → width map, threshold
 - `--dc-live` light: shared #dc2626, website frames #b91c1c (C4).
 - Motion durations: shared 150/220/320, the website's M-W spec text 120/200/300 (M1, M2).
 - `--dc-muted`: owner's #6b7280 (C3 closed by decision).
+
+### 5.4 Fonts (step 2)
+- DM Sans pinned to `font-variation-settings: "opsz" 14` on `body` (from the shared `--dc-font-sans-variation`), T1.
+- IBM Plex Mono 500 loads in the root layout for every page (next/font self-hosts it at build), no longer on `/events/[slug]` only. Register codes, account, compete and developers' code use `--dc-font-mono` instead of the system mono, T2.
