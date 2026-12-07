@@ -119,6 +119,38 @@ function MeTabs() {
   );
 }
 
+/**
+ * Figma W15: signed in, the account's pages sit beside a column with who
+ * you are and where to go (a row of tabs on a phone).
+ */
+function AccountShell({ user, children }) {
+  const name = user?.name || user?.email || "You";
+  const initials =
+    String(user?.name || user?.email || "")
+      .split(/[\s@.]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join("") || "·";
+  return (
+    <div className="me-shell">
+      <aside className="me-side" aria-label="Your account">
+        <div className="me-who">
+          <span className="me-avatar" aria-hidden="true">
+            {initials}
+          </span>
+          <span className="me-who-words">
+            <span className="me-who-name">{name}</span>
+            {user?.name && user?.email ? <span className="me-who-mail">{user.email}</span> : null}
+          </span>
+        </div>
+        <MeTabs />
+      </aside>
+      <div className="me-body">{children}</div>
+    </div>
+  );
+}
+
 /** Signed out: what this page is, and the way in. */
 function SignInPrompt({ icon, title, text, reason }) {
   const auth = useAuth();
@@ -519,25 +551,21 @@ export function MyTicketsPage() {
     );
   } else {
     content = (
-      <>
+      <AccountShell user={auth.user}>
         <header className="me-head">
           <h1>My tickets</h1>
-          {auth.user?.email ? (
-            <p>
-              Signed in as <strong>{auth.user.email}</strong>
-            </p>
-          ) : null}
         </header>
         <VerifyBanner />
-        <MeTabs />
         {/* Verifying brings in what was booked here as a guest: the list loads again when it does. */}
         <Tickets email={`${auth.user?.email || ""}${auth.user?.emailVerified === false ? ":unverified" : ""}`} />
-      </>
+      </AccountShell>
     );
   }
   return (
     <SitePage>
-      <div className="dc-wrap dc-wrap--narrow me">{content}</div>
+      <div className="dc-wrap me" data-dark="">
+        {content}
+      </div>
     </SitePage>
   );
 }
@@ -597,19 +625,20 @@ export function FollowingPage() {
     );
   } else {
     content = (
-      <>
+      <AccountShell user={auth.user}>
         <header className="me-head">
           <h1>Following</h1>
           <p>Clubs you follow, here and in the MyOtherApp app.</p>
         </header>
-        <MeTabs />
         <FollowedClubs email={auth.user?.email || ""} />
-      </>
+      </AccountShell>
     );
   }
   return (
     <SitePage>
-      <div className="dc-wrap me">{content}</div>
+      <div className="dc-wrap me" data-dark="">
+        {content}
+      </div>
     </SitePage>
   );
 }

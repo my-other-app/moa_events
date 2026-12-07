@@ -88,6 +88,13 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G47 | "Decisions by Mon 25 Jan" in the steps, "Edit my answers" (W12.6) | No decision date (D11); answers can be added only when the club asks for more (the existing "Add them" note). |
 | G48 | W12.3 Transfer | Not built: no API to move a ticket (G25). |
 | G49 | W12.4 poster page: share chips (WhatsApp status, Instagram story, LinkedIn), "Top 3 sharers get a hoodie", "photo deleted after the event" | The existing poster maker is kept, with the breadcrumb only and no dark mode yet; there are no sharer rewards and no promise about photo deletion to show. |
+| G50 | W15.1 Upcoming / Past / Waitlist tabs | Kept as sections on one page (Upcoming, Past, waiting requests); no tab state to link to. |
+| G51 | W15.3 My certificates list | Not built: no API lists a person's certificates; each certificate is reached from its email link. |
+| G52 | W15.4 Network & QR | In the app only (/network); no web API for contacts or a personal QR. |
+| G53 | W15.5 Saved events and alerts | No saved-events or alert API on the web. |
+| G54 | W15.6 Settings, W15.7 Privacy & data (download, delete account) | Not built: no web endpoints for settings, export or deletion; the app and support handle these. |
+| G55 | W15 side column "View public profile" | The web session carries no profile handle, so it can't link to /u/{handle}. |
+| G56 | W15 signed-in view in screenshots | Local sign-in is off (no Google client), so only the signed-out view was shot; the signed-in shell is covered by tests. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -207,3 +214,11 @@ Kept though the design leaves them out: the check's link shown in full with "Che
 | Lime "Claim my place", outlined pass-on | register.css "W12.5" block |
 | Three steps while under review: sent (with when), the club reviewing (now), decision by email | `Steps` (request.jsx), register.css "W12.6" block |
 | Dark | `[data-dark]` on the cancel, claim and application roots |
+
+## W15 · /me
+
+| Design piece | Where |
+| --- | --- |
+| Side column: initials, name, email, vertical tabs (My tickets, Following) with the lime active state | `AccountShell` (me/mepages.jsx), account.css "W15" block |
+| Bebas head, the email moved from "Signed in as" into the side column | same |
+| Dark | `[data-dark]` on the /me roots; prompt icon stays dark on lime |
