@@ -237,7 +237,7 @@ function CheckoutHeader() {
 /**
  * The bar on top of every public page (Figma W0.1). On a desk: the wordmark
  * home, Events (a menu of ways in: kind, city, topic), Clubs, Threads, For
- * clubs, a search that lands on find-events, the theme, signing in and the
+ * clubs, a search with suggestions that lands on /search, the theme, signing in and the
  * way to the app. Below 1024px: the wordmark, search and a menu sheet with
  * the same ways in, popular cities, signing in, the app and dark mode.
  * `checkout`: the quiet bar of registering and paying (CheckoutHeader).

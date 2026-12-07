@@ -147,7 +147,7 @@ export function ForOrganisers() {
         <div>
           <p className="hm-eyebrow">For clubs</p>
           <h2 id="hm-org-title">Run your club&rsquo;s events here</h2>
-          <p>Sign-ups, tickets, check-in, certificates and a report when it&rsquo;s over. Pro free for 14 days.</p>
+          <p>Sign-ups, tickets, check-in, certificates and a report when it&rsquo;s over. Start on the free plan.</p>
         </div>
         <div className="hm-org-actions">
           <a className="hm-btn" href={signupUrl(CLUBS_URL, "pro", "monthly")}>
@@ -164,7 +164,7 @@ export function ForOrganisers() {
 
 export const HOME_FAQ = [
   ["Is MyOtherApp free for students?", "Yes. Browsing and registering is free. Some events sell paid tickets — you see the price before you register."],
-  ["How do I find hackathons near me?", "Pick Hackathons under “What do you feel like doing?”, or open your city’s page. Change the place in the search bar to see what’s close to you."],
+  ["How do I find hackathons near me?", "Search for “hackathon”, or open your city’s page. Change the place in the search bar to see what’s close to you."],
   ["Do I need the app?", "No. You can find events, register and open your ticket here on the web. The app keeps your tickets together and tells you when the clubs you follow announce something."],
   ["How do clubs list an event?", "A club signs up on the clubs dashboard, creates the event and publishes it. It shows up here and in the app straight away."],
 ];

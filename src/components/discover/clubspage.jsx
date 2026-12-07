@@ -108,7 +108,7 @@ export function ClubsView({ state, page, heading, topics = null }) {
         <section className="cl-band" aria-labelledby="cl-band-title">
           <div>
             <h2 id="cl-band-title">Run a club?</h2>
-            <p>Get a page like these, and run your events from the clubs dashboard. Pro free for 14 days.</p>
+            <p>Get a page like these, and run your events from the clubs dashboard. Start on the free plan.</p>
           </div>
           <a className="hm-btn" href={signupUrl(CLUBS_URL, "pro", "monthly")}>
             Start a club
