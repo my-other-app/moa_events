@@ -78,7 +78,9 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G37 | "Send anonymously" tickbox on feedback (W14.1) | The survey API has no anonymous option. |
 | G38 | Choice questions ("Best session", "Would you come again?") as fields (W14.1) | The survey sends only rating, 0–10 and text questions; the page draws those three. |
 | G39 | "Your certificate is ready either way" in the feedback lede | Not said: the page can't tell whether the event gives certificates. |
-| G40 | W14.2 "Your certificate" page | Not restyled in this pass. |
+| G40 | "Certificate of participation" and "took part in" (W14.2) | The verify API sends no certificate type, so the card says "Certificate" and "For {event}, from {club}, issued {date}". |
+| G41 | "Your certificate" as the title (W14.2) | The page is public to anyone with the link, so the event's name is the title. |
+| G42 | "Name spelt wrong? Ask the club to reissue it — the old number stops verifying" (W14.2) | Not said: there's no reissue flow the page can point to. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -178,3 +180,13 @@ Kept though the design leaves them out: the exact time of the check, the explana
 | Dark | `[data-dark]` on `.fb` |
 
 Kept though the design leaves it out: the 0–10 "recommend" scale (a question kind the survey sends).
+
+## W14.2 · Your certificate
+
+| Design piece | Where |
+| --- | --- |
+| Bebas title, the card (kind, Bebas name, for / from / issued line, mono number and "verify at myotherapp.in/verify") | `Certificate` (certificate.jsx), verify.css "W14.2" block |
+| Download PDF (lime), Add to LinkedIn (LinkedIn's own add-certification form, the check's link as proof), Copy link | same |
+| Dark | `[data-dark]` on `.cert2` |
+
+Kept though the design leaves them out: the check's link shown in full with "Check it's genuine", and the club's own design under the buttons.

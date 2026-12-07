@@ -1004,3 +1004,137 @@
 :root[data-theme="dark"] .dc-page .vf-wrap .vf-sketch-no {
   color: #111827;
 }
+
+/* ---------- W14.2 · Your certificate (components/certificate.jsx) ---------- */
+.dc-page .vf-wrap.cert2 {
+  max-width: calc(640px + 2 * var(--vf-gutter));
+}
+.cert2 .cert2-title {
+  margin: 0;
+  font-family: var(--dc-display);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--dc-ink);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .cert2 .cert2-title {
+    font-size: 40px;
+  }
+}
+.cert2-card {
+  margin-top: 20px;
+  padding: 36px 24px 36px;
+  border: 1px solid var(--dc-line);
+  border-radius: 16px;
+  background: var(--dc-bg);
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .cert2-card {
+    padding: 40px 44px;
+  }
+}
+.cert2-kind {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dc-text);
+}
+.cert2-name {
+  margin: 12px 0 0;
+  font-family: var(--dc-display);
+  font-size: 36px;
+  line-height: 1;
+  color: var(--dc-ink);
+  overflow-wrap: anywhere;
+}
+.cert2-line {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--dc-text);
+}
+.cert2-line strong {
+  font-weight: 500;
+  color: inherit;
+}
+.cert2-no {
+  margin: 14px 0 0;
+  font-family: var(--vf-mono);
+  font-size: 12px;
+  color: var(--dc-text);
+  overflow-wrap: anywhere;
+}
+.cert2-no .vf-mono {
+  font-size: inherit;
+}
+.cert2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.cert2-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 3px 20px 0;
+  border: 1px solid var(--dc-line);
+  border-radius: 2px;
+  background: var(--dc-bg);
+  font-family: var(--dc-display);
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  color: var(--dc-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.cert2-btn:hover {
+  border-color: var(--dc-ink);
+}
+.cert2-btn--go {
+  border-color: #c5cf3a;
+  background: var(--dc-accent);
+  color: #111827;
+}
+.cert2-btn--go:hover {
+  border-color: #111827;
+}
+@media (max-width: 479px) {
+  .cert2-btn {
+    flex: 1 1 100%;
+  }
+}
+.cert2-share {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dc-text);
+}
+.cert2-share p {
+  margin: 0;
+}
+.cert2-share-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+  margin-top: 6px !important;
+}
+.cert2-share-link .vf-mono {
+  color: var(--dc-ink);
+  overflow-wrap: anywhere;
+}
+.dc-page .vf-wrap .cert2-picture {
+  margin-top: 32px;
+}
+.cert2-picture figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--dc-muted);
+}

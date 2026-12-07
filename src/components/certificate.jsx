@@ -188,29 +188,100 @@ export default function Certificate({ id, result, apiBase = API_BASE_URL }) {
     }
   };
 
+  // LinkedIn's own "Add licence or certification" form, filled in: the check's link is the proof.
+  const issued = result.issuedAt ? new Date(result.issuedAt) : null;
+  const linkedIn =
+    number && result.eventName
+      ? `https://www.linkedin.com/profile/add?${new URLSearchParams({
+          startTask: "CERTIFICATION_NAME",
+          name: result.eventName,
+          ...(result.orgName ? { organizationName: result.orgName } : {}),
+          ...(issued && !Number.isNaN(issued.getTime()) ? { issueYear: String(issued.getFullYear()), issueMonth: String(issued.getMonth() + 1) } : {}),
+          certUrl: checkUrl,
+          certId: number,
+        })}`
+      : null;
+
+  /*
+   * Figma W14.2: the title, a card that says whose it is, for what, from
+   * whom and when, and its number; then Download PDF (lime), Add to
+   * LinkedIn and Copy link. The club's own design follows, as the PDF has it.
+   */
   return (
-    <div className="dc-wrap vf-wrap">
+    <div className="dc-wrap vf-wrap cert2" data-dark="">
       <section className="cert-own" aria-labelledby="cert-own-title">
-        <Heading title={result.eventName} />
+        <h1 id="cert-own-title" className="cert2-title">
+          {result.eventName || "Certificate"}
+        </h1>
 
-        <dl className="vf-facts vf-tone--muted">
-          <div>
-            <dt>Awarded to</dt>
-            <dd>{result.attendeeName || "—"}</dd>
-          </div>
-          <div>
-            <dt>Issued by</dt>
-            <dd>
-              <Club result={result} />
-            </dd>
-          </div>
-          <div>
-            <dt>Date issued</dt>
-            <dd>{formatDate(result.issuedAt) || "—"}</dd>
-          </div>
-        </dl>
+        <div className="cert2-card">
+          <p className="cert2-kind">Certificate</p>
+          <p className="cert2-name">{result.attendeeName || "—"}</p>
+          <p className="cert2-line">
+            {result.eventName ? (
+              <>
+                For <strong>{result.eventName}</strong>
+              </>
+            ) : (
+              "Issued"
+            )}
+            {result.orgName ? (
+              <>
+                , from <Club result={result} />
+              </>
+            ) : null}
+            {result.issuedAt ? (
+              <>
+                , issued <time dateTime={result.issuedAt}>{formatDate(result.issuedAt)}</time>
+              </>
+            ) : null}
+            .
+          </p>
+          {number ? (
+            <p className="cert2-no">
+              No. <span className="vf-mono">{number}</span> &middot; verify at myotherapp.in/verify
+            </p>
+          ) : null}
+        </div>
 
-        <figure className="vf-preview" hidden={picture === "failed"}>
+        <div className="cert2-actions">
+          <a className="cert2-btn cert2-btn--go" href={`${base}/pdf`} rel="nofollow noreferrer">
+            Download PDF
+          </a>
+          {linkedIn ? (
+            <a className="cert2-btn" href={linkedIn} target="_blank" rel="noopener noreferrer">
+              Add to LinkedIn
+            </a>
+          ) : null}
+          {number ? (
+            <button type="button" className="cert2-btn" onClick={copy}>
+              {copied ? "Copied" : "Copy link"}
+            </button>
+          ) : null}
+        </div>
+
+        {number ? (
+          <div className="cert2-share">
+            <p>
+              To show someone it&rsquo;s genuine, share the check&rsquo;s link rather than this page: anyone can open it, and it shows what MyOtherApp&rsquo;s
+              records say about this certificate.
+            </p>
+            <p className="cert2-share-link">
+              <span className="vf-mono">{checkUrl.replace(/^https?:\/\//, "")}</span>
+              <Link className="dc-link" to={verifyPath(number)}>
+                Check it&rsquo;s genuine
+              </Link>
+            </p>
+          </div>
+        ) : (
+          <p className="cert2-share">
+            <Link className="dc-link" to="/verify">
+              Check a certificate
+            </Link>
+          </p>
+        )}
+
+        <figure className="vf-preview cert2-picture" hidden={picture === "failed"}>
           {/* The club's design, drawn by the API: never through Next's optimiser. */}
           <img
             ref={img}
@@ -221,37 +292,12 @@ export default function Certificate({ id, result, apiBase = API_BASE_URL }) {
             onLoad={() => setPicture("shown")}
             onError={() => setPicture("failed")}
           />
+          <figcaption>As the club designed it: page one of the PDF.</figcaption>
         </figure>
         {picture === "failed" ? (
           <p className="cert-own-note" role="status">
             The picture didn&rsquo;t load just now. The PDF is the same certificate.
           </p>
-        ) : null}
-
-        <div className="cert-own-actions">
-          <a className="dc-btn" href={`${base}/pdf`} rel="nofollow noreferrer">
-            Download PDF
-          </a>
-          <Link className="dc-btn dc-btn--ghost" to={number ? verifyPath(number) : "/verify"}>
-            <Icon name="shield" size={16} /> {number ? "Check it's genuine" : "Check a certificate"}
-          </Link>
-        </div>
-
-        {number ? (
-          <div className="cert-own-share">
-            <p className="cert-own-label">Certificate number</p>
-            <p className="vf-mono cert-own-number">{number}</p>
-            <p>
-              To show someone it&rsquo;s genuine, share the check&rsquo;s link rather than this page: anyone can open it, and it shows what MyOtherApp&rsquo;s
-              records say about this certificate.
-            </p>
-            <div className="cert-own-link">
-              <span className="vf-mono">{checkUrl.replace(/^https?:\/\//, "")}</span>
-              <button type="button" className="dc-btn dc-btn--sm dc-btn--ghost" onClick={copy}>
-                {copied ? "Copied" : "Copy link"}
-              </button>
-            </div>
-          </div>
         ) : null}
       </section>
     </div>

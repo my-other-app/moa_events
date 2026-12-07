@@ -42,6 +42,12 @@ describe("a certificate's page, by its public id", () => {
     expect(screen.getByRole("link", { name: "Download PDF" })).toHaveAttribute("href", PDF);
     // The number, and the check's link to share: never this page's.
     expect(screen.getByText(NUMBER)).toBeInTheDocument();
+    // LinkedIn's own add-a-certification form, with the check's link as the proof.
+    const li = new URL(screen.getByRole("link", { name: "Add to LinkedIn" }).getAttribute("href"));
+    expect(li.origin + li.pathname).toBe("https://www.linkedin.com/profile/add");
+    expect(li.searchParams.get("certUrl")).toBe(`https://myotherapp.in/verify/${NUMBER}`);
+    expect(li.searchParams.get("certId")).toBe(NUMBER);
+    expect(li.searchParams.get("name")).toBe("LAN Night");
     expect(screen.getByRole("link", { name: /Check it.s genuine/ })).toHaveAttribute("href", `/verify/${NUMBER}`);
     expect(screen.getByText(`myotherapp.in/verify/${NUMBER}`)).toBeInTheDocument();
     expect(screen.getByText(/share the check.s link rather than this page/)).toBeInTheDocument();
