@@ -246,3 +246,96 @@ a.ep-chip--topic:hover {
 .dc-club-topics {
   margin-top: 10px;
 }
+
+/* ---------- W3 cities: numbers, chips, the hub's state groups and tiles ---------- */
+.tp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0 0;
+}
+.tp-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  min-width: 88px;
+  padding: 10px 14px;
+  border: 1px solid var(--dc-line);
+  border-radius: 12px;
+  background: var(--dc-bg);
+}
+.tp-stats dd {
+  margin: 0;
+  font-family: var(--dc-display);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--dc-ink);
+}
+.tp-stats dt {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--dc-muted);
+}
+.tp-citychips {
+  margin: 8px 0 4px;
+}
+.tp-state {
+  margin-top: 40px;
+}
+.tp-state .tp-h2 {
+  margin-bottom: 20px;
+}
+.tp-citygrid {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .tp-citygrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .tp-citygrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+.tp-citytile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--dc-line);
+  border-radius: 12px;
+  background: var(--dc-bg);
+}
+.tp-citytile:hover {
+  border-color: var(--dc-ink);
+}
+.tp-citytile-text {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.tp-citytile-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dc-ink);
+}
+.tp-citytile-also {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--dc-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-citytile-n {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ep-link-text, #0c7360);
+}
+.tp-note {
+  margin: 48px 0 24px;
+  font-size: 13px;
+  color: var(--dc-muted);
+}

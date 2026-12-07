@@ -69,7 +69,7 @@ export function TopicsView({ topics }) {
 /** Home › Topics › the topic, as people see it (the page's BreadcrumbList says the same). */
 function Crumbs({ topic }) {
   return (
-    <nav className="tp-crumbs" aria-label="Breadcrumb">
+    <nav className="dc-crumbs" aria-label="Breadcrumb">
       <ol>
         <li>
           <Link to="/">Home</Link>

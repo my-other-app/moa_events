@@ -105,6 +105,13 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G64 | Applied-filter chips with × ("Kochi ×", "Clear all") | The chosen filters show as lime dropdowns and lime quick chips, with "Clear filters". |
 | G65 | W2.2 "Also near Kochi: Thrissur and Kottayam are under 2 hours away" | No travel-time data; "Browse by city" is kept. |
 | G66 | W2.4 skeleton cards while loading | The list dims while the next one loads (as before). |
+| G67 | W3.2 state hub (/events/in/kerala) and "All of Kerala →" | No state route; the hub groups the cities by state instead. |
+| G68 | W3.1 "Find a city" box | Not built; the list is short. It could filter in the browser later. |
+| G69 | W3.3 h1 "Tech events in Kochi" | The SEO heading ("Events in Kochi: hackathons, workshops and meetups") and its introduction are kept. |
+| G70 | W3.3 "1,620 people went last month" | No attendance figures per city. |
+| G71 | W3.3 "New events in Kochi" alert box | No alerts API (G53, G62). |
+| G72 | W3.3 "Also within 2 hours" | No travel-time data (G65); "Events in other cities" is kept, now with a "Nearby" eyebrow. |
+| G73 | W3.3 "About events in Kochi" questions | No per-city facts to answer them truthfully. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -257,3 +264,14 @@ Left out: the hero's counts line (the design has none). "Your ticket works offli
 | Dark: every white surface on the discovery pages (cards, fields, selects, sort, view toggle, date popover, buttons) | discover.css "W2" block, `[data-dark]` on /events |
 
 W2.3 (no results) is the existing empty state with "Clear search and filters".
+
+## W3 · Cities
+
+| Design piece | Where |
+| --- | --- |
+| Hub grouped by state: compact tiles (name, other names, teal count), "N cities across M states", the footnote | `CitiesView` (citypage.jsx), topics.css "W3" block |
+| City page: breadcrumb, numbers (upcoming, clubs), chips (All, busiest kinds, Free, This weekend → the finder around the city), three-across grid, eyebrowed sections | `CityStats`, `CityChipsRow`, citypage.jsx |
+| Breadcrumbs on the city and topic pages in the shared style | `.dc-crumbs` |
+| Dark | `[data-dark]` on the city pages; the "Free" picture pill stays dark-on-white |
+
+W3.4 (few events) is the same page with fewer cards, or the existing empty state.
