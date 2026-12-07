@@ -289,7 +289,7 @@ export function EventView({ page, shareRow = null }) {
   const demand = showsHighDemand(event);
 
   return (
-    <article className={`ep ep--${regState.kind}`} aria-labelledby="ep-title">
+    <article className={`ep ep--${regState.kind}`} aria-labelledby="ep-title" data-dark="">
       <div className="ep-bands">
         <CancelledNotice event={event} />
         {ended ? <EndedNotice when={formatDate(event.ends_at || event.starts_at)} /> : null}

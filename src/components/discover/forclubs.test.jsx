@@ -171,7 +171,7 @@ describe("routes and links", () => {
     const forClubs = within(nav).getByRole("link", { name: "For clubs" });
     expect(forClubs).toHaveAttribute("href", "/for-clubs");
     expect(forClubs).toHaveClass("active");
-    const footer = screen.getByRole("navigation", { name: "MyOtherApp" });
+    const footer = screen.getByRole("navigation", { name: "For organisers" });
     expect(within(footer).getByRole("link", { name: "For clubs" })).toHaveAttribute("href", "/for-clubs");
     expect(within(footer).getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
     // No marketing link in the chrome goes straight to the dashboard.

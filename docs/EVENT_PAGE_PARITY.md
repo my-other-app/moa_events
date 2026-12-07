@@ -44,11 +44,14 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G5 | "You're going" (10): ticket QR, Bring a friend, Transfer, Cancel in the card | The card shows the existing signed-in states from `RegisterGo` (registered → view ticket). No QR, transfer or bring-a-friend here. |
 | G6 | "Get told about the next one" (ended), "Tell me the new date" (cancelled) | Left out; there's no notify-me endpoint. The rails beneath point to what's next. |
 | G7 | Walk-in note ("Walk-ins welcome if there's room") | Left out; there's no walk-in flag. |
-| G8 | Site-wide dark mode with a header toggle (W0.1) | The site has no theme switch. The page's dark tokens are ready under `html[data-theme="dark"]` and turn on when the toggle lands. |
-| G9 | New site header and footer (W0) | Out of scope for this page; the current header and footer stay. |
+| G8 | ~~Site-wide dark mode with a header toggle (W0.1)~~ | **Closed** (W0.1 build): the moon/sun in the desk header and "Dark mode" in the phone menu (`discover/theme.jsx`, `utils/theme.js`; kept in localStorage, set before paint). Only redesigned pages (a `[data-dark]` root) go dark; the others stay light and hide the switch. |
+| G9 | ~~New site header and footer (W0)~~ | **Closed** (W0.1 build): wordmark with dot, Events menu (type · city · topic), outlined Sign in / Get the app, phone/tablet menu sheet; footer in the design's columns. Missing pages: G14. |
 | G10 | Ticket types listed inside the register card (02) | `EventTickets` (types, prices, what's left, waiting list) sits directly under the card, unchanged. |
 | G11 | Phone "Similar events nearby" as a stacked list with thumbnails | The same rail of event cards, one per row. |
 | G12 | "Applications open" / "Apply" wording for approval events (04) | The product's own words: "Register" plus the approval note. |
+| G13 | Events menu "By type": Hackathons, Workshops, Meetups, Talks, Competitions (W0.1a) | Events have no type field the public API exposes (the category facet is empty). The column lists the finder's real filters instead: In person, Online, Free, This week, All events. |
+| G14 | Footer links to pages the site doesn't have: Hackathons, Run a hackathon, Customer stories, Guides, Compare, For sponsors, For colleges, Careers, Press, Changelog, Refund policy, Grievance officer; LinkedIn, Instagram, X | Left out until each page or account exists (W16–W31 draw most of them). The footer keeps Support, Developers API and the RSS feed. |
+| G15 | Header search says "Search events, clubs, topics" and opens a search overlay (W0.2) | Search still lands on find-events (`/events?q=`), so the field says "Search events". The overlay is its own screen (W0.2), not built. |
 
 ## D — data the design shows that the API doesn't send
 

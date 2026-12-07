@@ -298,7 +298,7 @@ a.ep-chip:hover {
 }
 @media (min-width: 768px) {
   .ep {
-    --ep-header: 61px;
+    --ep-header: 64px;
     --ep-gutter: 48px;
   }
 }

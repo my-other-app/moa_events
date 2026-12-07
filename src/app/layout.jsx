@@ -3,6 +3,7 @@ import { SITE_URL } from "@/config";
 import { DEFAULT_DESCRIPTION, HOME_TITLE, OG_IMAGE, SITE_NAME, TITLE_TEMPLATE } from "@/seo/metadata";
 import { TopicsNavProvider } from "@/components/discover/topicsnav";
 import { hasTopics } from "@/server/topics";
+import { THEME_SCRIPT } from "@/utils/theme";
 import Providers from "./providers";
 
 /*
@@ -92,7 +93,11 @@ export const viewport = {
 export default async function RootLayout({ children }) {
   const topics = await hasTopics();
   return (
-    <html lang="en-IN" className={`${dmSans.variable} ${bebasNeue.variable}`}>
+    // The kept theme goes on <html> before the first paint (utils/theme.js), hence the hydration note.
+    <html lang="en-IN" className={`${dmSans.variable} ${bebasNeue.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <Providers>
           <TopicsNavProvider on={topics}>{children}</TopicsNavProvider>

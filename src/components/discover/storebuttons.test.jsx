@@ -78,8 +78,8 @@ describe("the store badges", () => {
     fireEvent.keyDown(document, { key: "Escape" });
 
     const apps = screen.getByRole("navigation", { name: "Get the app" });
-    expect(within(apps).getByRole("link", { name: "Android app" })).toHaveAttribute("href", expect.stringContaining("play.google.com"));
-    expect(within(apps).getByRole("link", { name: "iPhone app" })).toHaveAttribute("href", "https://apps.apple.com/app/id1");
+    expect(within(apps).getByRole("link", { name: "Get it on Google Play" })).toHaveAttribute("href", expect.stringContaining("play.google.com"));
+    expect(within(apps).getByRole("link", { name: "Download on the App Store" })).toHaveAttribute("href", "https://apps.apple.com/app/id1");
   });
 
   it("link both apps in the footer, the iPhone one to the App Store listing by default", async () => {
@@ -92,7 +92,7 @@ describe("the store badges", () => {
     );
     const apps = screen.getByRole("navigation", { name: "Get the app" });
     expect(within(apps).getAllByRole("link")).toHaveLength(2);
-    expect(within(apps).getByRole("link", { name: "iPhone app" })).toHaveAttribute(
+    expect(within(apps).getByRole("link", { name: "Download on the App Store" })).toHaveAttribute(
       "href",
       "https://apps.apple.com/in/app/myotherapp/id6827996489"
     );

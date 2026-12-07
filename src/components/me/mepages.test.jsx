@@ -412,7 +412,7 @@ describe("My tickets, signed out", () => {
   it("points to the app in a build without sign-in", () => {
     show("/me/tickets");
     expect(screen.getByRole("heading", { level: 1, name: "Your tickets are in the app" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Google Play/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByRole("link", { name: /Google Play/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
     expect(get).not.toHaveBeenCalled();
   });

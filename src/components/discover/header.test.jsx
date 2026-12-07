@@ -100,3 +100,48 @@ describe("the header, signing in", () => {
     expect(img).toHaveAttribute("referrerpolicy", "no-referrer");
   });
 });
+
+describe("the header, menus and theme (Figma W0.1)", () => {
+  afterAll(() => {
+    delete document.documentElement.dataset.theme;
+    localStorage.clear();
+  });
+
+  it("Events opens a menu of ways in (kind, city), closed again by Escape", () => {
+    show();
+    const events = screen.getByRole("button", { name: "Events" });
+    expect(events).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(events);
+    expect(events).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Online" })).toHaveAttribute("href", "/events?type=online");
+    expect(screen.getByRole("link", { name: "Kochi" })).toHaveAttribute("href", "/events/in/kochi");
+    expect(screen.getByRole("link", { name: /All events/ })).toHaveAttribute("href", "/events");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(events).toHaveAttribute("aria-expanded", "false");
+    expect(document.activeElement).toBe(events);
+  });
+
+  it("the menu button opens the phone sheet, with the app and dark mode", () => {
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const sheet = screen.getByRole("dialog", { name: "Menu" });
+    expect(within(sheet).getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
+    expect(within(sheet).getByRole("button", { name: "Get the app" })).toBeInTheDocument();
+    // One "Get the app" while the sheet is open.
+    expect(screen.getAllByRole("button", { name: "Get the app" })).toHaveLength(1);
+    fireEvent.click(within(sheet).getByRole("switch", { name: "Dark mode" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
+    expect(screen.queryByRole("dialog", { name: "Menu" })).toBeNull();
+  });
+
+  it("the moon switches the page to dark and keeps it", () => {
+    delete document.documentElement.dataset.theme;
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Use dark mode" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem("moa.theme")).toBe("dark");
+    fireEvent.click(screen.getByRole("button", { name: "Use light mode" }));
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+});

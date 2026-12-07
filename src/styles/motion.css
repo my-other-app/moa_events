@@ -437,7 +437,7 @@
 }
 
 /* On a phone the search opens under the bar: it drops in, and folds away (where the browser can animate display). */
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
   .dc-header-search {
     opacity: 0;
     transform: translateY(-6px);

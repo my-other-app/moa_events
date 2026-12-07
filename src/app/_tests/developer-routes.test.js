@@ -106,7 +106,7 @@ describe("/developers, the one public page", () => {
     expect(crumbs.itemListElement.map((i) => i.name)).toEqual(["Home", "Developers"]);
     expect(ld.find((x) => x["@type"] === "TechArticle")).toMatchObject({ url: "https://myotherapp.in/developers", inLanguage: "en-IN" });
     expect(out).toContain('href="/developers"');
-    expect(out).toContain(">Developers</a>");
+    expect(out).toContain(">Developers API</a>");
     // It reads nothing: no OpenAPI document, no docs check.
     expect(fetch.calls).toEqual([]);
   });

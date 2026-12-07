@@ -15,6 +15,7 @@ import {
   parseSitemap,
   parseThread,
   parseThreadsPage,
+  parseTopics,
   parseWhere,
   nextPage,
   threadsQuery,
@@ -174,4 +175,6 @@ export const discoverApi = {
 
   /** Every public event and club, for the sitemap. */
   sitemap: () => get("/api/v1/discover/sitemap").then(parseSitemap, tag),
+  /** Every topic with a page, for the header's Events menu; [] when the API has none. */
+  topics: () => get("/api/v1/interests/topics").then(parseTopics, tag),
 };

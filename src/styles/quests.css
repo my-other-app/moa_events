@@ -20,7 +20,7 @@
   padding: 18px 16px;
   border: 1px solid var(--dc-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--ep-card, #fff);
   color: var(--dc-ink);
 }
 

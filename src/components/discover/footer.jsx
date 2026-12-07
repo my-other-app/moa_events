@@ -1,30 +1,42 @@
 "use client";
 
 /*
- * The footer of every public page. A client component on purpose: it is the
- * same on every page, so the browser keeps its code once instead of every
- * page sending its whole markup twice (as HTML and as data).
+ * The footer of every public page (Figma W0, the footer under every frame).
+ * A client component on purpose: it is the same on every page, so the
+ * browser keeps its code once instead of every page sending its whole markup
+ * twice (as HTML and as data).
+ *
+ * The design's columns, with the pages the site has: the ones it draws
+ * that don't exist yet (hackathons, customer stories, guides, compare, for
+ * sponsors, for colleges, careers, press, changelog, refund policy,
+ * grievance officer, the social accounts) are left out until they do
+ * (docs/EVENT_PAGE_PARITY.md, G14).
  */
 import { Link } from "@/lib/router";
-import { APP_STORE_URL, CONTACT_EMAIL, PLAY_STORE_URL } from "@/config";
-import { assetSrc } from "@/utils/asset";
+import { CONTACT_EMAIL } from "@/config";
 import { feeds } from "@/seo/urls";
-import Icon from "./icons";
-import { AppleGlyph, PlayGlyph } from "./stores";
+import { StoreButtons } from "./stores";
 import { useTopicsNav } from "./topicsnav";
-import wordmark from "@/assets/wordmark-sm.png";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
-  // "Topics" only once the site has them (the header has no room for a fifth link).
+  // "Topics" only once the site has them.
   const topics = useTopicsNav();
   return (
     <footer className="dc-footer dc-scope">
       <div className="dc-wrap">
         <div className="dc-footer-grid">
           <div className="dc-footer-brand">
-            <img src={assetSrc(wordmark)} alt="MyOtherApp" width="100" height="24" />
+            <p className="dc-brand dc-brand--foot" aria-label="MyOtherApp">
+              <span className="dc-word" aria-hidden="true">
+                MyOtherApp
+              </span>
+              <span className="dc-word-dot" aria-hidden="true" />
+            </p>
             <p>Events and clubs near you — hackathons, workshops, meetups and more, run by the clubs on MyOtherApp.</p>
+            <nav aria-label="Get the app" className="dc-footer-apps">
+              <StoreButtons size="sm" />
+            </nav>
           </div>
           <nav aria-label="Discover more">
             <h2>Discover</h2>
@@ -49,19 +61,11 @@ export function SiteFooter() {
               <li>
                 <Link to="/threads">Threads</Link>
               </li>
-              <li>
-                <a className="dc-footer-feed" href={feeds.events()} type="application/rss+xml">
-                  <Icon name="rss" size={14} /> Events feed (RSS)
-                </a>
-              </li>
             </ul>
           </nav>
-          <nav aria-label="MyOtherApp">
-            <h2>MyOtherApp</h2>
+          <nav aria-label="For organisers">
+            <h2>For organisers</h2>
             <ul>
-              <li>
-                <Link to="/about">About</Link>
-              </li>
               <li>
                 <Link to="/for-clubs">For clubs</Link>
               </li>
@@ -69,37 +73,18 @@ export function SiteFooter() {
                 <Link to="/pricing">Pricing</Link>
               </li>
               <li>
-                <Link to="/verify">Verify a certificate</Link>
-              </li>
-              <li>
-                <Link to="/developers">Developers</Link>
-              </li>
-              <li>
-                <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
+                <Link to="/developers">Developers API</Link>
               </li>
             </ul>
           </nav>
-          <nav aria-label="Get the app">
-            <h2>Get the app</h2>
-            <ul className="dc-footer-apps">
+          <nav aria-label="About MyOtherApp">
+            <h2>Company</h2>
+            <ul>
               <li>
-                <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
-                  <PlayGlyph /> Android app
-                </a>
+                <Link to="/about">About</Link>
               </li>
               <li>
-                {APP_STORE_URL ? (
-                  <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
-                    <AppleGlyph /> iPhone app
-                  </a>
-                ) : (
-                  <span className="is-soon">
-                    <AppleGlyph />
-                    <span>
-                      iPhone app <small>Coming soon</small>
-                    </span>
-                  </span>
-                )}
+                <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
               </li>
             </ul>
           </nav>
@@ -107,10 +92,13 @@ export function SiteFooter() {
             <h2>Help &amp; legal</h2>
             <ul>
               <li>
-                <Link to="/help">Help</Link>
+                <Link to="/help">Help centre</Link>
               </li>
               <li>
                 <Link to="/support">Support</Link>
+              </li>
+              <li>
+                <Link to="/verify">Verify a certificate</Link>
               </li>
               <li>
                 <Link to="/privacy">Privacy</Link>
@@ -121,7 +109,14 @@ export function SiteFooter() {
             </ul>
           </nav>
         </div>
-        <p className="dc-footer-legal" suppressHydrationWarning>© {year} MyOtherApp. All rights reserved. Times are shown in India Standard Time.</p>
+        <div className="dc-footer-legal">
+          <p suppressHydrationWarning>© {year} MyOtherApp. Times are shown in India Standard Time.</p>
+          <p className="dc-footer-social">
+            <a className="dc-footer-feed" href={feeds.events()} type="application/rss+xml">
+              RSS
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

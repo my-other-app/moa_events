@@ -204,10 +204,32 @@
   text-decoration: underline;
 }
 
-/* ---------- header ---------- */
+/* ---------- header (Figma W0.1) ---------- */
+
+/* The redesign's frame: 1200 wide inside 20 / 48 / 24 margins (phone, tablet, desk), as the event page. */
+.dc-header,
+.dc-footer {
+  --dc-gutter: 20px;
+}
+@media (min-width: 768px) {
+  .dc-header,
+  .dc-footer {
+    --dc-gutter: 48px;
+  }
+}
+@media (min-width: 1024px) {
+  .dc-header,
+  .dc-footer {
+    --dc-gutter: 24px;
+  }
+}
+.dc-header .dc-wrap,
+.dc-footer .dc-wrap {
+  max-width: calc(1200px + 2 * var(--dc-gutter));
+}
 
 .dc-header {
-  background: #fff;
+  background: var(--dc-bg);
   border-bottom: 1px solid var(--dc-line);
   position: relative;
   z-index: 40;
@@ -219,67 +241,171 @@
   }
 }
 .dc-header-row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 60px;
+  gap: 8px;
+  min-height: 63px;
 }
+
+/* The wordmark: MYOTHERAPP in Bebas and a small lime dot in an ink ring. */
 .dc-brand {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   flex: 0 0 auto;
+  margin-right: 20px;
   border-radius: var(--dc-radius-sm);
+  color: var(--dc-ink);
 }
-.dc-brand img {
-  height: 26px;
-  width: auto;
+.dc-word {
+  font-family: var(--dc-display);
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  padding-top: 3px;
 }
+.dc-word-dot {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--dc-ink);
+  border-radius: 999px;
+  background: var(--dc-accent);
+}
+
 .dc-nav {
   display: flex;
+  align-items: center;
   gap: 4px;
 }
-.dc-nav a {
+.dc-nav a,
+.dc-nav-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: var(--dc-radius);
   color: var(--dc-text);
   font-weight: 600;
   font-size: 15px;
+  transition: color var(--motion-fast) var(--motion-ease-out);
 }
-.dc-nav a:hover {
+.dc-nav a:hover,
+.dc-nav-btn:hover,
+.dc-nav a.active,
+.dc-nav-btn.active,
+.dc-nav-btn[aria-expanded="true"] {
   color: var(--dc-ink);
-  background: var(--dc-sunken);
 }
-.dc-nav a.active {
+.dc-nav-events {
+  display: contents;
+}
+
+/* The Events menu: three columns on a card under the bar. */
+.dc-mega {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: var(--dc-gutter);
+  z-index: 45;
+  display: grid;
+  grid-template-columns: repeat(3, 217px);
+  column-gap: 20px;
+  width: 720px;
+  padding: 24px 20px 20px;
+  border-radius: 16px;
+  background: var(--dc-bg);
+  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.16);
+}
+.dc-mega[hidden] {
+  display: none;
+}
+.dc-mega-label {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dc-muted);
+}
+.dc-mega li + li {
+  margin-top: 8px;
+}
+.dc-nav .dc-mega a {
+  display: inline-flex;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 21px;
   color: var(--dc-ink);
-  background: var(--dc-accent);
 }
+.dc-mega a:hover {
+  text-decoration: underline;
+}
+.dc-scope .dc-mega a.dc-mega-all,
+.dc-mega-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ep-link-text, #0c7360);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dc-mega.is-open {
+    animation: dc-drop 160ms var(--motion-ease-out);
+  }
+  .dc-sheet {
+    animation: dc-drop 220ms var(--motion-ease-out);
+  }
+  .dc-scrim {
+    animation: dc-fade 200ms var(--motion-ease-out);
+  }
+}
+@keyframes dc-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes dc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What the open menu dims: everything under the bar. */
+.dc-scrim {
+  position: fixed;
+  inset: 64px 0 0;
+  z-index: 39;
+  background: rgba(17, 24, 39, 0.3);
+}
+
 .dc-header-search {
-  flex: 1;
-  max-width: 420px;
+  flex: 0 1 300px;
   margin-left: auto;
 }
 .dc-searchbox {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   height: 42px;
   padding: 0 6px 0 14px;
-  border: 1px solid var(--dc-line);
+  border: 1px solid var(--dc-field, #9ca3af);
   border-radius: 999px;
   background: var(--dc-sunken);
   color: var(--dc-muted);
 }
 .dc-searchbox:focus-within {
   border-color: var(--dc-ink);
-  background: #fff;
+  background: var(--dc-bg);
 }
 .dc-scope .dc-searchbox input {
   flex: 1;
   min-width: 0;
   height: 100%;
+  background: transparent;
   font-size: 15px;
   color: var(--dc-ink);
   outline: none;
@@ -287,6 +413,7 @@
 .dc-searchbox input::placeholder {
   color: var(--dc-muted);
 }
+/* The words are for screen readers and Enter; a desk sees the field alone, as drawn. */
 .dc-searchbox button {
   height: 32px;
   padding: 0 12px;
@@ -295,11 +422,31 @@
   font-size: 14px;
   color: var(--dc-ink);
 }
-.dc-searchbox button:hover {
-  background: var(--dc-line);
+.dc-searchbox button:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
 }
-.dc-header-app {
+
+/* The theme, Sign in and Get the app: three outlined boxes, 36 tall. */
+.dc-theme {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: 16px;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius);
+  background: var(--dc-sunken);
+  color: var(--dc-ink);
+}
+.dc-theme:hover {
+  border-color: var(--dc-ink);
 }
 .dc-header-account {
   flex: 0 0 auto;
@@ -309,96 +456,264 @@
 .dc-header-account:empty {
   display: none;
 }
-.dc-header-searchtoggle {
+.dc-header .ac-signin,
+.dc-header-app,
+.dc-sheet-app {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 3px 14px 0;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-sm);
+  background: var(--dc-bg);
+  font-family: var(--dc-display);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--dc-ink);
+  white-space: nowrap;
+}
+.dc-header .ac-signin:hover,
+.dc-header-app:hover,
+.dc-sheet-app:hover {
+  border-color: var(--dc-ink);
+  background: var(--dc-bg);
+}
+.dc-header-app {
+  flex: 0 0 auto;
+}
+.dc-header-searchtoggle,
+.dc-header-menu {
   display: none;
 }
 
-@media (max-width: 767px) {
+/* Phones and tablets: the wordmark, search and the menu (the rest lives in the sheet). */
+@media (max-width: 1023px) {
   .dc-header-row {
     flex-wrap: wrap;
-    gap: 6px 8px;
-    min-height: 0;
-    padding-top: 8px;
-    padding-bottom: 4px;
+    gap: 0 4px;
+    min-height: 56px;
   }
   .dc-brand {
-    order: 1;
+    margin-right: auto;
   }
-  .dc-header-searchtoggle {
-    order: 2;
+  .dc-word {
+    font-size: 24px;
+  }
+  .dc-nav,
+  .dc-header .dc-header-theme,
+  .dc-header-row > .dc-header-account,
+  .dc-header-row > .dc-header-app {
+    display: none;
+  }
+  .dc-header-searchtoggle,
+  .dc-header-menu {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    margin-left: auto;
+    width: 44px;
+    height: 44px;
     border-radius: 999px;
     color: var(--dc-ink);
   }
-  .dc-header-searchtoggle:hover {
-    background: var(--dc-sunken);
-  }
-  .dc-header-account {
-    order: 3;
-  }
-  .dc-header-app {
-    order: 4;
-  }
-  .dc-header-app.dc-btn {
-    min-height: 36px;
-    padding: 7px 12px 5px;
-    font-size: 17px;
+  .dc-header-menu {
+    margin-right: -10px;
   }
   .dc-header-search {
     order: 5;
     flex-basis: 100%;
     display: none;
     max-width: none;
-    margin: 4px 0;
+    margin: 0 0 10px;
   }
   .dc-header-search.is-open {
     display: block;
   }
-  .dc-nav {
-    order: 6;
-    flex-basis: calc(100% + 2 * var(--dc-gutter));
-    margin: 0 calc(-1 * var(--dc-gutter));
-    padding: 0 var(--dc-gutter) 4px;
-    overflow-x: auto;
+  .dc-searchbox button:not(:focus-visible) {
+    position: static;
+    width: auto;
+    height: 32px;
+    padding: 0 12px;
+    clip: auto;
   }
-  .dc-nav a {
-    min-height: 36px;
+  .dc-scrim {
+    inset: 57px 0 0;
   }
+}
+
+/* The menu sheet: big Bebas links, popular cities, Sign in (the one lime), the app and dark mode. */
+.dc-sheet {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  max-height: calc(100dvh - 57px);
+  overflow-y: auto;
+  padding: 16px var(--dc-gutter) 24px;
+  border-top: 1px solid var(--dc-line);
+  background: var(--dc-bg);
+  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.16);
+}
+@media (min-width: 1024px) {
+  .dc-sheet {
+    display: none;
+  }
+}
+.dc-sheet-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 41px;
+  font-family: var(--dc-display);
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--dc-ink);
+}
+.dc-sheet-links svg {
+  color: var(--dc-text);
+}
+.dc-sheet .dc-mega-label {
+  margin: 14px 0 12px;
+}
+.dc-sheet-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+}
+.dc-sheet-cities a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--dc-line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dc-ink);
+}
+.dc-sheet-account {
+  margin-top: 16px;
+}
+.dc-sheet-account:empty {
+  display: none;
+}
+.dc-sheet .ac-signin {
+  width: 100%;
+  min-height: 44px;
+  border-color: var(--ep-accent-line, #c5cf3a);
+  background: var(--dc-accent);
+  color: #111827;
+}
+.dc-sheet .ac-signin:hover {
+  background: var(--dc-accent-strong);
+}
+.dc-sheet-app {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+}
+.dc-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: auto;
+  height: auto;
+  margin: 16px 0 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  color: var(--dc-ink);
+  cursor: pointer;
+}
+.dc-switch {
+  appearance: none;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--dc-text);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease-out);
+}
+.dc-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform var(--motion-fast) var(--motion-ease-out);
+}
+.dc-switch:checked {
+  background: var(--ep-link-text, #0c7360);
+}
+.dc-switch:checked::after {
+  transform: translateX(20px);
 }
 
 /* ---------- footer ---------- */
 
 .dc-footer {
   margin-top: 56px;
-  padding: 40px 0 28px;
-  border-top: 1px solid var(--dc-line);
+  padding: 56px 0 32px;
   background: var(--dc-sunken);
   font-size: 14px;
 }
 .dc-footer-grid {
   display: grid;
-  gap: 28px;
+  gap: 32px 24px;
   grid-template-columns: 1fr 1fr;
 }
 .dc-footer-brand {
   grid-column: 1 / -1;
 }
-.dc-footer-brand img {
-  height: 24px;
-  width: auto;
+.dc-brand--foot {
+  margin: 0;
 }
-.dc-footer-brand p {
-  margin-top: 10px;
-  max-width: 320px;
+.dc-footer-brand p:not(.dc-brand) {
+  margin-top: 16px;
+  max-width: 290px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--dc-text);
+}
+.dc-footer-apps {
+  margin-top: 14px;
+}
+.dc-footer-apps .dc-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dc-footer-apps .dc-store {
+  min-width: 0;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px 0 12px;
+  border-radius: 6px;
+}
+.dc-footer-apps .dc-store-glyph {
+  width: 18px;
+  height: 18px;
+  color: #fff;
+}
+.dc-footer-apps .dc-store-text strong {
+  font-size: 13px;
+}
+.dc-footer-apps .dc-store-text small {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 @media (min-width: 768px) {
   .dc-footer-grid {
-    grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr));
+    grid-template-columns: 1.9fr repeat(4, minmax(0, 1fr));
   }
   .dc-footer-brand {
     grid-column: auto;
@@ -408,14 +723,15 @@
   font-family: var(--dc-display);
   font-size: 20px;
   font-weight: 400;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--dc-ink);
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 .dc-footer li + li {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 .dc-footer a {
+  font-size: 15px;
   color: var(--dc-text);
 }
 .dc-footer a:hover {
@@ -423,11 +739,71 @@
   text-decoration: underline;
 }
 .dc-footer-legal {
-  margin-top: 32px;
-  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 40px;
+  padding-top: 20px;
   border-top: 1px solid var(--dc-line);
   color: var(--dc-muted);
   font-size: 13px;
+}
+.dc-footer .dc-footer-social a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dc-text);
+}
+
+/* ---------- themes ---------- */
+
+/*
+ * Dark (Figma "· Dark" frames). Only a page that has been redesigned takes
+ * it: one with a [data-dark] root inside. The rest stay light, and hide the
+ * theme controls, until their turn comes (utils/theme.js).
+ */
+.dc-page:not(:has([data-dark])) .dc-theme {
+  display: none;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) {
+  --dc-ink: #eef1ee;
+  --dc-text: #a4aba6;
+  --dc-muted: #8a918d;
+  --dc-line: #2a302d;
+  --dc-sunken: #1b201e;
+  --dc-bg: #151918;
+  --dc-primary: #eef1ee;
+  --dc-primary-hover: #ffffff;
+  --dc-link: #7fbbe8;
+  --dc-link-soft: #15283a;
+  --dc-live: #f08b7d;
+  --dc-warn: #e3b86a;
+  --dc-field: #3a413d;
+  --ep-link-text: #4fcdb0;
+  --ep-accent-line: #6d7236;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-word-dot {
+  border-color: var(--dc-accent);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-footer {
+  background: #111413;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-mega,
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-sheet {
+  background: #181c1b;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-scrim {
+  background: rgba(0, 0, 0, 0.5);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-theme:not(.dc-theme-row) {
+  color: var(--dc-accent);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-store {
+  background: #000;
+  box-shadow: inset 0 0 0 1px var(--dc-line);
 }
 
 /* ---------- hero (home) ---------- */
@@ -1851,37 +2227,6 @@ a.dc-store:active {
 }
 .dc-store--on-dark.is-soon .dc-store-text strong {
   color: #fff;
-}
-
-/* ---------- footer: the apps ---------- */
-
-.dc-footer-apps a,
-.dc-footer-apps .is-soon {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.dc-footer-apps .dc-store-glyph {
-  width: 16px;
-  height: 16px;
-  color: var(--dc-ink);
-}
-.dc-footer-apps .is-soon {
-  color: var(--dc-muted);
-}
-.dc-footer-apps .is-soon .dc-store-glyph {
-  color: var(--dc-muted);
-}
-.dc-footer-apps .is-soon {
-  align-items: flex-start;
-}
-.dc-footer-apps .is-soon .dc-store-glyph {
-  margin-top: 2px;
-}
-.dc-footer-apps small {
-  display: block;
-  font-size: 12px;
-  color: var(--dc-muted);
 }
 
 /* ---------- small type helpers ---------- */
