@@ -1,0 +1,312 @@
+# Public website — pixel spec and systemic diff vs Figma
+
+Audit only: no code changed, no dev server, build or browser was used. Code read on
+`feat/event-page-redesign` (worktree `moa_events_wt/event-page-redesign`, head 0d719f3), 8 Dec 2026.
+Figma file `HWxdE3fIrxxKkVdZvjIqLF`, page **"Website — Redesign" (323:752)**; design system page 172:11710.
+Written step by step; each section was saved as it finished.
+Reference: the club dashboard's audit (`moa_web_wt/clubs-redesign/docs/clubs-redesign/QUALITY_BAR_PIXEL.md`), same file and variable collection.
+
+## 1. Frame inventory
+
+The page holds **665 top-level frames** in 9 sections plus the prototype map:
+- **610 screen frames** = 102 states. Every state has desktop 1440, tablet 834 and phone 390, each light and dark (6 frames), except W10.11 "Every section the product has" (1440 and 390 only, 4 frames).
+- 34 "spec · Wn" annotation frames (600 wide), 5 SEO boards (S1–S3, S5, S6; 2000 wide), 7 OG images (1200×630) + S4 notes, the motion spec (363:90296) with 6 motion demos, and the prototype map (364:91624). These are not screens and are not counted below.
+
+Status key: **B** built from the frame (layout redrawn, light + dark). **P** built, but with known gaps logged in docs/EVENT_PAGE_PARITY.md (G-numbers). **K** page exists and takes the dark tokens, but its layout was not redrawn from the frame. **O** page exists in its old look (light only). **N** no page or state exists.
+
+| Status | States | Frames |
+|---|---|---|
+| B built | 40 | 238 |
+| P built with gaps | 15 | 90 |
+| K dark tokens only | 7 | 42 |
+| O old look | 10 | 60 |
+| N not built | 30 | 180 |
+| **Total** | **102** | **610** |
+
+So **55 states / 328 frames are built** (B + P) and **47 states / 282 frames are not** (K + O + N). "Built" here means "drawn from the frame", not "pixel-equal": §3 shows every built frame inherits the systemic drift.
+
+| W | State | Light ids (1440 / 834 / 390) | Dark ids (1440 / 834 / 390) | Route | Status | Component / note |
+|---|---|---|---|---|---|---|
+| W1.1 | Home — Signed out | 331:3901 / 331:4593 / 331:5219 | 331:8071 / 331:8197 / 331:8323 | `/` | B | homepage.jsx, hero.jsx, homesections.jsx |
+| W1.2 | Home — Signed in | 331:5850 / 331:6639 / 331:7337 | 331:8453 / 331:8590 / 331:8728 | `/ (signed in)` | N | G59: one static home for everyone |
+| W2.1 | Events — All upcoming | 334:6862 / 334:7318 / 334:7745 | 334:11076 / 334:11124 / 334:11173 | `/events` | B | eventspage.jsx |
+| W2.2 | Events — Filtered, with alert | 334:7995 / 334:8321 / 334:8626 | 334:11207 / 334:11256 / 334:11303 | `/events?…` | P | no alert box (G62), filter chips as lime selects (G64) |
+| W2.3 | Events — No results | 334:8847 / 334:9161 / 334:9451 | 334:11341 / 334:11385 / 334:11428 | `/events (empty)` | P | existing empty state |
+| W2.4 | Events — Loading | 334:9676 / 334:9860 / 334:10026 | 334:11464 / 334:11495 / 334:11527 | `/events (loading)` | N | list dims, no skeleton (G66) |
+| W2.5 | Events — More filters open | 334:10157 / 334:10476 / 334:10776 | 334:11548 / 334:11613 / 334:11678 | `/events (more filters)` | P | dropdowns always shown (G63) |
+| W3.1 | Cities — All cities | 337:12909 / 337:13116 / 337:13305 | 337:16817 / 337:16915 / 337:17014 | `/events/in` | B | citypage.jsx CitiesView |
+| W3.2 | Cities — State hub, Kerala | 337:13497 / 337:13889 / 337:14183 | 337:17116 / 337:17152 / 337:17186 | `/events/in/{state}` | N | no state route (G67) |
+| W3.3 | Cities — City page, Kochi | 337:14444 / 337:15041 / 337:15547 | 337:17220 / 337:17288 / 337:17353 | `/events/in/{city}` | B | citypage.jsx |
+| W3.4 | Cities — City with few events, Kollam | 337:16020 / 337:16313 / 337:16588 | 337:17419 / 337:17453 / 337:17488 | `/events/in/{city} (few)` | P | same page, fewer cards |
+| W4.1 | Types — Hackathons hub | 338:18765 / 338:19201 / 338:19539 | 338:20679 / 338:20728 / 338:20775 | `type hub` | N | G74 |
+| W4.2 | Types — Hackathons in Kochi | 338:19810 / 338:20130 / 338:20429 | 338:20822 / 338:20859 / 338:20894 | `type × city` | N | G74 |
+| W5.1 | Topics — All topics | 338:20928 / 338:21257 / 338:21569 | 338:24254 / 338:24314 / 338:24376 | `/topics` | P | old coloured cards kept (G77) |
+| W5.2 | Topics — Topic page, AI & data | 338:21881 / 338:22522 / 338:23075 | 338:24438 / 338:24500 / 338:24562 | `/topics/{slug}` | B | topicspage.jsx |
+| W5.3 | Topics — Nothing upcoming, Arts | 338:23557 / 338:23813 / 338:24050 | 338:24620 / 338:24649 / 338:24680 | `/topics/{slug} (empty)` | B | topicspage.jsx |
+| W6.1 | Clubs — Directory | 339:26950 / 339:27584 / 339:28194 | 339:31830 / 339:31863 / 339:31897 | `/clubs` | B | clubspage.jsx |
+| W6.2 | Clubs — Club page | 339:28653 / 339:29093 / 339:29510 | 339:31930 / 339:32004 / 339:32082 | `/clubs/{slug}` | P | old head kept (G80) |
+| W6.3 | Clubs — Club page, following | 339:29820 / 339:30115 / 339:30393 | 339:32154 / 339:32208 / 339:32264 | `/clubs/{slug} following` | P | existing follow state |
+| W6.4 | Clubs — Club with nothing upcoming | 339:30617 / 339:31043 / 339:31451 | 339:32317 / 339:32363 / 339:32410 | `/clubs/{slug} nothing upcoming` | P | existing empty |
+| W7.1 | Speakers — Directory | 340:34904 / 340:35124 / 340:35325 | 340:35940 / 340:36008 / 340:36077 | `/speakers` | N | no directory (G83) |
+| W7.2 | Speakers — Speaker page | 340:35505 / 340:35658 / 340:35790 | 340:36131 / 340:36171 / 340:36211 | `/speakers/{slug}` | B | speakerpage.jsx |
+| W8.1 | Threads — Feed | 340:36252 / 340:36453 / 340:36634 | 340:37268 / 340:37325 / 340:37382 | `/threads` | B | threadspage.jsx |
+| W8.2 | Threads — Single post | 340:36815 / 340:36975 / 340:37114 | 340:37439 / 340:37486 / 340:37533 | `/threads/{id}` | B | threadspage.jsx |
+| W9.1 | Search — Results | 340:37581 / 340:37864 / 340:38092 | 340:38727 / 340:38765 / 340:38802 | `/search` | B | searchpage.jsx |
+| W9.2 | Search — No results | 340:38303 / 340:38453 / 340:38584 | 340:38839 / 340:38867 / 340:38895 | `/search (none)` | B | searchpage.jsx |
+| W10.01 | Event — Upcoming, free | 342:39313 / 342:39688 / 342:40004 | 343:52192 / 343:52309 / 343:52425 | `/events/{slug}` | B | eventpage.jsx, event-page.css |
+| W10.03 | Event — Sold out, waitlist | 342:41305 / 342:41672 / 342:41985 | 343:52830 / 343:52945 / 343:53059 | `/events/{slug}` | B | eventpage.jsx, event-page.css |
+| W10.05 | Event — Registration closed | 342:43355 / 342:43723 / 342:44035 | 343:53448 / 343:53563 / 343:53677 | `/events/{slug}` | B | eventpage.jsx, event-page.css |
+| W10.02 | Event — Paid, ticket types | 343:45486 / 343:45854 / 343:46163 | 343:52534 / 343:52636 / 343:52737 | `/events/{slug}` | B | eventpage.jsx, event-page.css |
+| W10.04 | Event — Needs approval | 343:46427 / 343:46813 / 343:47151 | 343:53167 / 343:53264 / 343:53360 | `/events/{slug}` | B | eventpage.jsx, event-page.css |
+| W10.06 | Event — Live now | 343:47451 / 343:47821 / 343:48137 | 343:53785 / 343:53897 / 343:54008 | `/events/{slug}` | B | eventpage.jsx, event-page.css |
+| W10.07 | Event — Ended, with recap | 343:48417 / 343:48805 / 343:49135 | 343:54113 / 343:54242 / 343:54370 | `/events/{slug} ended` | P | no recap data (G3, G4) |
+| W10.08 | Event — Cancelled | 343:49434 / 343:49771 / 343:50060 | 343:54493 / 343:54548 / 343:54602 | `/events/{slug}` | B | eventpage.jsx, event-page.css |
+| W10.09 | Event — Online | 343:50318 / 343:50647 / 343:50922 | 343:54651 / 343:54732 / 343:54812 | `/events/{slug}` | B | eventpage.jsx, event-page.css |
+| W10.10 | Event — You’re going | 343:51161 / 343:51554 / 343:51889 | 343:54886 / 343:55008 / 343:55129 | `/events/{slug} going` | P | no QR/transfer in card (G5) |
+| W10.11 | Event — Every section the product has | 633:106162 / – / 633:106594 | 633:106990 / – / 633:107181 | `/events/{slug}` | B | eventpage.jsx, event-page.css |
+| W11.1 | Register — Sign in first | 344:51438 / 344:51592 / 344:51732 | 344:54584 / 344:54609 / 344:54632 | `/events/{slug}/register` | P | sign-in optional (G16) |
+| W11.2 | Register — Your details | 344:51872 / 344:52090 / 344:52292 | 344:54655 / 344:54685 / 344:54713 | `/events/{slug}/register` | B | register.jsx |
+| W11.3 | Register — Pay | 344:52494 / 344:52649 / 344:52799 | 344:54741 / 344:54773 / 344:54803 | `/events/{slug}/register` | P | Razorpay picks method (G17) |
+| W11.4 | Register — Payment failed | 344:52949 / 344:53091 / 344:53228 | 344:54833 / 344:54856 / 344:54877 | `/events/{slug}/register` | P | own failure copy (G18) |
+| W11.5 | Register — You’re going | 344:53365 / 344:53504 / 344:53634 | 344:54898 / 344:54931 / 344:54962 | `/events/{slug}/register` | B | success.jsx |
+| W11.6 | Register — Application sent | 344:53764 / 344:53922 / 344:54075 | 344:54993 / 344:55022 / 344:55049 | `/events/{slug}/register` | B | Panel/Requested |
+| W11.7 | Register — Joined the waitlist | 344:54228 / 344:54343 / 344:54453 | 344:55076 / 344:55101 / 344:55124 | `/events/{slug}/register` | B | Panel |
+| W12.1 | Ticket — Your ticket | 345:56090 / 345:56245 / 345:56376 | 345:58450 / 345:58484 / 345:58518 | `/tickets/{id}` | B | ticket.jsx |
+| W12.2 | Ticket — Cancel | 345:56507 / 345:56646 / 345:56759 | 345:58552 / 345:58568 / 345:58584 | `/tickets/cancel` | B | register.css W12 |
+| W12.3 | Ticket — Transfer | 345:56872 / 345:57036 / 345:57168 | 345:58600 / 345:58613 / 345:58626 | `transfer` | N | no API (G48) |
+| W12.4 | Ticket — “I’m going” poster | 345:57300 / 345:57454 / 345:57585 | 345:58639 / 345:58664 / 345:58689 | `/posters/{id}` | O | poster maker kept, light only (G49) |
+| W12.5 | Ticket — Claim a waitlist spot | 345:57716 / 345:57843 / 345:57951 | 345:58714 / 345:58729 / 345:58744 | `/claim/{token}` | B | claim.jsx |
+| W12.6 | Ticket — Request status | 345:58059 / 345:58197 / 345:58316 | 345:58759 / 345:58774 / 345:58789 | `/requests/{token}` | B | request.jsx |
+| W13.1 | Live room — Now, Q&A and poll | 346:59761 / 346:59956 / 346:60122 | 346:61287 / 346:61341 / 346:61395 | `/events/{slug}/live` | O | waits for live-room PRs (G98) |
+| W13.2 | Compete — Team and submission | 346:60288 / 346:60492 / 346:60673 | 346:61449 / 346:61478 / 346:61507 | `/events/{slug}/compete` | O | G98 |
+| W13.3 | Play — Quiz | 346:60854 / 346:61009 / 346:61142 | 346:61536 / 346:61577 / 346:61618 | `/play/{id}` | O | G98, light only |
+| W14.1 | After — Feedback | 346:61660 / 346:61820 / 346:61958 | 371:90242 / 371:90257 / 371:90272 | `/feedback/…` | B | feedback.jsx |
+| W14.2 | After — Your certificate | 346:62096 / 346:62226 / 346:62332 | 371:90287 / 371:90304 / 371:90321 | `/certificates/{id}` | B | certificate.jsx |
+| W14.3 | Verify — Check a certificate | 346:62438 / 346:62580 / 346:62698 | 371:90338 / 371:90352 / 371:90366 | `/verify` | B | verifypage.jsx |
+| W14.4 | Verify — Genuine | 346:62816 / 346:62945 / 346:63055 | 371:90380 / 371:90406 / 371:90432 | `/verify/{code}` | B | VerifyResult |
+| W14.5 | Verify — Not found or revoked | 346:63165 / 346:63300 / 346:63414 | 371:90458 / 371:90472 / 371:90486 | `/verify/{code}` | B | VerifyResult |
+| W15.1 | Account — My tickets | 347:64768 / 347:64953 / 347:65111 | 347:69020 / 347:69065 / 347:69100 | `/me/tickets` | B | mepages.jsx |
+| W15.2 | Account — No tickets yet | 347:65269 / 347:65431 / 347:65561 | 347:69135 / 347:69163 / 347:69181 | `/me/tickets (empty)` | B | mepages.jsx |
+| W15.3 | Account — Certificates | 347:65691 / 347:65862 / 347:66009 | 347:69199 / 347:69245 / 347:69281 | `/me certificates` | N | G51 |
+| W15.4 | Account — Network and my QR | 347:66156 / 347:66316 / 347:66452 | 347:69317 / 347:69366 / 347:69405 | `/me network` | N | G52 (/network is app-only) |
+| W15.5 | Account — Following and saved | 347:66588 / 347:66796 / 347:66980 | 347:69444 / 347:69506 / 347:69558 | `/me/following` | P | following only, no saved (G53) |
+| W15.6 | Account — Settings, notifications | 347:67164 / 347:67356 / 347:67524 | 347:69610 / 347:69670 / 347:69720 | `/me settings` | N | G54 |
+| W15.7 | Account — Privacy and data | 347:67692 / 347:67851 / 347:67986 | 347:69770 / 347:69817 / 347:69854 | `/me privacy` | N | G54 |
+| W15.8 | Public profile — /u/meera | 347:68121 / 347:68248 / 347:68356 | 347:69891 / 347:69920 / 347:69949 | `/u/{handle}` | O | not redesigned, light only |
+| W15.9 | Speaker profile editor — /speakers/me | 347:68464 / 347:68667 / 347:68836 | 347:69978 / 347:70012 / 347:70036 | `/speakers/me` | O | not redesigned, light only |
+| W0.1a | Menu open | 348:70601 / 348:70666 / 348:70753 | 349:75307 / 349:75340 / 349:75384 | `header menu (all pages)` | B | header.jsx, theme.jsx |
+| W0.2a | Search overlay — typing | 348:70975 / 348:71037 / 348:71080 | 349:75428 / 349:75452 / 349:75476 | `header suggestions` | B | searchsuggest.jsx |
+| W0.2b | Search overlay — empty box | 348:71123 / 348:71205 / 348:71268 | 349:75500 / 349:75520 / 349:75540 | `search overlay empty` | N | G91 |
+| W0.3a | Sign in — Email | 348:71476 / 348:71611 / 348:71722 | 349:75560 / 349:75574 / 349:75588 | `sign-in sheet` | P | password/Google sheet restyled (G93) |
+| W0.3b | Sign in — Enter the code | 348:71833 / 348:71958 / 348:72062 | 349:75602 / 349:75625 / 349:75648 | `sign-in code` | N | G93 |
+| W0.3c | Sign in — Link or code expired | 348:72166 / 348:72283 / 348:72381 | 349:75671 / 349:75681 / 349:75691 | `link expired` | N | G94 |
+| W0.4a | Not found (404) | 348:72636 / 348:72780 / 348:72905 | 349:75701 / 349:75719 / 349:75737 | `404` | B | system.jsx |
+| W0.4b | Something went wrong (500) | 348:73030 / 348:73146 / 348:73243 | 349:75755 / 349:75767 / 349:75779 | `500` | B | error.jsx |
+| W0.4c | Offline | 348:73340 / 348:73456 / 348:73553 | 349:75791 / 349:75803 / 349:75815 | `offline` | N | G32 |
+| W0.4d | Maintenance | 348:73650 / 348:73761 / 348:73853 | 349:75827 / 349:75838 / 349:75849 | `maintenance` | N | G32 |
+| W0.5a | First visit — consent and app banner | 348:74120 / 348:74178 / 348:74213 | 349:75860 / 349:75874 / 349:75888 | `consent + app banner` | N | G95, G96 |
+| W0.5b | Toasts | 348:74261 / 348:74315 / 348:74350 | 349:75909 / 349:75920 / 349:75931 | `toasts` | N | G97 |
+| W16.1 | For clubs | 354:76579 / 354:76895 / 354:77195 | 371:90500 / 371:90648 / 371:90799 | `/for-clubs` | O | existing page kept (G99) |
+| W17.1 | Pricing — Monthly | 355:76205 / 355:76551 / 355:76881 | 355:78221 / 355:78404 / 355:78590 | `/pricing` | O | not redesigned, light only |
+| W17.2 | Pricing — Yearly | 355:77205 / 355:77547 / 355:77877 | 355:78749 / 355:78932 / 355:79118 | `/pricing yearly` | O | not redesigned |
+| W18.1 | Feature — Check-in at the door | 356:78400 / 356:78582 / 356:78747 | 356:78929 / 356:78982 / 356:79035 | `feature page` | N | G100 |
+| W19.1 | Stories — All stories | 356:79091 / 356:79310 / 356:79515 | 356:80133 / 356:80167 / 356:80203 | `stories` | N | G101 |
+| W19.2 | Stories — A story | 356:79720 / 356:79864 / 356:79991 | 356:80239 / 356:80274 / 356:80309 | `story` | N | G101 |
+| W20.1 | Guides — All guides | 356:80345 / 356:80486 / 356:80613 | 356:81456 / 356:81492 / 356:81529 | `guides` | N | G102 |
+| W20.2 | Guides — An article | 356:80743 / 356:80882 / 356:81004 | 356:81569 / 356:81594 / 356:81619 | `guide` | N | G102 |
+| W20.3 | Changelog | 356:81126 / 356:81241 / 356:81341 | 356:81644 / 356:81665 / 356:81686 | `changelog` | N | G102 |
+| W22.1 | About | 357:81822 / 357:81992 / 357:82143 | 357:82313 / 357:82376 / 357:82439 | `/about` | K | dark tokens only |
+| W23.1 | Careers | 357:82504 / 357:82654 / 357:82783 | 357:82924 / 357:82950 / 357:82976 | `careers` | N | G103 |
+| W24.1 | Press kit | 357:83003 / 357:83158 / 357:83295 | 357:83446 / 357:83482 / 357:83519 | `press` | N | G103 |
+| W25.1 | Contact | 357:83559 / 357:83775 / 357:83964 | 357:84477 / 357:84507 / 357:84537 | `/support (contact)` | K | dark tokens only |
+| W25.2 | Contact — Sent | 357:84153 / 357:84271 / 357:84368 | 357:84567 / 357:84579 / 357:84591 | `/support sent` | K | dark tokens only |
+| W26.1 | For sponsors | 357:84604 / 357:84764 / 357:84905 | 357:85063 / 357:85100 / 357:85137 | `sponsors` | N | G104 |
+| W27.1 | For colleges | 357:85177 / 357:85338 / 357:85480 | 357:85639 / 357:85679 / 357:85719 | `colleges` | N | G104 |
+| W28.1 | Help — Home | 358:86167 / 358:86338 / 358:86488 | 371:90955 / 371:91005 / 371:91056 | `/help` | K | dark tokens only |
+| W28.2 | Help — Article | 358:86641 / 358:86779 / 358:86896 | 371:91110 / 371:91135 / 371:91160 | `/help article` | K | dark tokens only |
+| W28.3 | Help — Ask and your request | 358:87013 / 358:87167 / 358:87299 | 371:91185 / 371:91216 / 371:91247 | `/help/requests/{id}` | O | light only |
+| W30.1 | Developers — API overview | 358:87770 / 358:87928 / 358:88067 | 358:88214 / 358:88261 / 358:88308 | `/developers` | K | dark tokens only |
+| W31.1 | Legal — Privacy policy (template) | 358:88352 / 358:88485 / 358:88599 | 358:89518 / 358:89548 / 358:89578 | `/privacy, /terms` | K | dark tokens only |
+| W31.2 | Legal — Grievance officer | 358:88713 / 358:88872 / 358:89007 | 358:89608 / 358:89627 / 358:89646 | `grievance officer` | N | G105 |
+| W31.3 | Legal — Refund & cancellation policy | 358:89142 / 358:89275 / 358:89389 | 358:89665 / 358:89695 / 358:89725 | `refund policy` | N | G105 |
+
+## 2. Token diff (Figma variables vs the site's CSS custom properties)
+
+Variables were read with get_variable_defs from W1.1 (331:3901 / dark 331:8071), W10.01 (342:39313 / 343:52192), W10.08 (343:49434 / 343:54493), W11.2 (344:51872 / 344:54655) and W11.4 (344:52949 / 344:54833).
+Code tokens live in `src/styles/discover.css` (`:root` and the dark block at "themes", about line 774), plus per-area prefixes: `--ep-*` (event-page.css), `--rg-*` (register.css), `--vf-*` (verify.css), `--ac-*` (account.css), `--hm-*` (home). Dark is `:root[data-theme="dark"] .dc-page:has([data-dark])`.
+Scale of the problem: the stylesheets hold **808 hard-coded hex colours** against 2,044 `var(--dc-*)` uses, so each token fix below also needs a sweep for its literal.
+
+**Matches:** `--dc-ink`, `--dc-text`, `--dc-line`, `--dc-sunken`, `--dc-bg`, `--dc-accent`, `--dc-link`, `--dc-warn` (light and dark); `--dc-muted` dark; `--dc-live` dark; `--vf-good*` light; `--vf-bad-ink`, `--vf-warn-ink` (both); `--dc-link-text` (as `--ep-link-text` #0c7360 / #4fcdb0); `--border-primary` (as `--ep-accent-line` #c5cf3a / #6d7236); `--dc-on-accent` (#111827, hard-coded). Radii sm 4, base 8, img 10.
+
+### 2.1 Colours (15 mismatches)
+
+| # | Figma token | Figma L / D | Code | Where used |
+|---|---|---|---|---|
+| C1 | `--dc-primary` (+ `--dc-on-primary`) | **#0c7360 / #4fcdb0** (on: #ffffff / #06201c) | `--dc-primary` **#2c3440 / #eef1ee** (slate); no on-primary | Base `.dc-btn` is slate: about 117 of 209 `dc-btn` uses carry no `--ghost`/`--accent`. Figma's Button has only **Primary = lime + 1px #c5cf3a border** and **Ghost**. Teal primary is only the stepper's current dot/connector |
+| C2 | `--dc-field-line` | #878e99 / #565d65 | **missing**. Fields use `--rg-field` #9ca3af (old rg #d1d5db), `--ac-field` #d1d5db, search `var(--dc-field,#9ca3af)`, dark `--dc-field`/`--rg-field` #3a413d | every input, select, search box, checkbox, stepper "to do" dot (code: `--dc-muted`) |
+| C3 | `--dc-muted` light | #636b78 (components, W11) / #6b7280 (W1, W10 frames): **Figma is inconsistent**, as in the dashboard file | #6b7280 | secondary text everywhere. Pick #636b78 (the component default and @moa/dc's value) |
+| C4 | `--dc-live` light | #b91c1c | #dc2626 | date-badge month, live pills, live strip |
+| C5 | `--dc-subtle` | #f9fafb / #0b0e0d | only `--hm-subtle` #f9fafb / **#111514** (home) | pale bands, avatar image fill |
+| C6 | `--dc-focus-halo` + "Focus/Field Halo" | #0284c7 at 18% alpha, `0 0 0 3px`, border → ink | global `outline: 3px solid var(--dc-link)` offset 2; register fields navy `#1f3a5f` + 12% halo (dark #7fbbe8 + 16%); search focus border ink, no halo | every focused field |
+| C7 | `--border-primary` on primary buttons | 1px #c5cf3a / #6d7236 | `.dc-btn--accent` has **no border** (token exists as `--ep-accent-line`, used on few places) | every lime button, ticked checkbox |
+| C8 | `--vf-bad-bg` dark | #2d1613 | #2a1816 (`--vf-bad-bg`, `--ep-live-bg`, invalid-field bg) | error boxes, payment failed, invalid fields |
+| C9 | `--vf-bad-line` dark | #5b2b25 | **no dark value**: stays #fecaca | verify "not found", error boxes |
+| C10 | `--vf-good-line` dark | #255a3a | **no dark value** in verify.css: stays #bbf7d0 (`--ep-good-line` is right) | verify "genuine", Verified tag |
+| C11 | `--vf-warn-bg` dark | #2b2112 | #2a2214 (`--vf-warn-bg`, `--ep-warn-bg`) | cancelled band, warn notes |
+| C12 | `--vf-warn-line` dark | not on the frames read (dashboard read #574521) | **no dark value**: stays #fde68a | warn boxes |
+| C13 | `--rg-bad` dark (error text) | #f08b7d | no dark value: stays #b91c1c on #151918 (low contrast) | register field errors |
+| C14 | footer bg dark | `--dc-sunken` #1b201e | #111413 literal | site footer, every dark page |
+| C15 | `--text-on-secondary-muted` | #d1d5db / #a4aba6 | `.cl-band` #d1d5db literal, no dark value | ink bands (Run a club?, For organisers) |
+
+To verify on a later read: `--dc-link-soft` dark (code #15283a; the dashboard audit read #11253a, not present on the website frames read here).
+
+### 2.2 Type (11 mismatches)
+
+Figma styles (tracking is in %; 4% = 0.04em): Display/Hero 104/0.88/0.5%, XL 60/0.95/0, L 36/1/2%, M 30/1/1%, S 26/1.02/1%, Date 28/0.9, Button MD 20/1/4%, Button SM 18/1/4% (Bebas Neue 400). Body LG 18, MD 16, Base 15, SM 14, XS 13, all 1.5; Strong/Semi variants 600–700 at 1.3–1.4. Label/Overline 12/700/1.3/6%, Eyebrow 13/700/8%, Micro 11/700/1/8%, Pill 12/700/1.2/1%, Chip 12/600/1.3, Field 14/600/1.4. App/Mono Medium: IBM Plex Mono 13/500/18px.
+The code has **no type tokens**: every rule sets literal sizes (about 1,000 `font-size` declarations). Off-scale sizes that appear often: 17px ×24, 22px ×29, 24px ×12, 19px ×11, 13.5px ×11, 12.5px ×9, plus 32/34/38/40/44.
+
+| # | Figma | Code | Where |
+|---|---|---|---|
+| T1 | DM Sans pinned at **opsz 14** on every text (`fontVariationSettings "opsz" 14`) | next/font loads the opsz axis; nothing sets `font-variation-settings` or `font-optical-sizing`, so the browser's `auto` uses opsz = px size. Glyph shapes and widths differ from Figma on all DM Sans text that isn't 14px | site-wide |
+| T2 | App/Mono = IBM Plex Mono | Plex Mono loads on `/events/[slug]` only; verify (cert number), account, register (codes) and compete use system `ui-monospace` (SF Mono/Menlo) | W14.2–14.5, W15, W11, W13.2 |
+| T3 | Display/L 36, 2% (register h1) | `.rg-h1` 40px | W11.* |
+| T4 | Body/MD 16/1.5 (lede, field text) | `.rg-lede` 17/1.45; `.rg-input` 17px | W11.* |
+| T5 | Nav links Body/SM Strong 14/600 | `.dc-nav a` 15px | header |
+| T6 | Header Sign in / Get the app: Button SM 18, 0.72px | 20px, 0.02em | header |
+| T7 | Wordmark Display/S 26, 1% | `.dc-word` 27px + 3px top padding | header, footer |
+| T8 | Event card title Display/S 26 | `.dc-evcard-title` 25px | every event card |
+| T9 | Event card meta: Body/XS 13 muted, 14px icons, both lines | when 14/600 ink (no icon), where 14 muted | every event card |
+| T10 | Footer column heads Button SM 18/4%; links and blurb Body/SM 14/1.5 | heads 20px/0.02em; links 15; blurb 15/1.4 | footer |
+| T11 | Stepper labels 14/600 | `.rg-progress-label` 15px | W11.* |
+
+**Fonts load correctly** (unlike the dashboard): `app/layout.jsx` loads DM Sans (variable, Latin, opsz axis, `--font-dm-sans`) and Bebas Neue 400 through `next/font/google`, both on `<html>`; `index.css` and `--dc-font` / `--dc-display` use them. The gaps are T1 (optical size) and T2 (mono).
+
+### 2.3 Spacing, radii, shadows (8 mismatches)
+
+| # | Figma | Code | Where |
+|---|---|---|---|
+| S1 | `--dc-space-{2,4,6,8,10,12,14,16,20,24,28,32,40,48,56,64,72,80,96,120}` | no spacing tokens; literals (most are on the scale, but nothing enforces it) | everywhere |
+| R1 | Text Field radius `--dc-radius` 8 | register forces `.rg-input` 4px ("square fields") | W11 |
+| R2 | Theme toggle radius-img 10 | `.dc-theme` 8 | header |
+| R3 | Nav link radius-sm 4, padding 8/12 | radius 8, min-height 44, padding 0/12 | header |
+| R4 | Store button radius-img (10) | 6px | footer |
+| R5 | radius-modal 14, radius-xl 16, radius-full 999 as tokens | literals: 999px ×142, 16px ×53, 14px ×33; off-scale 12px ×64, 18px ×10, 6px ×10, 2px ×21, 20/24px | cards, sheets, old screens |
+| E1 | Only two effects: Elevation/Pill `0 1 2 #11182729`, Elevation/Float `0 4 14 #11182733` | `--dc-shadow` `0 12 32 rgba(17,24,39,.14)` (9 uses: menus, sheet, phone CTA bar), `--motion-lift-shadow`, dark `0 16 40 .5`, about 15 one-off shadows | menus, modals, cards on hover |
+| E2 | Focus/Field Halo (see C6) | outline style | fields |
+
+### 2.4 Breakpoints and motion (8 mismatches)
+
+| # | Figma | Code | Note |
+|---|---|---|---|
+| B1 | 3 frame widths: 390 / 834 / 1440; 1200 content in 120 margins at 1440 | 13 distinct media queries (479, 559, 599/600, 639/640, 720, 767/768, 959/960, 1023/1024, 1140). The 1200 frame and the 20/48/24 gutters match | not wrong in itself, but each frame must be checked at exactly 390, 834 and 1440 |
+| M1 | fast 120ms | `--motion-fast` 150ms | |
+| M2 | slow 300ms (sheets, morphs) | `--motion-slow` 250ms | base 200 matches |
+| M3 | ease-out cubic-bezier(0.2, 0, 0, 1) | (0.22, 1, 0.36, 1) | |
+| M4 | ease-in cubic-bezier(0.4, 0, 1, 1) | (0.55, 0, 1, 0.45) | |
+| M5 | press scales to 98% | `--motion-press` 0.97 | lift 2px matches |
+| M6 | scroll reveal: rise 16px, stagger 80ms, marketing pages only | `--motion-rise` 8px, `--motion-stagger` 40ms | |
+| M7 | spring (stiffness 300, damping 30) for success | `--motion-ease-pop` overshoot curve | |
+
+Source: Figma "M-W · Motion & micro-interactions" (363:90296), which says it shares the dashboard's M tokens.
+
+**Total: 42 token mismatches** (15 colour, 11 type, 8 spacing/radius/shadow, 8 breakpoint/motion).
+
+**Compared with the dashboard audit:** DM Sans *is* loaded here (the dashboard's worst bug does not apply). `--dc-link` and `--dc-warn` exist here. `--dc-field-line` is missing here too. `--dc-save-ink` does not appear in the website frames. The dark status values are off here as well, and worse: three dark border lines have no dark value at all (C9, C10, C12).
+
+## 3. Systemic differences
+
+Read against get_design_context for: Site Header (331:3902), Site Footer (331:4528), Button (331:4460), Chip Button (331:3959), Event Card (331:4005), Pill (331:5903), Text Field (339:28853), the W10.01 hero column (342:39356, which includes the Register Card, Tabs, Breadcrumb, Tag and Avatar) and the W11.2 form column (344:51892, which includes the Stepper, Text Area and Checkbox).
+
+### 3.1 Fixed once in a shared style (fixes every screen that uses it)
+
+1. **Tokens** (§2): add `--dc-field-line`, `--dc-subtle`, `--dc-focus-halo`, `--dc-on-primary`, the radius tokens and the type tokens. Correct `--dc-primary`, `--dc-muted`, `--dc-live` and the five dark status values. Give `--vf-*-line` and `--rg-bad` dark values. Pin DM Sans to `font-variation-settings: "opsz" 14`. Load Plex Mono site-wide as `--dc-mono`.
+2. **Buttons** (`.dc-btn`, discover.css): the default is slate, and Figma has no slate button. The rule is "Primary = lime (one per view), Ghost = all other actions". So `.dc-btn` should become ghost, and lime should be opt-in. Lime needs its 1px `--border-primary`; its padding of 10/20/8 and Bebas 20/0.04em are already right. About 117 uses need deciding, mostly mechanical. The header's ghost buttons should be Button SM (18px, 0.04em, padding 8/14/6), not 20px.
+3. **Fields** (`.rg-input`, `.dc-field`, `.dc-searchbox`, `.ac-*`, `.vf-field`): 52px tall, radius 8, padding 0 14, 16px text, border `--dc-field-line`. Focus = ink border + 3px halo at 18% `--dc-link`. Disabled = sunken fill at 55% opacity. Label 14/600 with a 6px gap, helper 13 muted. Today there are four field styles with three different border greys and two focus colours.
+4. **Header** (`.dc-header*`): 24px gaps (code: 8 + 20 + 16 margins); nav 14px with padding 8/12 and radius 4; wordmark 26 with gap 6; search placeholder colour `--dc-text`, not muted, with an 8px icon gap; theme toggle radius 10.
+5. **Footer** (`.dc-footer*`): the brand column is 290 wide with a 12px gap and a 14/1.5 blurb; heads 18px with 10px link gaps; links 14px; store buttons radius 10, 41.6 tall; dark bg = sunken. Figma has 5 columns (Discover, For organisers, Partners, Company, Help & legal); code has 4 (G60 drops Partners). That is content, not style.
+6. **Event card** (`.dc-evcard*`, cards-hero.css):
+   - title 26px;
+   - meta as two 13px muted lines, each with a 14px calendar/pin icon and a 6px gap, 4px between lines;
+   - date badge padding 6/8;
+   - code adds a dashed footer row (`.dc-evcard-foot`, price/going) that the Figma card does not have. Owner decision: keep it (and log it) or drop it.
+   - The card background is a literal `#fff` and only reaches the dark surface through a `:is()` list. Use `var(--dc-bg)`.
+7. **Chips** (`.dc-chipbtn`): they match, apart from the count weight (code 500, Figma 600) and the literal `#fff` background.
+8. **Pills / tags** (`.dc-pill`, `.ep-chip`, `.ep-club-meta`): these match Label/Pill and Elevation/Pill. Small difference: lime pills keep a transparent 1px border in code where Figma has none, which makes them 2px taller than Figma's borderless Free pill.
+9. **Stepper** (`.rg-progress`): the "to do" dot border is `--dc-muted` instead of `--dc-field-line`; labels are 15px instead of 14.
+10. **Register-flow rhythm**: Figma's form column is one 20px-gap stack: stepper, title, lede, fields, button. Code uses a 28px head margin, a 14px lede margin and 30px between fields, so every W11 form runs taller.
+11. **Shadows**: replace `--dc-shadow` and the one-offs with Elevation/Float (menus, popovers, sheets) or no shadow, as the frames show.
+12. **Motion tokens** (index.css): set them to 120/200/300 and Figma's curves; press 0.98; reveal 16px with an 80ms stagger.
+
+### 3.2 Per screen (left after 3.1)
+
+- **Event page (W10):** closest to Figma. The hero column (breadcrumb, pills, club row, 60px title, 16px facts with 14px gaps, register card, tabs) was written against the frame and matches on sizes. What remains is the token items (C1/C2/T1) and the state-specific gaps already logged (G1–G7, G10).
+- **Register (W11):** T3, T4, R1, the rhythm and stepper (items 9–10), and the field focus. Sign-in-first (G16) and pay method (G17) are product gaps.
+- **Discovery (W1–W9):** chips and cards come from 3.1. Page heads, bands and section rhythm need a side-by-side pass. W2.2, W2.5, W5.1 and W6.2 keep older pieces (G62–G64, G77, G80).
+- **Ticket/verify/account (W12, W14, W15):** mono (T2), dark status lines (C9–C12), and the field style (verify box, account).
+- **K pages** (/about, /privacy, /terms, /support, /help, /developers: 7 states): still on their old layouts. Each one is a full build from the frame, not a pass.
+- **O pages** (/pricing, /for-clubs, /u, /speakers/me, /posters, live room, play: 10 states): light only and old. Each one is a full build.
+- **Copy:** this audit did not compare copy screen by screen. The parity log records the deliberate differences (G16–G22, G28, etc.). The tolerance below asks for identical copy unless a G-number covers the difference.
+
+## 4. Fix plan
+
+**Tolerance:**
+- Token values are exact (hex, radius, type style, tracking).
+- Box positions and sizes are within ±1px at the frame's width (390, 834 or 1440); text baselines within ±1px.
+- Copy is identical unless a G-number in EVENT_PAGE_PARITY.md records the difference.
+- Image diff against the Figma export, with the frame's own fixture data: mean RGB diff ≤ 2.0, and ≤ 1.5% of pixels over 24/255 (the dashboard's bar).
+
+### 4.1 Tokens and fonts: about 1.5 days
+- One `tokens.css` holding every Figma variable by its Figma name, light and dark. Fix C1–C15, add the type, space, radius, elevation and motion tokens, and pin `"opsz" 14`.
+- Load Plex Mono in the root layout. It is small, and 500 is the only weight used.
+- Map the old prefixes (`--ep-*`, `--rg-*`, `--vf-*`, `--ac-*`, `--hm-*`) onto the `--dc-*` tokens. Then sweep the literals that duplicate a token: about 808 hex values, of which roughly half are a token value.
+- C1 changes every default button, so it needs the owner's call first: "slate becomes ghost" is the reading of Figma's own Button description.
+
+### 4.2 Shared components: about 3 days
+Work through items 2–12 of §3.1: button, field (one primitive for the four field styles), header, footer, event card, chips/pills, stepper, form rhythm, shadows, motion.
+After that, recheck the 4 pilot frames below by reading against design context, and with screenshots once a capture is allowed.
+
+### 4.3 Per-screen passes
+For each state, light and dark, at 1440, 834 and 390:
+1. Make a fixture route reproduce the frame's data.
+2. Capture at the frame width.
+3. Diff against the Figma export (≤900px exports for review, 1× for the test baseline).
+4. Fix copy, elements and spacing.
+5. Sign off at the tolerance.
+
+Effort:
+
+| Group | States | Estimate |
+|---|---|---|
+| B + P built (W1–W12, W14, W15, W0.1–0.4) | 55 (328 frames) | about 0.4 day each, so about 22 days. The event page and register share most of the work, so expect ≈ 4 weeks for one person |
+| K dark-only pages, rebuilt from frames | 7 | about 1 day each, 7 days |
+| O old pages (pricing, for-clubs, /u, /speakers/me, posters, live/compete/play) | 10 | 1–2 days each, about 3 weeks. W13 waits for the live-room PRs (G98) |
+| N not built | 30 | blocked on product/API/content (G-numbers). Not estimated as pixel work |
+
+Suggested pilot order: W10.01, W11.2, W2.1, W1.1. They cover the hero, register card, form, chips, cards, header and footer.
+
+### 4.4 Automated screenshot tests: about 2–3 days to set up
+- Playwright against fixture routes (a `/_tests` route group already exists under src/app). One test per frame: id → route → width → theme.
+- Freeze the clock and fixture dates: the site renders "now"-relative dates.
+- Set the theme through `localStorage moa.theme` before load.
+- Commit the 1× Figma exports as baselines and assert the thresholds above.
+- Add `toHaveScreenshot` code-vs-code baselines after sign-off to catch regressions.
+- Fonts are self-hosted by next/font, so CI renders the same faces. Run in CI, not on this Mac: memory is tight here.
+
+**Total:** about 1 week for 4.1 + 4.2 + 4.4, then about 4 weeks of per-screen passes for the built screens. Another 4 weeks covers the K and O pages. The N states depend on product decisions.
+
+### 4.5 Sharing with @moa/dc (moa_web_wt/dc-base, packages/dc)
+- @moa/dc already has `dc.css` with the same `--dc-*` names and values: muted #636b78, subtle, link-text, radius-modal/xl. It also self-hosts DM Sans and IBM Plex Mono woff2 in `src/fonts`.
+- It is TypeScript + Tailwind v4 (`@theme inline`), dark comes from the `.dark` class (next-themes), and the package is private inside the web monorepo. The website is plain JS/CSS with no Tailwind, dark comes from `[data-theme="dark"] … :has([data-dark])`, and it lives in a different repo.
+
+Options:
+1. Publish @moa/dc to a registry: needs a private registry or GitHub Packages, versioning, and Tailwind-free output. Too heavy for one CSS file.
+2. **Recommended: one generated, framework-free `tokens.css`.**
+   - It holds only custom properties: light on `:root`, dark under one selector list that covers both apps (`.dark, [data-theme="dark"] [data-dark]`).
+   - It is generated from the Figma variables, a JSON export of collection "Color" plus the type and space variables.
+   - It lives in dc-base as the source. A small sync script copies it into `moa_eventwebsite/src/styles/tokens.css`, and a test in each repo compares it with the committed checksum.
+   - @moa/dc keeps its `@theme inline` mapping on top.
+   - The website does not take the React shell, the Tailwind layer or lucide.
+   - The font files can be shared the same way, but next/font/google is fine for the website. Only the opsz pin must match.
+3. Hand-copy the tokens: this drifts. The two files already disagree on `--dc-link-soft` dark (#12262e in dc-base, #15283a here) and on `--dc-muted`.
+
+Also shareable: the screenshot harness (frame → route → width map, thresholds, capture script) and the Figma-export baselines' format.
