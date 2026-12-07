@@ -12,9 +12,9 @@
 .wl,
 .ep-tickets,
 .cx-note {
-  --rg-field: #d1d5db;
+  --rg-field: var(--dc-field-line);
   --rg-field-hover: #9ca3af;
-  --rg-bad: #b91c1c;
+  --rg-bad: var(--dc-bad-text);
   --rg-bad-line: #dc2626;
   --rg-pick: #fdffd6;
   --tk-good: #15803d;
@@ -489,7 +489,7 @@
   gap: 8px;
   padding: 18px 18px 16px;
   border-color: var(--dc-line);
-  border-left-color: var(--dc-primary);
+  border-left-color: var(--dc-slate);
   background: var(--dc-bg);
   font-family: var(--dc-font, inherit);
   box-shadow: var(--dc-shadow);
@@ -538,7 +538,7 @@
   height: 52px;
   margin-bottom: -6px;
   border-radius: 999px;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: var(--dc-accent);
 }
 .cl-note {
@@ -636,7 +636,7 @@
   color: var(--dc-link);
 }
 .rq-status.is-good .rg-closed-icon {
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: var(--dc-accent);
 }
 /* The status chip above the title: "Under review", "Confirmed", "Not confirmed"... */
@@ -748,7 +748,7 @@
   }
 }
 .an-panel.is-good .rg-closed-icon {
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: var(--dc-accent);
 }
 /* The thanks, focused once saved: read out, with no ring around plain text. */

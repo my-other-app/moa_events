@@ -1,0 +1,61 @@
+/*
+ * The website's own tokens, on top of the shared ones (tokens.css, copied
+ * from @moa/dc; tokens-dark.css, its dark colours under the site's gate).
+ * Only what the shared file lacks lives here, plus the old names mapped onto
+ * the shared ones. A value the website needs that tokens.json should hold is
+ * logged in docs/WEBSITE_PIXEL.md, "needs adding to tokens.json".
+ *
+ * A custom property resolves where it is declared, so each alias that reads
+ * another token is declared again inside the dark gate to follow it there.
+ */
+
+:root {
+  /* Not in tokens.json yet. */
+  --dc-accent-strong: #eef77a; /* lime hover */
+  --dc-demand: #ea580c; /* "High demand": the icon, and its words */
+  --dc-demand-ink: #9a3412;
+  --dc-bad-text: #b91c1c; /* field errors, the live/ended red text (Figma W11 / W10) */
+  --dc-display: var(--font-bebas-neue), "Bebas Neue", var(--font-dm-sans), "DM Sans", Impact, sans-serif;
+  --dc-max: 1200px;
+  --dc-gutter: 16px;
+  /* Old slate, kept only for the pages not yet redrawn (old pages' panels and bars). Figma has no slate. */
+  --dc-slate: #2c3440;
+  --dc-slate-hover: #1e2530;
+  /* Figma's two effects. */
+  --dc-elev-pill: 0 1px 2px rgba(17, 24, 39, 0.16);
+  --dc-elev-float: 0 4px 14px rgba(17, 24, 39, 0.2);
+
+  /* Motion that tokens.json lacks (Figma M-W 363:90296). */
+  --dc-press-scale: 0.98;
+  --dc-reveal-rise: 16px;
+  --dc-reveal-stagger: 80ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --dc-gutter: 24px;
+  }
+}
+
+/* Aliases that read other tokens: declared at the root and again in the dark gate. */
+:root,
+:root[data-theme="dark"] .dc-page:has([data-dark]),
+:root[data-theme="dark"]:has(.dc-page [data-dark]) .ac-sheet {
+  /* Figma --dc-primary is the teal of the stepper's current step, the same values as --dc-link-text. */
+  --dc-primary: var(--dc-link-text);
+  --dc-font: var(--dc-font-sans);
+  --dc-mono: var(--dc-font-mono);
+  /* Every field border (inputs, selects, search, checkboxes): one grey. */
+  --dc-field: var(--dc-field-line);
+  /* Menus, popovers and sheets: Elevation/Float. */
+  --dc-shadow: var(--dc-elev-float);
+}
+
+:root[data-theme="dark"] .dc-page:has([data-dark]),
+:root[data-theme="dark"]:has(.dc-page [data-dark]) .ac-sheet {
+  --dc-bad-text: var(--vf-bad-ink);
+  --dc-slate: #eef1ee;
+  --dc-slate-hover: #ffffff;
+  --dc-elev-pill: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --dc-elev-float: 0 4px 14px rgba(0, 0, 0, 0.5);
+}

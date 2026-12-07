@@ -8,9 +8,9 @@
 
 .sp,
 .sp-page {
-  --rg-field: #d1d5db;
+  --rg-field: var(--dc-field-line);
   --rg-field-hover: #9ca3af;
-  --rg-bad: #b91c1c;
+  --rg-bad: var(--dc-bad-text);
   --rg-bad-line: #dc2626;
 }
 

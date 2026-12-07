@@ -11,9 +11,9 @@
  */
 
 .rg {
-  --rg-field: #d1d5db;
+  --rg-field: var(--dc-field-line);
   --rg-field-hover: #9ca3af;
-  --rg-bad: #b91c1c;
+  --rg-bad: var(--dc-bad-text);
   --rg-bad-line: #dc2626;
   --rg-pick: #fdffd6;
   padding-top: 8px;
@@ -368,7 +368,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform var(--motion-slow) var(--motion-ease-out);
@@ -497,9 +497,7 @@
 .dc-scope .rg-input:focus-visible {
   outline: none;
   border-color: var(--dc-ink);
-  box-shadow:
-    inset 0 0 0 1px var(--dc-ink),
-    0 0 0 4px rgba(2, 132, 199, 0.22);
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
 }
 .dc-scope .rg-field.is-invalid .rg-input {
   border-color: var(--rg-bad-line);
@@ -1068,7 +1066,7 @@
   background: #fdffe0;
 }
 .rg-problem--info .rg-problem-icon {
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: var(--dc-accent);
 }
 .rg-problem-body {
@@ -1373,7 +1371,7 @@
   height: 56px;
   margin-bottom: -10px;
   border-radius: 999px;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: var(--dc-accent);
   animation: rg-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
@@ -1549,7 +1547,7 @@
   align-items: center;
   gap: 18px;
   padding: 22px 20px;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #fff;
 }
 .rg-ticket-qr {
@@ -1706,9 +1704,9 @@
  */
 
 .rg {
-  --rg-field: #9ca3af;
+  --rg-field: var(--dc-field-line);
   --rg-field-hover: #6b7280;
-  --rg-dot-on: var(--ep-link-text, #0c7360);
+  --rg-dot-on: var(--dc-primary);
   padding-top: 0;
 }
 .dc-page:has(.rg) .dc-wrap.rg {
@@ -1876,10 +1874,8 @@
 }
 .dc-scope .rg .rg-input:focus,
 .dc-scope .rg .rg-input:focus-visible {
-  border-color: #1f3a5f;
-  box-shadow:
-    inset 0 0 0 1px #1f3a5f,
-    0 0 0 3px rgba(31, 58, 95, 0.12);
+  border-color: var(--dc-ink);
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
 }
 .rg .rg-hint {
   margin-top: 8px;
@@ -2065,15 +2061,8 @@
 /* ---------- dark (Figma "· Dark") ---------- */
 
 :root[data-theme="dark"] .rg {
-  --rg-field: #3a413d;
   --rg-field-hover: #5a625e;
   --rg-pick: #2a2d14;
-}
-:root[data-theme="dark"] .dc-scope .rg .rg-input:focus {
-  border-color: #7fbbe8;
-  box-shadow:
-    inset 0 0 0 1px #7fbbe8,
-    0 0 0 3px rgba(127, 187, 232, 0.16);
 }
 :root[data-theme="dark"] .rg .rg-input::placeholder {
   color: #6b736f;
@@ -2172,7 +2161,7 @@
   margin-top: 6px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--ep-link-text, #0c7360);
+  color: var(--dc-link-text);
 }
 .rg-ticket-open:hover {
   text-decoration: underline;
@@ -2271,12 +2260,6 @@
 }
 .rg .rg-done-app-icon {
   background: var(--dc-bg);
-}
-:root[data-theme="dark"] .rg {
-  --ep-good-ink: #5fcf90;
-  --ep-good: #5fcf90;
-  --ep-link-text: #4fcdb0;
-  --ep-accent-line: #6d7236;
 }
 
 /* ---------- panels: closed, sent, waiting list, already in (Figma W11.4, W11.6, W11.7) ---------- */
@@ -2453,8 +2436,8 @@
   border-radius: 999px;
 }
 .rq-step.is-done .rq-step-dot {
-  border-color: var(--ep-link-text, #0c7360);
-  background: var(--ep-link-text, #0c7360);
+  border-color: var(--dc-link-text);
+  background: var(--dc-link-text);
   box-shadow: inset 0 0 0 3px var(--dc-bg);
 }
 .rq-step.is-now .rq-step-dot {

@@ -397,7 +397,7 @@
 }
 .tk-crumbs a {
   font-weight: 600;
-  color: var(--ep-link-text, #0c7360);
+  color: var(--dc-link-text);
   text-decoration: none;
 }
 .tk-crumbs a:hover {

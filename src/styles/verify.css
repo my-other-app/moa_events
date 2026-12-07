@@ -6,19 +6,9 @@
  */
 
 :root {
-  --vf-good: #16a34a;
-  --vf-good-ink: #166534;
-  --vf-good-bg: #f0fdf4;
-  --vf-good-line: #bbf7d0;
-  --vf-warn: #d97706;
-  --vf-warn-ink: #92400e;
-  --vf-warn-bg: #fffbeb;
-  --vf-warn-line: #fde68a;
+  /* The rest of --vf-* (light and dark) are shared tokens (tokens.css). */
   --vf-bad: #dc2626;
-  --vf-bad-ink: #991b1b;
-  --vf-bad-bg: #fef2f2;
-  --vf-bad-line: #fecaca;
-  --vf-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --vf-mono: var(--dc-font-mono);
 }
 
 .vf-tone--valid {
@@ -119,7 +109,7 @@
   box-shadow: inset 0 0 0 1.5px var(--dc-muted);
 }
 .dc-scope .vf-field input:focus {
-  box-shadow: inset 0 0 0 2px var(--dc-primary);
+  box-shadow: inset 0 0 0 2px var(--dc-slate);
 }
 .dc-scope .vf-field input[aria-invalid="true"] {
   box-shadow: inset 0 0 0 2px var(--vf-bad);
@@ -323,7 +313,7 @@
   margin-top: 28px;
   padding: 14px 16px;
   border-radius: var(--dc-radius);
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   font-size: 14px;
   color: #e5e7eb;
 }
@@ -520,7 +510,7 @@
 }
 .vf-drop:hover,
 .vf-drop.is-over {
-  border-color: var(--dc-primary);
+  border-color: var(--dc-slate);
   background: var(--dc-bg);
 }
 .vf-drop:focus-within {
@@ -754,7 +744,7 @@
 }
 .vf-crumbs a {
   font-weight: 600;
-  color: var(--ep-link-text, #0c7360);
+  color: var(--dc-link-text);
   text-decoration: none;
 }
 .vf-crumbs a:hover {
@@ -829,8 +819,8 @@
 }
 .dc-page .vf-wrap .vf-field input:focus {
   border-color: var(--dc-ink);
-  outline: 2px solid var(--dc-link, #2f6fb0);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
 }
 .dc-page .vf-wrap .vf-field input[aria-invalid="true"] {
   border-color: #dc2626;
@@ -969,16 +959,8 @@
 }
 
 /* Dark */
-:root[data-theme="dark"] .dc-page:has(.vf-wrap) {
-  --vf-good-ink: #5fcf90;
-  --vf-good-bg: #122a1c;
-  --vf-bad-ink: #f08b7d;
-  --vf-bad-bg: #2a1816;
-  --vf-warn-ink: #e3b86a;
-  --vf-warn-bg: #2a2214;
-}
 :root[data-theme="dark"] .dc-page .vf-wrap .vf-field input {
-  border-color: var(--dc-field, #3a413d);
+  border-color: var(--dc-field-line);
 }
 :root[data-theme="dark"] .dc-page .vf-wrap .vf-card,
 :root[data-theme="dark"] .dc-page .vf-wrap .vf-filecheck {

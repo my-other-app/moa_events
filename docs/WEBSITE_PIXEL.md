@@ -310,3 +310,30 @@ Options:
 3. Hand-copy the tokens: this drifts. The two files already disagree on `--dc-link-soft` dark (#12262e in dc-base, #15283a here) and on `--dc-muted`.
 
 Also shareable: the screenshot harness (frame → route → width map, thresholds, capture script) and the Figma-export baselines' format.
+
+## 5. P5 progress: tokens and shared components (code only)
+
+### 5.1 Tokens (step 1)
+- `src/styles/tokens.css` is @moa/dc's generated file, byte for byte; `node scripts/sync-tokens.mjs` re-syncs it from `moa_web_wt/clubs-redesign/packages/dc/src/tokens.css` (or a path / `DC_TOKENS`). It also writes `tokens-dark.css`: the shared dark block under the site's dark gate (`[data-theme="dark"] .dc-page:has([data-dark])` and the sign-in sheet), since the site has no `.dark` class. `src/styles/tokens.test.js` fails on a hand edit (checksum), on a stale dark file, or when discover/verify/event-page/register/site-tokens redefine a shared token.
+- `<html class="dc">` takes the shared light colours; `src/styles/site-tokens.css` holds only what the shared file lacks, plus aliases (`--dc-primary` = teal `--dc-link-text`, `--dc-field` = `--dc-field-line`, `--dc-font`, `--dc-mono`).
+- Mapped: `--vf-*` (C9, C10, C12 dark lines now come from the shared file), `--ep-*`, `--rg-field`/`--ac-field` (one grey, C2), `--rg-bad`/`--ac-bad` (dark #f08b7d, C13), `--hm-subtle` (C5), footer dark = sunken (C14), ink band text (C15), focus = ink border + 3px `--dc-focus-halo` on every field (C6/E2), shadows → Elevation/Float (E1), motion → `--dc-dur-*`/`--dc-ease-*` (M1–M4), press 0.98, rise 16, stagger 80 (M5, M6).
+- The old slate is now `--dc-slate` (old pages only); `--dc-primary` is Figma's teal.
+
+### 5.2 Needs adding to tokens.json
+| Token | Light / Dark | Why |
+|---|---|---|
+| `--dc-primary` | #0c7360 / #4fcdb0 | Figma variable; shared file has only `--dc-on-primary` |
+| `--dc-bad-text` (error text) | #b91c1c / #f08b7d | field errors, live/ended text (W10, W11) |
+| `--dc-accent-strong` | #eef77a | lime hover |
+| `--dc-demand`, `--dc-demand-ink` | #ea580c, #9a3412 | "High demand" |
+| `--vf-bad` | #dc2626 | verify "not found" icon |
+| `--dc-elev-pill`, `--dc-elev-float` | `0 1 2 #11182729`, `0 4 14 #11182733` | Figma's two effects |
+| `--dc-space-40/56/64/72/80/96/120` | — | Figma spacing variables (56 read on 363:90296) |
+| Website type styles | Display/Hero…Date, Button MD/SM, Body LG…XS, Label/Overline, Eyebrow, Micro, Pill, Chip, Field | shared file has only the dashboard's type |
+| `--dc-press-scale` 0.98, `--dc-reveal-rise` 16px, `--dc-reveal-stagger` 80ms | — | Figma M-W |
+| breakpoint 768 (834 frame) | — | shared has 640/1024/1280/1440; the site's tablet frame is 834 and its CSS breaks at 768 |
+
+### 5.3 Token conflicts to settle in tokens.json (shared value used for now)
+- `--dc-live` light: shared #dc2626, website frames #b91c1c (C4).
+- Motion durations: shared 150/220/320, the website's M-W spec text 120/200/300 (M1, M2).
+- `--dc-muted`: owner's #6b7280 (C3 closed by decision).

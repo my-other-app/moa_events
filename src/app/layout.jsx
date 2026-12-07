@@ -10,6 +10,10 @@ import Providers from "./providers";
  * Every stylesheet, once, in the order the old single bundle had them (the
  * cascade depends on it). Components no longer import their own.
  */
+/* The design tokens first: shared (@moa/dc, scripts/sync-tokens.mjs), then the site's own. */
+import "@/styles/tokens.css";
+import "@/styles/tokens-dark.css";
+import "@/styles/site-tokens.css";
 import "@/index.css";
 import "@/styles/legacy-base.css";
 import "@/styles/discover.css";
@@ -94,7 +98,7 @@ export default async function RootLayout({ children }) {
   const topics = await hasTopics();
   return (
     // The kept theme goes on <html> before the first paint (utils/theme.js), hence the hydration note.
-    <html lang="en-IN" className={`${dmSans.variable} ${bebasNeue.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`dc ${dmSans.variable} ${bebasNeue.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

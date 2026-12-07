@@ -198,7 +198,7 @@
 }
 .pp-busy .rg-spin {
   border-color: rgba(44, 52, 64, 0.2);
-  border-top-color: var(--dc-primary);
+  border-top-color: var(--dc-slate);
 }
 
 /* The formats: three choices, side by side. */
@@ -237,7 +237,7 @@
 }
 .pp-format.is-on {
   background: var(--rg-pick, #fdffd6);
-  box-shadow: inset 0 0 0 2px var(--dc-primary);
+  box-shadow: inset 0 0 0 2px var(--dc-slate);
 }
 .pp-format:focus-within {
   outline: 3px solid var(--dc-link);
@@ -314,7 +314,7 @@
 }
 .pp-preview-wait .rg-spin {
   border-color: rgba(44, 52, 64, 0.2);
-  border-top-color: var(--dc-primary);
+  border-top-color: var(--dc-slate);
 }
 .pp-preview-empty {
   position: absolute;
@@ -452,11 +452,11 @@
   flex: 1 1 auto;
   min-width: 0;
   height: 44px;
-  accent-color: var(--dc-primary);
+  accent-color: var(--dc-slate);
 }
 
 /* The spinner on a white button (Change photo, while it uploads): dark on light. */
 .pp .dc-btn--ghost .rg-spin {
   border-color: rgba(44, 52, 64, 0.2);
-  border-top-color: var(--dc-primary);
+  border-top-color: var(--dc-slate);
 }

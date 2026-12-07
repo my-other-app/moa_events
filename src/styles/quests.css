@@ -123,7 +123,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   transform-origin: left center;
 }
 .qs-meter-mark {
@@ -217,8 +217,8 @@
   color: var(--dc-ink);
 }
 .qs-tick.is-done {
-  border-color: var(--dc-primary);
-  background: var(--dc-primary);
+  border-color: var(--dc-slate);
+  background: var(--dc-slate);
   color: #fff;
 }
 .qs-task-body {
@@ -291,7 +291,7 @@
   margin-top: 4px;
   padding: 7px 12px 6px;
   border-radius: 999px;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -299,7 +299,7 @@
   text-decoration: none;
 }
 .qs-act:hover {
-  background: var(--dc-primary-hover);
+  background: var(--dc-slate-hover);
 }
 
 /* A task whose own time hasn't come (or has gone): quieter, still listed. */
@@ -450,7 +450,7 @@
   color: #14532d;
 }
 .qs-pill--done {
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #fff;
 }
 .qs-pill--off {
@@ -497,7 +497,7 @@
   box-shadow: inset 0 0 0 1px #9ca3af;
 }
 .qs-size.is-on {
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   box-shadow: none;
   color: #fff;
 }

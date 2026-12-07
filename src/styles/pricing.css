@@ -120,7 +120,7 @@
   color: var(--dc-ink);
 }
 .pr-cycle button[aria-pressed="true"] {
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #fff;
   box-shadow: 0 6px 16px -8px rgba(17, 24, 39, 0.6);
 }
@@ -169,8 +169,8 @@
   background: #fff;
 }
 .pr-plan.is-featured {
-  border-color: var(--dc-primary);
-  background: var(--dc-primary);
+  border-color: var(--dc-slate);
+  background: var(--dc-slate);
   color: #d1d5db;
   box-shadow: 0 28px 56px -28px rgba(17, 24, 39, 0.6);
 }

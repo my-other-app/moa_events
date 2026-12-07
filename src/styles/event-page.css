@@ -251,7 +251,7 @@ a.ep-chip:hover {
   justify-content: center;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: var(--dc-accent);
   font-family: var(--dc-display);
   letter-spacing: 0.04em;
@@ -279,18 +279,18 @@ a.ep-chip:hover {
 
 .ep {
   /* The redesign's tokens, beside discover.css's. */
-  --ep-link-text: #0c7360;
-  --ep-accent-line: #c5cf3a;
-  --ep-good: #16a34a;
-  --ep-good-ink: #166534;
-  --ep-good-bg: #f0fdf4;
-  --ep-good-line: #bbf7d0;
-  --ep-live-bg: #fef2f2;
-  --ep-live-ink: #b91c1c;
-  --ep-warn-bg: #fffbeb;
-  --ep-warn-ink: #92400e;
+  --ep-link-text: var(--dc-link-text);
+  --ep-accent-line: var(--border-primary);
+  --ep-good: var(--vf-good);
+  --ep-good-ink: var(--vf-good-ink);
+  --ep-good-bg: var(--vf-good-bg);
+  --ep-good-line: var(--vf-good-line);
+  --ep-live-bg: var(--vf-bad-bg);
+  --ep-live-ink: var(--dc-bad-text);
+  --ep-warn-bg: var(--vf-warn-bg);
+  --ep-warn-ink: var(--vf-warn-ink);
   --ep-card: var(--dc-bg);
-  --ep-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ep-mono: var(--dc-font-mono);
   --ep-header: 0px;
   --ep-tabs: 47px;
   --ep-gutter: 20px;
@@ -1784,26 +1784,6 @@ a.ep-chip:hover {
  * this waits for one: <html data-theme="dark">.
  */
 :root[data-theme="dark"] .ep {
-  --dc-ink: #eef1ee;
-  --dc-text: #a4aba6;
-  --dc-muted: #8a918d;
-  --dc-line: #2a302d;
-  --dc-sunken: #1b201e;
-  --dc-bg: #151918;
-  --dc-link: #7fbbe8;
-  --dc-live: #f08b7d;
-  --dc-warn: #e3b86a;
-  --ep-link-text: #4fcdb0;
-  --ep-accent-line: #6d7236;
-  --ep-good: #5fcf90;
-  --ep-good-ink: #5fcf90;
-  --ep-good-bg: #122a1c;
-  --ep-good-line: #255a3a;
-  --ep-live-bg: #2a1816;
-  --ep-live-ink: #f08b7d;
-  --ep-warn-bg: #2a2214;
-  --ep-warn-ink: #e3b86a;
-  --ep-card: #151918;
   background: var(--dc-bg);
 }
 :root[data-theme="dark"] .ep .ep-chips .ep-chip--demand {

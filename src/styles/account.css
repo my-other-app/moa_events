@@ -506,7 +506,7 @@
   border-color: #9ca3af;
 }
 .dc-scope .ac-composer-text:focus {
-  border-color: var(--dc-primary);
+  border-color: var(--dc-slate);
 }
 .dc-scope .ac-composer-text[readonly] {
   background: var(--dc-sunken);
@@ -1025,20 +1025,13 @@
   margin-top: 14px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--ep-link-text, #0c7360);
+  color: var(--dc-link-text);
 }
 .ac-clubs:hover {
   text-decoration: underline;
 }
 /* The sheet opens outside the page: it takes the dark tokens when the page under it is dark. */
 :root[data-theme="dark"]:has(.dc-page [data-dark]) .ac-sheet {
-  --dc-ink: #eef1ee;
-  --dc-text: #a4aba6;
-  --dc-muted: #8a918d;
-  --dc-line: #2a302d;
-  --dc-sunken: #1b201e;
-  --dc-bg: #151918;
-  --ep-link-text: #4fcdb0;
   background: #181c1b;
   color: var(--dc-text);
   color-scheme: dark;

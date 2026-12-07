@@ -435,7 +435,7 @@
 
 /* A multiple-answer question's toggles. */
 .play-answer[aria-pressed="true"]:not(.is-tinted) {
-  border-color: var(--dc-primary);
+  border-color: var(--dc-slate);
   background: var(--dc-accent);
 }
 .play-hint {
@@ -678,8 +678,8 @@
   cursor: pointer;
 }
 .lt-team-choice.is-on {
-  border-color: var(--dc-primary);
-  box-shadow: inset 0 0 0 1.5px var(--dc-primary);
+  border-color: var(--dc-slate);
+  box-shadow: inset 0 0 0 1.5px var(--dc-slate);
   background: var(--dc-sunken);
 }
 .lt-team-choice:has(input:focus-visible) {
@@ -704,7 +704,7 @@
   font-size: 15px;
 }
 .lt-team-board li.is-me {
-  box-shadow: inset 0 0 0 1.5px var(--dc-primary);
+  box-shadow: inset 0 0 0 1.5px var(--dc-slate);
   font-weight: 600;
 }
 .lt-team-board .play-rank {
@@ -804,7 +804,7 @@
   font-size: 14.5px;
 }
 .lt-bars li.is-mine {
-  box-shadow: inset 0 0 0 1.5px var(--dc-primary);
+  box-shadow: inset 0 0 0 1.5px var(--dc-slate);
   font-weight: 600;
 }
 .lt-bar-fill {
@@ -935,8 +935,8 @@
   transition: var(--motion-colors);
 }
 .lt-scale button.is-on {
-  background: var(--dc-primary);
-  border-color: var(--dc-primary);
+  background: var(--dc-slate);
+  border-color: var(--dc-slate);
   color: #fff;
 }
 .lt-scale button:disabled {

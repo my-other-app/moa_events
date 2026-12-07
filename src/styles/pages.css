@@ -52,7 +52,7 @@
   min-height: 300px;
   padding: 28px;
   border-radius: 20px;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #e5e7eb;
   overflow: hidden;
 }
@@ -225,7 +225,7 @@
   margin-top: 48px;
   padding: 32px 20px;
   border-radius: 20px;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #d1d5db;
 }
 @media (min-width: 768px) {

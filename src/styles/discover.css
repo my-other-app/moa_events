@@ -6,39 +6,7 @@
  * global rules (form.css styles every input) neither leak in nor get touched.
  */
 
-:root {
-  --dc-ink: #111827;
-  --dc-text: #4b5563;
-  --dc-muted: #6b7280;
-  --dc-line: #e5e7eb;
-  --dc-sunken: #f3f4f6;
-  --dc-bg: #ffffff;
-  --dc-primary: #2c3440;
-  --dc-primary-hover: #1e2530;
-  --dc-accent: #f9ffa1;
-  --dc-accent-strong: #eef77a;
-  --dc-link: #0284c7;
-  --dc-link-soft: #e5f5fd;
-  --dc-live: #dc2626;
-  --dc-warn: #d97706;
-  /* "High demand": the icon, and its words (dark enough for small text on white or pale orange). */
-  --dc-demand: #ea580c;
-  --dc-demand-ink: #9a3412;
-  --dc-font: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --dc-display: var(--font-bebas-neue), "Bebas Neue", var(--font-dm-sans), "DM Sans", Impact, sans-serif;
-  --dc-radius: 8px;
-  --dc-radius-sm: 4px;
-  --dc-radius-img: 10px;
-  --dc-max: 1200px;
-  --dc-gutter: 16px;
-  --dc-shadow: 0 12px 32px rgba(17, 24, 39, 0.14);
-}
-
-@media (min-width: 768px) {
-  :root {
-    --dc-gutter: 24px;
-  }
-}
+/* Tokens: tokens.css (shared, @moa/dc), tokens-dark.css and site-tokens.css. */
 
 /* ---------- scope reset ---------- */
 
@@ -116,7 +84,7 @@
   z-index: 100;
   padding: 8px 14px;
   border-radius: var(--dc-radius);
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #fff;
   font-weight: 600;
 }
@@ -156,7 +124,7 @@
   min-height: 44px;
   padding: 10px 20px 8px;
   border-radius: var(--dc-radius-sm);
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #fff;
   font-family: var(--dc-display);
   font-size: 20px;
@@ -166,7 +134,7 @@
   transition: background-color var(--motion-fast) var(--motion-ease-out);
 }
 .dc-btn:hover {
-  background: var(--dc-primary-hover);
+  background: var(--dc-slate-hover);
 }
 .dc-btn:disabled {
   opacity: 0.55;
@@ -349,7 +317,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--ep-link-text, #0c7360);
+  color: var(--dc-link-text);
 }
 @media (prefers-reduced-motion: no-preference) {
   .dc-mega.is-open {
@@ -400,6 +368,7 @@
 .dc-searchbox:focus-within {
   border-color: var(--dc-ink);
   background: var(--dc-bg);
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
 }
 .dc-scope .dc-searchbox input {
   flex: 1;
@@ -651,7 +620,7 @@
   transition: transform var(--motion-fast) var(--motion-ease-out);
 }
 .dc-switch:checked {
-  background: var(--ep-link-text, #0c7360);
+  background: var(--dc-link-text);
 }
 .dc-switch:checked::after {
   transform: translateX(20px);
@@ -772,28 +741,10 @@
   display: none;
 }
 :root[data-theme="dark"] .dc-page:has([data-dark]) {
-  --dc-ink: #eef1ee;
-  --dc-text: #a4aba6;
-  --dc-muted: #8a918d;
-  --dc-line: #2a302d;
-  --dc-sunken: #1b201e;
-  --dc-bg: #151918;
-  --dc-primary: #eef1ee;
-  --dc-primary-hover: #ffffff;
-  --dc-link: #7fbbe8;
-  --dc-link-soft: #15283a;
-  --dc-live: #f08b7d;
-  --dc-warn: #e3b86a;
-  --dc-field: #3a413d;
-  --ep-link-text: #4fcdb0;
-  --ep-accent-line: #6d7236;
   color-scheme: dark;
 }
 :root[data-theme="dark"] .dc-page:has([data-dark]) .dc-word-dot {
   border-color: var(--dc-accent);
-}
-:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-footer {
-  background: #111413;
 }
 :root[data-theme="dark"] .dc-page:has([data-dark]) .dc-mega,
 :root[data-theme="dark"] .dc-page:has([data-dark]) .dc-sheet {
@@ -833,7 +784,7 @@
 }
 .dc-field:focus-within {
   border-color: var(--dc-ink);
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
 }
 .dc-scope .dc-field input {
   flex: 1;
@@ -1906,7 +1857,7 @@ button.dc-poll-option:hover {
 .dc-band {
   margin-top: 40px;
   border-radius: 16px;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #e5e7eb;
   overflow: hidden;
 }
@@ -2287,7 +2238,7 @@ a.dc-store:active {
   gap: 6px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--ep-link-text, #0c7360);
+  color: var(--dc-link-text);
   white-space: nowrap;
 }
 .dc-header--checkout .dc-checkout-help:hover {
@@ -2348,7 +2299,7 @@ a.dc-store:active {
 }
 .dc-crumbs a {
   font-weight: 600;
-  color: var(--ep-link-text, #0c7360);
+  color: var(--dc-link-text);
   text-decoration: none;
 }
 .dc-crumbs a:hover {
@@ -2366,11 +2317,8 @@ a.dc-store:active {
 /* ---------- W1.1 home: eyebrowed heads, bands, types, cities, steps, clubs band, questions ---------- */
 
 .hm {
-  --hm-teal: var(--ep-link-text, #0c7360);
-  --hm-subtle: #f9fafb;
-}
-:root[data-theme="dark"] .dc-page:has([data-dark]) .hm {
-  --hm-subtle: #111514;
+  --hm-teal: var(--dc-link-text);
+  --hm-subtle: var(--dc-subtle);
 }
 .hm-eyebrow,
 .dc-section-eyebrow {
@@ -2380,7 +2328,7 @@ a.dc-store:active {
   line-height: 1.3;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--hm-teal, var(--ep-link-text, #0c7360));
+  color: var(--hm-teal, var(--dc-link-text));
 }
 .hm .dc-hero2-copy > .hm-eyebrow {
   margin-bottom: 14px;
@@ -2691,7 +2639,7 @@ a.dc-store:active {
 
 /* The app band keeps its ink in the dark (its --dc-primary turns light there). */
 :root[data-theme="dark"] .dc-page:has([data-dark]) .hm .dc-band {
-  background: #0b0e0d;
+  background: var(--dc-subtle);
   border: 1px solid var(--dc-line);
 }
 .hm .dc-band {
@@ -2782,7 +2730,7 @@ a.dc-store:active {
   padding: 24px;
   border-radius: 16px;
   background: #111827;
-  color: #d1d5db;
+  color: var(--text-on-secondary-muted);
 }
 @media (min-width: 768px) {
   .cl-band {
@@ -2800,7 +2748,7 @@ a.dc-store:active {
   font-weight: 400;
   font-size: 30px;
   line-height: 1;
-  color: #ffffff;
+  color: var(--text-on-secondary);
 }
 .cl-band p {
   margin-top: 6px;
@@ -2818,8 +2766,8 @@ a.dc-store:active {
   border-color: var(--dc-line);
 }
 :root[data-theme="dark"] .dc-page:has([data-dark]) .ep-chip--topic {
-  border-color: color-mix(in srgb, var(--tp, var(--dc-primary)) 45%, var(--dc-bg));
-  background: color-mix(in srgb, var(--tp, var(--dc-primary)) 16%, var(--dc-bg));
+  border-color: color-mix(in srgb, var(--tp, var(--dc-slate)) 45%, var(--dc-bg));
+  background: color-mix(in srgb, var(--tp, var(--dc-slate)) 16%, var(--dc-bg));
   color: var(--dc-ink);
 }
 

@@ -220,7 +220,7 @@
 }
 .dc-dp-day.is-edge button,
 .dc-dp-day.is-edge button:hover {
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #fff;
 }
 .dc-dp-day.is-edge .dc-dp-dot {
@@ -327,7 +327,7 @@
   color: #9ca3af;
 }
 .dc-calcell.is-today .dc-calcell-day {
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   color: #fff;
 }
 .dc-calchips {
@@ -455,7 +455,7 @@
   margin-top: 6px;
   padding: 3px 6px;
   border-radius: 999px;
-  background: var(--dc-primary);
+  background: var(--dc-slate);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;

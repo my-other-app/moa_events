@@ -9,9 +9,9 @@
  */
 
 .ac-sheet {
-  --ac-field: #d1d5db;
+  --ac-field: var(--dc-field-line);
   --ac-field-hover: #9ca3af;
-  --ac-bad: #b91c1c;
+  --ac-bad: var(--dc-bad-text);
   --ac-bad-line: #dc2626;
 }
 
@@ -119,9 +119,7 @@
 .dc-scope .ac-input:focus-visible {
   outline: none;
   border-color: var(--dc-ink);
-  box-shadow:
-    inset 0 0 0 1px var(--dc-ink),
-    0 0 0 4px rgba(2, 132, 199, 0.22);
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
 }
 .dc-scope .ac-field.is-invalid .ac-input {
   border-color: var(--ac-bad-line);
@@ -302,9 +300,7 @@
 .dc-scope .ac-code-box:focus-visible {
   outline: none;
   border-color: var(--dc-ink);
-  box-shadow:
-    inset 0 0 0 1px var(--dc-ink),
-    0 0 0 4px rgba(2, 132, 199, 0.22);
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
 }
 .dc-scope .ac-code.is-invalid .ac-code-box {
   border-color: var(--ac-bad-line);
