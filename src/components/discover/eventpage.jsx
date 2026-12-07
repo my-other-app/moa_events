@@ -1,14 +1,14 @@
 import { Link } from "@/lib/router";
-import { dateTile, eventUrl, peopleLine, registerState, scheduleLines, seatsLeft, summary } from "@/utils/eventpage";
+import { eventUrl, peopleLine, registerState, scheduleLines, seatsLeft, summary } from "@/utils/eventpage";
 import { EventTickets } from "../register/eventtickets";
 import { EventQuests } from "../quests/questcard";
 import PlayEntry from "../games/entry";
-import { formatCount, formatPrice, plural, showsHighDemand } from "@/utils/format";
+import { formatCount, formatDate, formatPrice, plural, showsHighDemand, statusPill } from "@/utils/format";
 import { hostNames, hostsOf } from "@/utils/hosts";
 import { confirmsEachPlace } from "@/utils/requests";
 import { topicPagePath } from "@/seo/urls";
 import { Agenda } from "./agenda";
-import { Avatar, Section } from "./bits";
+import { Avatar } from "./bits";
 import { EventCard } from "./eventcard";
 import { HostFaces, HostLinks } from "./hosts";
 import {
@@ -17,9 +17,11 @@ import {
   CalendarButton,
   CancelledNotice,
   Contact,
+  EndedNotice,
   EpIcon,
   EpSection,
   LiveStrips,
+  Organisers,
   Poster,
   Prizes,
   RegisterCard,
@@ -56,7 +58,7 @@ const calendarEvent = (e) => ({
 function HostsRow({ hosts }) {
   return (
     <div className="ep-club ep-hosts">
-      <HostFaces hosts={hosts} size={40} className="ep-hosts-faces" />
+      <HostFaces hosts={hosts} size={24} className="ep-hosts-faces" />
       <p className="ep-club-text">
         <span className="ep-club-by">Hosted by</span>{" "}
         <span className="ep-club-name ep-hosts-names">
@@ -73,7 +75,7 @@ function ClubRow({ club, cohosts }) {
   if (hosts.length > 1) return <HostsRow hosts={hosts} />;
   const inner = (
     <>
-      <Avatar name={club.name} src={club.logo} size={44} />
+      <Avatar name={club.name} src={club.logo} size={24} />
       <span className="ep-club-text">
         <span className="ep-club-by">Hosted by</span>
         <span className="ep-club-name">{club.name}</span>
@@ -84,16 +86,47 @@ function ClubRow({ club, cohosts }) {
   return club.slug ? (
     <Link className="ep-club" to={`/clubs/${encodeURIComponent(club.slug)}`}>
       {inner}
-      <Icon name="arrowRight" size={16} className="ep-club-go" />
     </Link>
   ) : (
     <div className="ep-club">{inner}</div>
   );
 }
 
+/** Events › its first topic (the trail its BreadcrumbList gives, src/seo/structured.js) › This event. */
+function Crumbs({ topics }) {
+  const topic = topics[0] || null;
+  return (
+    <nav className="ep-crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li>
+          <Link to="/events">Events</Link>
+          <Icon name="chevronRight" size={14} />
+        </li>
+        {topic ? (
+          <li>
+            <Link to={topicPagePath(topic)}>{topic.name}</Link>
+            <Icon name="chevronRight" size={14} />
+          </li>
+        ) : null}
+        <li aria-current="page">This event</li>
+      </ol>
+    </nav>
+  );
+}
+
+const Dot = () => (
+  <span className="ep-fact-dot" aria-hidden="true">
+    {" · "}
+  </span>
+);
+
+/**
+ * The facts, a line each: when (the day, then the time in IST), where (with
+ * the way to the map, or how an online event is joined), and the price with
+ * who is going and the seats left.
+ */
 function Facts({ event, club, venueLink }) {
   const lines = scheduleLines(event);
-  const tile = dateTile(event.starts_at);
   // A cancelled event has no seats to speak of; one that reviews registrations shows none either (seatsLeft).
   const left = event.status === "cancelled" ? null : seatsLeft(event);
   // Nobody yet at an event that reviews registrations: "{Club} reviews every registration".
@@ -108,55 +141,111 @@ function Facts({ event, club, venueLink }) {
     <ul className="ep-facts">
       {lines ? (
         <li className="ep-fact">
-          {tile ? (
-            <span className="ep-tile" aria-hidden="true">
-              <span>{tile.month}</span>
-              <strong>{tile.day}</strong>
-            </span>
-          ) : null}
-          <span className="ep-fact-text">
-            <time className="ep-fact-main" dateTime={event.starts_at}>
-              {lines.day}
-            </time>
-            <span className="ep-fact-sub">{lines.time}</span>
-          </span>
+          <time className="ep-fact-main" dateTime={event.starts_at}>
+            {lines.day}
+          </time>
+          <Dot />
+          <span className="ep-fact-sub">{lines.time}</span>
         </li>
       ) : null}
       <li className="ep-fact">
-        <span className="ep-tile ep-tile--icon" aria-hidden="true">
-          <Icon name={event.is_online ? "monitor" : "pin"} size={20} />
-        </span>
-        <span className="ep-fact-text">
-          <span className="ep-fact-main">{event.is_online ? "Online" : event.location_name || "Venue to be announced"}</span>
-          {event.is_online ? (
+        <span className="ep-fact-main">{event.is_online ? "Online" : event.location_name || "Venue to be announced"}</span>
+        {event.is_online ? (
+          <>
+            <Dot />
             <span className="ep-fact-sub">The joining link comes with your ticket</span>
-          ) : venueLink ? (
+          </>
+        ) : venueLink ? (
+          <>
+            <Dot />
             <a className="ep-fact-sub ep-fact-link" href="#venue">
               Map and directions
             </a>
-          ) : null}
-        </span>
+          </>
+        ) : null}
       </li>
       <li className="ep-fact">
-        <span className="ep-tile ep-tile--icon" aria-hidden="true">
-          <EpIcon name="ticket" size={20} />
-        </span>
-        <span className="ep-fact-text">
-          <span className="ep-fact-main">{formatPrice(event.has_fee, event.fee)}</span>
-          {people ? <span className="ep-fact-sub">{people}</span> : null}
-        </span>
+        <span className="ep-fact-main">{formatPrice(event.has_fee, event.fee)}</span>
+        {people ? (
+          <>
+            <Dot />
+            <span className="ep-fact-sub">{people}</span>
+          </>
+        ) : null}
       </li>
     </ul>
   );
 }
 
+/** The pills over the title: the event's state, the club's label, its type, free or paid, its topics, the prize. */
+function Chips({ event, prize, topics, demand }) {
+  const pill = statusPill(event);
+  // "Free" has its own pill below; this one says the rest (Live now, Ended, Cancelled, Full, Closing soon).
+  const state = pill && pill.tone !== "free" ? pill : null;
+  const cancelled = event.status === "cancelled";
+  return (
+    <p className="ep-chips">
+      {state ? <span className={`ep-chip ep-chip--state dc-pill dc-pill--${state.tone}`}>{state.label}</span> : null}
+      {demand ? (
+        <span className="ep-chip ep-chip--demand">
+          <Icon name="zap" size={14} />
+          High demand
+        </span>
+      ) : null}
+      {event.category ? <span className="ep-chip ep-chip--cat">{event.category.name}</span> : null}
+      {cancelled ? null : event.has_fee ? <span className="ep-chip ep-chip--paid">Paid</span> : <span className="ep-chip ep-chip--free">Free</span>}
+      {topics.map((t) => (
+        <Link key={t.slug} className="ep-chip ep-chip--topic" to={topicPagePath(t)} style={topicTone(t)}>
+          <span className="tp-chip-dot" aria-hidden="true" />
+          {t.name}
+        </Link>
+      ))}
+      {prize ? (
+        <a className="ep-chip ep-chip--prize" href="#prizes">
+          <EpIcon name="trophy" size={14} />₹{rupees.format(prize)} in prizes
+        </a>
+      ) : null}
+    </p>
+  );
+}
+
+/** A row of event cards under its section head: an eyebrow, the title, See all. */
+function Rail({ id, eyebrow, title, seeAll, events }) {
+  const headingId = `${id}-title`;
+  return (
+    <section id={id} className="ep-railsec" aria-labelledby={headingId}>
+      <div className="ep-railsec-head">
+        <div className="ep-railsec-text">
+          <p className="ep-railsec-eyebrow">{eyebrow}</p>
+          <h2 className="ep-railsec-title" id={headingId}>
+            {title}
+          </h2>
+        </div>
+        {seeAll ? (
+          <Link className="dc-seeall" to={seeAll} aria-label={`See all: ${title}`}>
+            See all <Icon name="arrowRight" size={16} />
+          </Link>
+        ) : null}
+      </div>
+      <div className="dc-rail ep-rail">
+        {events.slice(0, 3).map((e) => (
+          <EventCard key={e.id} event={e} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /**
- * An event, laid out: hero and card, the sections that have something,
- * then more to go to. `page` is GET /discover/events/{ref} as parseEventPage
+ * An event, laid out as the website redesign's event page (Figma W10): a
+ * band for what is happening to it (on now, ended, cancelled); the poster
+ * beside the title, the facts, the register card and the section tabs; the
+ * sections that have something, one under another; the organisers; then
+ * more to go to. `page` is GET /discover/events/{ref} as parseEventPage
  * reads it; `shareRow`, the attendees' share row (src/server/share.js), or
- * null for none. No state of its own: the server renders it whole (the page at
- * src/app/events/[slug]/page.jsx), and only the islands (eventislands.jsx)
- * run in the browser.
+ * null for none. No state of its own: the server renders it whole (the page
+ * at src/app/events/[slug]/page.jsx), and only the islands
+ * (eventislands.jsx) run in the browser.
  */
 export function EventView({ page, shareRow = null }) {
   const { event, club, speakers, agenda, team, team_source: teamSource, more_from_club: more, similar } = page;
@@ -172,12 +261,13 @@ export function EventView({ page, shareRow = null }) {
   const showTeam = team.length > 0 && teamSource !== "none";
   const hasAbout = Boolean(event.about) || event.interests.length > 0;
   const topics = event.topics || [];
+  const hosts = club ? hostsOf(club, cohosts) : [];
 
   const sections = [
     hasAbout && ["about", "About"],
     prize && ["prizes", "Prizes"],
-    speakers.length > 0 && ["speakers", speakers.length === 1 ? "Speaker" : "Speakers"],
     agenda.items.length > 0 && ["agenda", "Agenda"],
+    speakers.length > 0 && ["speakers", speakers.length === 1 ? "Speaker" : "Speakers"],
     sponsors.length > 0 && ["sponsors", sponsors.length === 1 ? "Sponsor" : "Sponsors"],
     partners.length > 0 && ["partners", partners.length === 1 ? "Partner" : "Partners"],
     hasVenue && ["venue", event.is_online ? "Online" : "Venue"],
@@ -189,57 +279,35 @@ export function EventView({ page, shareRow = null }) {
     .map(([id, label]) => ({ id, label }));
 
   const cancelled = event.status === "cancelled";
+  const ended = event.status === "ended";
   const regState = registerState(event);
   // The club's "High demand" label (no numbers), while the event is still to come or on.
   const demand = showsHighDemand(event);
 
   return (
-    <article className="ep" aria-labelledby="ep-title">
-      <div className="dc-wrap">{cancelled ? null : <LiveStrips event={{ id: event.id, slug: event.slug, status: event.status }} />}</div>
+    <article className={`ep ep--${regState.kind}`} aria-labelledby="ep-title">
+      <div className="ep-bands">
+        <CancelledNotice event={event} />
+        {ended ? <EndedNotice when={formatDate(event.ends_at || event.starts_at)} /> : null}
+        {cancelled ? null : <LiveStrips event={{ id: event.id, slug: event.slug, status: event.status }} />}
+      </div>
+
       <div className="dc-wrap ep-layout">
+        <Poster event={event} />
+
         <header className="ep-intro">
-          {event.category || prize || topics.length || demand ? (
-            <p className="ep-chips">
-              {demand ? (
-                <span className="ep-chip ep-chip--demand">
-                  <Icon name="zap" size={14} />
-                  High demand
-                </span>
-              ) : null}
-              {event.category ? <span className="ep-chip ep-chip--cat">{event.category.name}</span> : null}
-              {topics.map((t) => (
-                <Link key={t.slug} className="ep-chip ep-chip--topic" to={topicPagePath(t)} style={topicTone(t)}>
-                  <span className="tp-chip-dot" aria-hidden="true" />
-                  {t.name}
-                </Link>
-              ))}
-              {prize ? (
-                <a className="ep-chip" href="#prizes">
-                  <EpIcon name="trophy" size={14} />₹{rupees.format(prize)} in prizes
-                </a>
-              ) : null}
-            </p>
-          ) : null}
+          <Crumbs topics={topics} />
+          <Chips event={event} prize={prize} topics={topics} demand={demand} />
+          {club ? <ClubRow club={club} cohosts={cohosts} /> : null}
           <h1 id="ep-title" className="ep-title">
             {event.name}
           </h1>
-          <CancelledNotice event={event} />
-          {club ? <ClubRow club={club} cohosts={cohosts} /> : null}
           <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} />
           <div className="ep-actions">
-            <ShareButton title={event.name} text={club ? `${event.name} — ${hostNames(hostsOf(club, cohosts))}` : event.name} url={url} />
+            <ShareButton title={event.name} text={club ? `${event.name} — ${hostNames(hosts)}` : event.name} url={url} />
             {cancelled ? null : <CalendarButton event={calendarEvent(event)} url={url} />}
           </div>
-        </header>
-
-        <div className="ep-side">
-          <Poster event={event} />
           <RegisterCard event={event} club={club} />
-          {cancelled ? null : <ShareRow row={shareRow} />}
-        </div>
-
-        <div className="ep-body">
-          <SectionNav items={sections} />
 
           {/* Its ticket types and waiting list, read in the browser (nothing for a single ticket with no line). */}
           <EventTickets
@@ -248,7 +316,11 @@ export function EventView({ page, shareRow = null }) {
             registerHref={regState.kind === "open" ? regState.href || null : regState.kind === "live" ? regState.also?.href || null : null}
             approval={event.requires_approval === true}
           />
+        </header>
 
+        <SectionNav items={sections} />
+
+        <div className="ep-body">
           {/* The event's quest, read in the browser: the guest's own with a ticket, else what it is (nothing when there's none). */}
           {cancelled ? null : <EventQuests event={{ id: event.id, slug: event.slug || null, status: event.status }} clubSlug={club?.slug || null} canRegister={regState.kind === "open"} />}
 
@@ -269,8 +341,8 @@ export function EventView({ page, shareRow = null }) {
           ) : null}
 
           {prize ? <Prizes amount={prize} /> : null}
-          {speakers.length ? <Speakers speakers={speakers} /> : null}
           {agenda.items.length ? <Agenda agenda={agenda} /> : null}
+          {speakers.length ? <Speakers speakers={speakers} /> : null}
           {sponsors.length ? <Backers kind="sponsor" items={sponsors} /> : null}
           {partners.length ? <Backers kind="partner" items={partners} /> : null}
           {hasVenue ? <Venue event={event} /> : null}
@@ -281,30 +353,32 @@ export function EventView({ page, shareRow = null }) {
             </EpSection>
           ) : null}
 
+          {hosts.length ? <Organisers hosts={hosts} club={club} /> : null}
           {showTeam ? <Team team={team} source={teamSource} club={club} /> : null}
           {contact ? <Contact contact={contact} /> : null}
+          {cancelled ? null : <ShareRow row={shareRow} />}
         </div>
       </div>
 
       {more.length || similar.length ? (
         <div className="dc-wrap ep-more">
           {more.length ? (
-            <Section id="more" title={`More from ${club?.name || "this club"}`} seeAll={club?.slug ? `/clubs/${encodeURIComponent(club.slug)}` : null}>
-              <div className="dc-rail">
-                {more.slice(0, 4).map((e) => (
-                  <EventCard key={e.id} event={e} />
-                ))}
-              </div>
-            </Section>
+            <Rail
+              id="more"
+              eyebrow={ended || cancelled ? "What's next" : "From the same club"}
+              title={`More from ${club?.name || "this club"}`}
+              seeAll={club?.slug ? `/clubs/${encodeURIComponent(club.slug)}` : null}
+              events={more}
+            />
           ) : null}
           {similar.length ? (
-            <Section id="similar" title="Similar events" seeAll={event.category ? `/events?category=${encodeURIComponent(event.category.id)}` : "/events"}>
-              <div className="dc-rail">
-                {similar.slice(0, 4).map((e) => (
-                  <EventCard key={e.id} event={e} />
-                ))}
-              </div>
-            </Section>
+            <Rail
+              id="similar"
+              eyebrow="More like this"
+              title="Similar events"
+              seeAll={event.category ? `/events?category=${encodeURIComponent(event.category.id)}` : "/events"}
+              events={similar}
+            />
           ) : null}
         </div>
       ) : null}

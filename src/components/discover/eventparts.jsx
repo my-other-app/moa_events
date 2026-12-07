@@ -1,13 +1,14 @@
 import { Link } from "@/lib/router";
-import { formatCount, formatPrice, imageUrl, statusPill } from "@/utils/format";
+import { formatCount, formatPrice, imageUrl, plural } from "@/utils/format";
 import { safeHref } from "@/utils/linkify";
-import { appliedCount, peopleLine, registerState, seatsLeft, whenLine } from "@/utils/eventpage";
+import { appliedCount, peopleLine, registerState, seatsLeft } from "@/utils/eventpage";
 import { CANCELLED_TITLE, cancelledLine } from "@/utils/cancelled";
 import { approvalNote, nobodyGoingLine } from "@/utils/requests";
 import { Img } from "./img";
 import { LogoImg, PosterImg } from "./picture";
 import { coverFields } from "@/utils/cover";
-import { speakerPagePath } from "@/seo/urls";
+import { clubPagePath, speakerPagePath } from "@/seo/urls";
+import { Avatar } from "./bits";
 import { EventCover } from "./cover";
 import Icon from "./icons";
 import { EpIcon } from "./eventbits";
@@ -73,16 +74,16 @@ export function Cover({ event }) {
 }
 
 /**
- * The poster at 4:5 with the status pill on it, or the generated cover.
- * Never cropped: a poster of another shape shows whole, on a soft blurred
- * copy of itself (PosterImg). The original: the frame is up to about 560px
- * wide on a phone, more than half the large size. Not lazy: it's the first
- * thing seen. A poster that fails to load gives way to the cover (the one
- * client part, in picture.jsx).
+ * The poster: 4:5 beside the title on a desk, a band across the top of a
+ * tablet or phone. Never cropped: a poster of another shape (or the band)
+ * shows it whole, on a soft blurred copy of itself (PosterImg). The
+ * original: the frame is up to about 740px wide on a tablet. Not lazy: it's
+ * the first thing seen. A poster that fails to load gives way to the cover
+ * (the one client part, in picture.jsx). Its state (Live now, Ended,
+ * Cancelled) is a pill over the title.
  */
 export function Poster({ event }) {
   const src = imageUrl(event.poster, "original");
-  const pill = statusPill(event);
   return (
     <div className="ep-poster">
       {src ? (
@@ -90,16 +91,25 @@ export function Poster({ event }) {
       ) : (
         <Cover event={event} />
       )}
-      {pill ? <span className={`dc-pill dc-pill--${pill.tone}`}>{pill.label}</span> : null}
     </div>
   );
 }
 
 /* ---------- registration ---------- */
 
+/** The small line over the register card's price, from the state of registration. */
+const CARD_EYEBROW = {
+  open: "Registration open",
+  soon: "Registration opens soon",
+  full: "Sold out",
+  closed: "Registration closed",
+  ended: "Event over",
+};
+
 /**
- * The price and the one button, from the event's state. Sticky beside the
- * page on a desk; a bar fixed to the bottom of a phone.
+ * The price and the one button, from the event's state: a card under the
+ * facts on a tablet or desk; a bar fixed to the bottom of a phone (the
+ * price, a line, the button).
  */
 export function RegisterCard({ event, club = null }) {
   const state = registerState(event);
@@ -107,24 +117,32 @@ export function RegisterCard({ event, club = null }) {
   const approval = event.requires_approval === true && (state.kind === "open" || (state.kind === "live" && Boolean(state.also)));
   const left = seatsLeft(event);
   const applied = appliedCount(event) !== null;
-  const when = whenLine(event.starts_at);
   const taken = event.capacity && left !== null ? Math.min(event.capacity, Math.max(0, event.capacity - left)) : 0;
   const showMeter = event.capacity && (state.kind === "open" || state.kind === "full");
   const cancelled = state.kind === "cancelled";
+  const eyebrow = state.eyebrow || CARD_EYEBROW[state.kind] || null;
   return (
     <div className={`ep-cta ep-cta--${state.kind}`} role="region" aria-label="Registration">
-      {when ? (
-        <p className="ep-cta-when">
-          <EpIcon name="calendar" size={15} />
-          <time dateTime={event.starts_at}>{when}</time>
-        </p>
-      ) : null}
+      {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" ? " is-live" : ""}`}>{eyebrow}</p> : null}
       <div className="ep-cta-row">
         <div className="ep-cta-info">
-          {state.eyebrow ? <p className="ep-cta-eyebrow">{state.eyebrow}</p> : null}
           <p className="ep-cta-price">{cancelled ? "Cancelled" : formatPrice(event.has_fee, event.fee)}</p>
           {state.note ? <p className={`ep-cta-note${state.tone === "warn" ? " is-warn" : ""}`}>{state.note}</p> : null}
         </div>
+        {showMeter ? (
+          <div className={`ep-meter${applied ? " ep-meter--applied" : ""}`}>
+            {/* Where the club reviews registrations it decides who gets in: how many applied, and no bar of seats. */}
+            {applied ? null : (
+              <span className="ep-meter-bar" role="img" aria-label={`${formatCount(taken)} of ${formatCount(event.capacity)} seats taken`}>
+                <span style={{ width: `${Math.round((taken / event.capacity) * 100)}%` }} />
+              </span>
+            )}
+            <span className="ep-meter-text">
+              {peopleLine(event) || nobodyGoingLine(event, club)}
+              {left !== null && left > 0 ? ` · ${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : ""}
+            </span>
+          </div>
+        ) : null}
         <div className="ep-cta-go">
           {/* The button, the same for everyone in the HTML; signed in, it becomes Finish payment or the ticket (a client island). */}
           <RegisterGo
@@ -142,45 +160,45 @@ export function RegisterCard({ event, club = null }) {
           <span>{approvalNote(club)}</span>
         </p>
       ) : null}
-      {showMeter ? (
-        <div className={`ep-meter${applied ? " ep-meter--applied" : ""}`}>
-          {/* Where the club reviews registrations it decides who gets in: how many applied, and no bar of seats. */}
-          {applied ? null : (
-            <span className="ep-meter-bar" role="img" aria-label={`${formatCount(taken)} of ${formatCount(event.capacity)} seats taken`}>
-              <span style={{ width: `${Math.round((taken / event.capacity) * 100)}%` }} />
-            </span>
-          )}
-          <span className="ep-meter-text">
-            {peopleLine(event) || nobodyGoingLine(event, club)}
-            {left !== null && left > 0 ? ` · ${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : ""}
-          </span>
-        </div>
-      ) : null}
       {cancelled ? <p className="ep-cta-refund">Anyone who paid online is being refunded in full.</p> : null}
     </div>
   );
 }
 
 /**
- * A cancelled event, said at the top of its page: that it is off, the
- * club's reason, and what happens to the money. The page stays up (its link
- * is in emails and on posters), but nothing on it can be registered or paid.
+ * A cancelled event, said in a band across the top of its page: that it is
+ * off, the club's reason, and what happens to the money. The page stays up
+ * (its link is in emails and on posters), but nothing on it can be
+ * registered or paid.
  */
 export function CancelledNotice({ event }) {
   if (event.status !== "cancelled") return null;
   const c = event.cancellation || {};
   return (
-    <div className="ep-cancelled" role="note" aria-label="This event was cancelled">
-      <p className="ep-cancelled-title">{CANCELLED_TITLE}</p>
-      {c.reason ? (
-        <p className="ep-cancelled-reason">
-          <span className="ep-cancelled-why">The organisers said:</span> {c.reason}
+    <div className="ep-band ep-band--cancelled ep-cancelled" role="note" aria-label="This event was cancelled">
+      <div className="ep-band-text">
+        <p className="ep-cancelled-title ep-band-title">{CANCELLED_TITLE}</p>
+        {c.reason ? (
+          <p className="ep-cancelled-reason">
+            <span className="ep-cancelled-why">The organisers said:</span> {c.reason}
+          </p>
+        ) : null}
+        <p className="ep-cancelled-text">
+          {cancelledLine(c)}. Tickets for it are no longer valid, and anyone who paid online is being refunded in full — it goes back the way they paid,
+          usually within 5–7 working days.
         </p>
-      ) : null}
-      <p className="ep-cancelled-text">
-        {cancelledLine(c)}. Tickets for it are no longer valid, and anyone who paid online is being refunded in full — it goes back the way they paid,
-        usually within 5–7 working days.
-      </p>
+      </div>
+    </div>
+  );
+}
+
+/** An event that is over, said in a band across the top: the page stays up, with everything it had. */
+export function EndedNotice({ when }) {
+  return (
+    <div className="ep-band ep-band--ended" role="note" aria-label="This event has ended">
+      <div className="ep-band-text">
+        <p className="ep-band-title">{when ? `This event has ended — ${when}` : "This event has ended"}</p>
+      </div>
     </div>
   );
 }
@@ -278,6 +296,36 @@ export function Backers({ kind, items }) {
               ) : (
                 <div className="ep-backer">{body}</div>
               )}
+            </li>
+          );
+        })}
+      </ul>
+    </EpSection>
+  );
+}
+
+/**
+ * Who organises it: a card for the club, then one for each club co-hosting
+ * it, each with the way to the club's page (where it can be followed).
+ */
+export function Organisers({ hosts, club }) {
+  return (
+    <EpSection id="organiser" title={hosts.length === 1 ? "Organiser" : "Organisers"}>
+      <ul className="ep-orgs">
+        {hosts.map((h, i) => {
+          const followers = i === 0 && club?.followers > 0 ? plural(club.followers, "follower") : null;
+          return (
+            <li key={h.slug || h.id || i} className="ep-org">
+              <Avatar name={h.name} src={h.logo} size={40} />
+              <div className="ep-org-text">
+                <p className="ep-org-name">{h.name}</p>
+                <p className="ep-org-meta">{[i === 0 ? "Organiser" : "Co-host", followers].filter(Boolean).join(" · ")}</p>
+              </div>
+              {h.slug ? (
+                <Link className="dc-btn dc-btn--ghost dc-btn--sm ep-org-go" to={clubPagePath(h)} aria-label={`About ${h.name}`}>
+                  About the club
+                </Link>
+              ) : null}
             </li>
           );
         })}

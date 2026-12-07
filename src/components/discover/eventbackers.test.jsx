@@ -39,13 +39,13 @@ const show = (data, { stable = false } = {}) => {
 const section = (name) => screen.getByRole("heading", { level: 2, name }).closest("section");
 
 describe("an event's sponsors and partners", () => {
-  it("are a Sponsors section then a Partners section, after the agenda, in the page's tabs too", () => {
+  it("are a Sponsors section then a Partners section, after the agenda and speakers, in the page's tabs too", () => {
     show(fullEvent({ sponsors: SPONSORS, partners: PARTNERS }));
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings.indexOf("Sponsors")).toBe(headings.indexOf("Agenda") + 1);
+    expect(headings.indexOf("Sponsors")).toBe(headings.indexOf("Speakers") + 1);
     expect(headings.indexOf("Partners")).toBe(headings.indexOf("Sponsors") + 1);
     const tabs = screen.getByRole("navigation", { name: "On this page" });
-    expect(within(tabs).getAllByRole("link").map((a) => a.textContent)).toEqual(["About", "Prizes", "Speakers", "Agenda", "Sponsors", "Partners", "Venue", "Guidelines", "Team", "Contact"]);
+    expect(within(tabs).getAllByRole("link").map((a) => a.textContent)).toEqual(["About", "Prizes", "Agenda", "Speakers", "Sponsors", "Partners", "Venue", "Guidelines", "Team", "Contact"]);
   });
 
   it("show each logo whole in a square tile, with the name, the label and a link out", () => {

@@ -38,9 +38,9 @@ describe("a cancelled event's page", () => {
     expect(within(note).getByText(/Cancelled on 12 Oct 2026. Tickets for it are no longer valid, and anyone who paid online is being refunded in full/)).toBeInTheDocument();
   });
 
-  it("puts Cancelled on the poster and the card, with no way to register", () => {
+  it("puts Cancelled in the chips and the card, with no way to register", () => {
     show({ status: "cancelled", cancellation: { reason: null, cancelled_at: null } });
-    expect(document.querySelector(".ep-poster .dc-pill--cancelled")).toHaveTextContent("Cancelled");
+    expect(document.querySelector(".ep-chips .dc-pill--cancelled")).toHaveTextContent("Cancelled");
     const card = screen.getByRole("region", { name: "Registration" });
     expect(card).toHaveClass("ep-cta--cancelled");
     expect(within(card).getByText("Cancelled")).toBeInTheDocument();

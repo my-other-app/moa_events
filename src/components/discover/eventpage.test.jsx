@@ -47,7 +47,7 @@ describe("an event's page", () => {
       expect(h2(name)).toBeInTheDocument();
     }
     const tabs = screen.getByRole("navigation", { name: "On this page" });
-    expect(within(tabs).getAllByRole("link").map((a) => a.textContent)).toEqual(["About", "Prizes", "Speakers", "Agenda", "Venue", "Guidelines", "Team", "Contact"]);
+    expect(within(tabs).getAllByRole("link").map((a) => a.textContent)).toEqual(["About", "Prizes", "Agenda", "Speakers", "Venue", "Guidelines", "Team", "Contact"]);
 
     // The hero: category, the club, when (in India time), where, the price and the seats.
     expect(screen.getByText("Hackathon")).toBeInTheDocument();
@@ -141,7 +141,7 @@ describe("an event's page", () => {
     show(fullEvent({ event: { ...fullEvent().event, status: "ended", registration_open: false } }));
     expect(title("Hack Night 04")).toBeInTheDocument();
     expect(h2("About this event")).toBeInTheDocument();
-    expect(within(document.querySelector(".ep-poster")).getByText("Ended")).toBeInTheDocument();
+    expect(within(document.querySelector(".ep-chips")).getByText("Ended")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Registration" })).getByRole("button", { name: "This event has ended" })).toBeDisabled();
   });
 
