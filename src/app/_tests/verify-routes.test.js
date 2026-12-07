@@ -61,7 +61,7 @@ describe("/verify, the landing", () => {
     const out = html(await route.default({ searchParams: params({}) }), "/verify");
     expect(out).toMatch(/<form[^>]*action="\/verify"[^>]*method="get"/);
     expect(out).toMatch(/<input[^>]*name="code"/);
-    expect(out).toContain("Verify a MyOtherApp certificate");
+    expect(out).toContain("Verify a certificate");
     for (const words of ["How to read the result", "Where to find the number", "No search by name or email", "Only trust results shown on", "myotherapp.in/verify"]) {
       expect(out).toContain(words);
     }
@@ -121,13 +121,13 @@ describe("/verify/{number}, a result", () => {
     const out = html(await route.default({ params: params({ code: NUMBER }) }), `/verify/${NUMBER}`);
     expect(out).toContain('data-state="valid"');
     expect(out).toContain("vf-tone--valid");
-    expect(out).toContain("This certificate is genuine");
+    expect(out).toContain("Genuine certificate");
     for (const fact of ["Ananya Iyer", "LAN Night", "Respawn Room", "12 Sept 2026", NUMBER]) expect(out).toContain(fact);
     expect(out).toContain('href="/clubs/respawn-room"');
     expect(out).toContain(`src="https://api.myotherapp.in/api/v1/verify/certificates/${NUMBER}/image"`);
     expect(out).toMatch(/<img[^>]*referrerPolicy="no-referrer"|<img[^>]*referrerpolicy="no-referrer"/);
     expect(out).toContain("Check a file");
-    expect(out).toContain("Verified just now from myotherapp.in");
+    expect(out).toContain("Checked just now from myotherapp.in");
     expect(out).toMatch(/\d{4}, \d{1,2}:\d{2}:\d{2}\s?[ap]m IST/i);
     expect(out).toContain("Check another");
   });
@@ -152,12 +152,12 @@ describe("/verify/{number}, a result", () => {
     const out = html(await route.default({ params: params({ code: NUMBER }) }), `/verify/${NUMBER}`);
     expect(out).toContain('data-state="revoked"');
     expect(out).toContain("vf-tone--revoked");
-    expect(out).toContain("Issued, then revoked by the club");
+    expect(out).toContain("This certificate was revoked");
     expect(out).toContain("LAN Night");
-    expect(out).not.toContain("Awarded to");
+    expect(out).not.toContain("<dt>Name</dt>");
     expect(out).not.toContain("/image");
     expect(out).not.toContain("Check a file");
-    expect(out).toContain("Verified just now from myotherapp.in");
+    expect(out).toContain("Checked just now from myotherapp.in");
   });
 
   it("not found: red, the number checked, and a hint to look for typos", async () => {
@@ -165,7 +165,7 @@ describe("/verify/{number}, a result", () => {
     const out = html(await route.default({ params: params({ code: NUMBER }) }), `/verify/${NUMBER}`);
     expect(out).toContain('data-state="not_found"');
     expect(out).toContain("vf-tone--notfound");
-    expect(out).toContain("No certificate has this number");
+    expect(out).toContain("We can’t find this certificate");
     expect(out).toContain("Check it for typos");
     expect(out).toContain(NUMBER);
     expect(out).not.toContain("/image");
@@ -178,7 +178,7 @@ describe("/verify/{number}, a result", () => {
     expect(out).toContain('data-state="limited"');
     expect(out).toContain("Too many checks from here");
     expect(out).toContain("Wait a minute");
-    expect(out).not.toContain("Verified just now");
+    expect(out).not.toContain("Checked just now");
   });
 
   it("an API that fails says to try again, never genuine or not found", async () => {
@@ -186,7 +186,7 @@ describe("/verify/{number}, a result", () => {
     const route = await result();
     const out = html(await route.default({ params: params({ code: NUMBER }) }), `/verify/${NUMBER}`);
     expect(out).toContain('data-state="unavailable"');
-    expect(out).not.toMatch(/genuine|No certificate has this number|Verified just now/);
+    expect(out).not.toMatch(/Genuine certificate|find this certificate|Checked just now/);
   });
 
   it("sends any other way of writing a number to the number's own address", async () => {

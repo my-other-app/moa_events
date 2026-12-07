@@ -33,6 +33,21 @@ const checkedFmt = new Intl.DateTimeFormat("en-IN", {
 /** "22 Oct 2026, 2:05:09 pm IST": when this page asked. */
 export const checkedAtLabel = (iso) => `${checkedFmt.format(new Date(iso))} IST`;
 
+/** "Home › Verify › number" (Figma W14). */
+function Crumbs({ here = null }) {
+  return (
+    <nav className="vf-crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li>
+          <Link to="/">Home</Link>
+        </li>
+        <li aria-current={here ? undefined : "page"}>{here ? <Link to="/verify">Verify</Link> : "Verify"}</li>
+        {here ? <li aria-current="page">{here}</li> : null}
+      </ol>
+    </nav>
+  );
+}
+
 function Trust() {
   return (
     <p className="vf-trust">
@@ -81,16 +96,13 @@ const LEGEND = [
 /** /verify: what it is, the box, how to read the answer, where the number is. */
 export function VerifyLanding({ code = "", error = null }) {
   return (
-    <div className="dc-wrap vf-wrap">
+    <div className="dc-wrap vf-wrap" data-dark="">
+      <Crumbs />
       <section className="vf-hero" aria-labelledby="vf-title">
-        <p className="dc-eyebrow">
-          <Icon name="shield" size={14} /> Certificate check
-        </p>
-        <h1 id="vf-title">Verify a MyOtherApp certificate</h1>
-        <p className="vf-lede">
-          Anyone can check whether a certificate issued on MyOtherApp is genuine and still valid, in a few seconds and without an account.
-        </p>
+        <h1 id="vf-title">Verify a certificate</h1>
+        <p className="vf-lede">Check that a MyOtherApp certificate is genuine. Enter its number, or paste its link.</p>
         <CheckForm initial={code} error={error} />
+        <p className="vf-free">For employers and colleges: verification is free and doesn&rsquo;t need an account.</p>
       </section>
 
       <div className="vf-guide">
@@ -129,9 +141,9 @@ export function VerifyLanding({ code = "", error = null }) {
 }
 
 const VERDICT = {
-  valid: { tone: "valid", icon: "check", kicker: "Valid", title: "This certificate is genuine" },
-  revoked: { tone: "revoked", icon: "alert", kicker: "Revoked", title: "Issued, then revoked by the club" },
-  not_found: { tone: "notfound", icon: "close", kicker: "Not found", title: "No certificate has this number" },
+  valid: { tone: "valid", icon: "check", kicker: "Valid", title: "Genuine certificate" },
+  revoked: { tone: "revoked", icon: "alert", kicker: "Revoked", title: "This certificate was revoked" },
+  not_found: { tone: "notfound", icon: "close", kicker: "Not found", title: "We can’t find this certificate" },
   invalid: { tone: "notfound", icon: "close", kicker: "Not a number", title: "That isn't a certificate number" },
   limited: { tone: "muted", icon: "alert", kicker: "Slow down", title: "Too many checks from here" },
   unavailable: { tone: "muted", icon: "alert", kicker: "Try again", title: "We couldn't check just now" },
@@ -154,16 +166,16 @@ function Facts({ number, result }) {
   const rows =
     result.state === "valid"
       ? [
-          ["Awarded to", result.attendeeName || "—"],
+          ["Name", result.attendeeName || "—"],
           ["Event", result.eventName || "—"],
-          ["Issued by", <Club key="club" result={result} />],
+          ["Organiser", <Club key="club" result={result} />],
           ["Date issued", formatDate(result.issuedAt) || "—"],
           ["Certificate number", <span key="no" className="vf-mono">{result.number || number}</span>],
         ]
       : result.state === "revoked"
         ? [
             ["Event", result.eventName || "—"],
-            ["Issued by", <Club key="club" result={result} />],
+            ["Organiser", <Club key="club" result={result} />],
             ["Certificate number", <span key="no" className="vf-mono">{result.number || number}</span>],
           ]
         : [["Number checked", <span key="no" className="vf-mono">{number}</span>]];
@@ -224,29 +236,25 @@ export function VerifyResult({ number, result, checkedAt, byLink = false, apiBas
   const answered = state === "valid" || state === "revoked" || state === "not_found";
   const preview = state === "valid" && number ? `${apiBase}/api/v1/verify/certificates/${encodeURIComponent(number)}/image` : null;
   return (
-    <div className="dc-wrap vf-wrap">
-      <p className="vf-back">
-        <Link className="dc-link" to="/verify">
-          Verify a certificate
-        </Link>
-      </p>
+    <div className="dc-wrap vf-wrap" data-dark="">
+      <Crumbs here={number || "Result"} />
       <section className={`vf-result vf-tone--${v.tone}`} aria-labelledby="vf-verdict" data-state={state}>
         <div className="vf-verdict">
-          <span className="vf-verdict-badge" aria-hidden="true">
-            <Icon name={v.icon} size={30} />
-          </span>
-          <div>
-            <p className="vf-verdict-kicker">{v.kicker}</p>
-            <h1 id="vf-verdict">{v.title}</h1>
-            <Explain state={state} result={result || {}} byLink={byLink} />
-          </div>
+          <h1 id="vf-verdict">
+            <span className="vf-verdict-badge" aria-hidden="true">
+              <Icon name={v.icon} size={24} />
+            </span>
+            {v.title}
+          </h1>
+          {answered ? (
+            <p className="vf-checked">
+              Checked just now from myotherapp.in &middot; <time dateTime={checkedAt}>{checkedAtLabel(checkedAt)}</time>
+              {state === "valid" && result.issuedAt ? <> &middot; issued {formatDate(result.issuedAt)}</> : null}
+            </p>
+          ) : null}
+          <Explain state={state} result={result || {}} byLink={byLink} />
         </div>
         {number && state !== "limited" && state !== "unavailable" ? <Facts number={number} result={result} /> : null}
-        {answered ? (
-          <p className="vf-checked">
-            <Icon name="shield" size={14} /> Verified just now from myotherapp.in &middot; <time dateTime={checkedAt}>{checkedAtLabel(checkedAt)}</time>
-          </p>
-        ) : null}
       </section>
 
       {preview ? (

@@ -71,6 +71,10 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G30 | "Status page" button on the 500 (W0.4b) | The site has no status page; "Go home" stands in. |
 | G31 | "We've been told and are looking at it" (W0.4b) | Not said: error reporting (Sentry) isn't configured on prod, so it may not be true. Owner: set the Sentry DSN, then the line can go back. |
 | G32 | W0.4c Offline and W0.4d Maintenance pages | Not built: the site has no service worker to show an offline page (G23) and no maintenance switch. |
+| G33 | "Scan QR" button beside Check (W14.3) | Not built: no in-page camera scanner exists; the certificate's QR already opens /verify/{number} from any phone camera. Owner: build a scanner? |
+| G34 | "Type: Participation" row on a genuine certificate (W14.4) | The verify API sends no certificate type. |
+| G35 | "Think a certificate is fake? Report it — we'll check with the club" (W14.5) | No report flow exists. |
+| G36 | "(verified club)" after the organiser | No verified flag on clubs (D2). |
 
 ## D — data the design shows that the API doesn't send
 
@@ -151,3 +155,14 @@ Kept though the design leaves them out: the club's own rendered ticket (shown in
 | 404: grey Bebas code, "This page isn't here", search (GET /events?q=, works without script), chips, Find events (lime) / Go home | `NotFoundBody` in discover/system.jsx; app/not-found.jsx in `SitePage` |
 | 500: "Something broke on our side", Try again (lime) / Go home | app/error.jsx with `SystemPage` |
 | Dark | `[data-dark]` on `.sy` |
+
+
+## W14.3–14.5 · Verify
+
+| Design piece | Where |
+| --- | --- |
+| Breadcrumb, Bebas "Verify a certificate", the box with a lime Check, "free for employers and colleges" | `VerifyLanding` (verify/verifypage.jsx), `CheckForm` (label kept for screen readers) |
+| Pale green / red answer box with a Bebas title and "Checked just now · issued …", facts as a ruled table (Name, Event, Organiser, Date issued, number) | `VerifyResult` |
+| Dark | `[data-dark]` on `.vf-wrap` |
+
+Kept though the design leaves them out: the exact time of the check, the explanation under the verdict, the certificate's picture, the file check, "Check another", where to find the number, how to read the result, and the "only trust myotherapp.in/verify" note.
