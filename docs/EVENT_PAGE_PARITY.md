@@ -248,7 +248,6 @@ Kept though the design leaves them out: the check's link shown in full with "Che
 
 Left out: the hero's counts line (the design has none). "Your ticket works offline" isn't claimed in the steps while the owner decides (G23).
 
-
 ## W2 · Events
 
 | Design piece | Where |
