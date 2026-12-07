@@ -361,3 +361,7 @@ a.ep-chip--topic:hover {
 :root[data-theme="dark"] .dc-page:has([data-dark]) .tp-card {
   background: var(--dc-bg);
 }
+:root[data-theme="dark"] .dc-page:has([data-dark]) .tp-chip {
+  border-color: color-mix(in srgb, var(--tp, var(--dc-primary)) 45%, var(--dc-bg));
+  background: color-mix(in srgb, var(--tp, var(--dc-primary)) 16%, var(--dc-bg));
+}

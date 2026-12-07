@@ -116,6 +116,11 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G75 | W5.2 "People who talk about AI here" (speakers for a topic) | No API lists speakers by topic. |
 | G76 | W5.2 "New AI & data events" alert box | No alerts API (G53). |
 | G77 | W5.1 topics index | The existing coloured topic cards are kept (now in dark too); not redrawn from the frame. |
+| G78 | W6.1 chips "Near me, Kochi, Bengaluru, AI, Cloud, Design, Has events this month" | The interest chips and the Sort/Topic controls are kept; the place is "Change". |
+| G79 | W6.1 "148 verified clubs", W6.2 "Verified" badge | No verified flag in the API (G36). |
+| G80 | W6.2 club head: wide ink cover with the avatar beside the name, lime Follow and Share, tabs with counts | The existing head (cover, big logo, topics, Follow in the app / Visit website, in-page links) is kept, now with eyebrowed sections. |
+| G81 | W6.2 "Follow without the app" (email) | No email-follow API. |
+| G82 | W6.2 "Message the club" | No public form posts to a club's inbox; the club's own links ("Find them on") are kept. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -287,3 +292,13 @@ W3.4 (few events) is the same page with fewer cards, or the existing empty state
 | Plain head: breadcrumb, "Development events", the line, counts and RSS; no wash or mark | topicspage.jsx, topics.css "W5" block |
 | "All" lime with a tick, three-across cards, "Clubs that run … events" and "More topics" with eyebrows | same |
 | Dark | `[data-dark]` on /topics and every topic page |
+
+## W6 · Clubs
+
+| Design piece | Where |
+| --- | --- |
+| Directory: breadcrumb, three-across cards, "Run a club?" band with Start a club (the sign-up, Pro trial) | clubspage.jsx, discover.css "W6" block |
+| Club page: eyebrowed sections ("Upcoming events", "About the club", "What they've run", Team, Partners) | clubpage.jsx |
+| Dark | `[data-dark]` on /clubs and club pages; topic pills mixed on the dark surface |
+
+W6.3 (following) is the existing follow state; W6.4 (nothing upcoming) the existing "Nothing scheduled yet".

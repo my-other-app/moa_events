@@ -64,7 +64,7 @@ describe("a club's page", () => {
     expect(slug).toBe("circuit-society");
     expect(params.get("ref")).toBe("x7k2m9pq");
 
-    for (const name of ["Upcoming events", "About", "Threads", "Past events", "Team", "Partners"]) {
+    for (const name of ["Upcoming events", "About the club", "Threads", "What they've run", "Team", "Partners"]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
     expect(screen.getByText("Following happens in the MyOtherApp app — open the club there and tap Follow.")).toBeInTheDocument();
@@ -153,7 +153,7 @@ describe("a club's page", () => {
     show("/clubs/quiet", { club: { id: 4, slug: "quiet", name: "Quiet Club" }, upcoming: [] });
     expect(await screen.findByRole("heading", { level: 1, name: "Quiet Club" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Nothing scheduled yet" })).toBeInTheDocument();
-    for (const name of ["About", "Threads", "Past events", "Team", "Partners"]) {
+    for (const name of ["About the club", "Threads", "What they've run", "Team", "Partners"]) {
       expect(screen.queryByRole("heading", { level: 2, name })).toBeNull();
     }
     expect(screen.queryByRole("link", { name: /Visit website/ })).toBeNull();
@@ -167,7 +167,7 @@ describe("a club's page", () => {
       return { data: { items: past(offset, Math.min(20, offset + limit)), total: 20, offset, limit } };
     });
     show("/clubs/circuit-society", { ...page, club: { ...page.club, events_held: 20 }, past: past(0, 6) });
-    const region = await screen.findByRole("region", { name: "Past events" }, { timeout: 5000 });
+    const region = await screen.findByRole("region", { name: "What they've run" }, { timeout: 5000 });
     const rows = () => within(region).getAllByRole("article");
     expect(rows()).toHaveLength(6);
     // Still the compact rows.
@@ -195,7 +195,7 @@ describe("a club's page", () => {
       throw Object.assign(new Error("404"), { response: { status: 404 } });
     });
     show("/clubs/circuit-society", { ...page, club: { ...page.club, events_held: 9 }, past: six });
-    const region = await screen.findByRole("region", { name: "Past events" }, { timeout: 5000 });
+    const region = await screen.findByRole("region", { name: "What they've run" }, { timeout: 5000 });
     fireEvent.click(within(region).getByRole("button", { name: "Show more" }));
     // The button reads "Loading…" while the request is out, so its label going
     // is not yet the answer: wait for the count to go with it.

@@ -1,3 +1,6 @@
+import { CLUBS_URL } from "@/config";
+import { signupUrl } from "@/utils/pricing";
+import { Crumbs } from "./chrome";
 import { Link } from "@/lib/router";
 import { filtersToSearch } from "@/api/parse";
 import { activeClubFilters } from "@/seo/listings";
@@ -52,7 +55,7 @@ export function ClubsView({ state, page, heading, topics = null }) {
     );
   } else {
     results = (
-      <MoreResults key={hrefFor({})} kind="clubs" ids={page.items.map((c) => c.id ?? c.slug)} total={page.total} capped={page.capped} first={{ cursored: page.cursored, cursor: page.cursor }} noun="clubs">
+      <MoreResults key={hrefFor({})} kind="clubs" ids={page.items.map((c) => c.id ?? c.slug)} total={page.total} capped={page.capped} first={{ cursored: page.cursored, cursor: page.cursor }} noun="clubs" className="dc-grid">
         {page.items.map((c) => (
           <ClubCard key={c.slug || c.id} club={c} headingLevel={2} />
         ))}
@@ -62,7 +65,8 @@ export function ClubsView({ state, page, heading, topics = null }) {
 
   return (
     <Finder path="/clubs" filters={filters}>
-      <div className="dc-wrap">
+      <div className="dc-wrap cl" data-dark="">
+        <Crumbs trail={heading === "Clubs on MyOtherApp" ? [["Home", "/"], ["Clubs", null]] : [["Home", "/"], ["Clubs", "/clubs"], [heading, null]]} />
         <header className="dc-findhead">
           <h1>{heading}</h1>
           <div className="dc-findhead-row">
@@ -100,6 +104,16 @@ export function ClubsView({ state, page, heading, topics = null }) {
         </div>
 
         <Results>{results}</Results>
+
+        <section className="cl-band" aria-labelledby="cl-band-title">
+          <div>
+            <h2 id="cl-band-title">Run a club?</h2>
+            <p>Get a page like these, and run your events from the clubs dashboard. Pro free for 14 days.</p>
+          </div>
+          <a className="hm-btn" href={signupUrl(CLUBS_URL, "pro", "monthly")}>
+            Start a club
+          </a>
+        </section>
       </div>
     </Finder>
   );

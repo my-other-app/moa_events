@@ -142,7 +142,7 @@ export function ClubView({ data }) {
       <Suspense fallback={null}>
         <VisitCounter slug={slug} />
       </Suspense>
-      <div className="dc-wrap">
+      <div className="dc-wrap" data-dark="">
         <div className="dc-club-cover">
           <Img src={imageUrl(club.cover, sizeFor("cover", CLUB_COVER_W))} alt="" loading="eager" fetchPriority="high" fallback={<ClubCover club={{ id: club.id, slug: club.slug, name: club.name }} w={240} h={80} />} />
         </div>
@@ -190,7 +190,7 @@ export function ClubView({ data }) {
           ))}
         </nav>
 
-        <Section id="upcoming" title="Upcoming events" className="dc-club-section">
+        <Section id="upcoming" eyebrow="Upcoming" title="Upcoming events" className="dc-club-section">
           {data.upcoming.length ? (
             <MoreEvents slug={slug} when="upcoming" initial={data.upcoming} known={Math.max(club.upcoming_events, data.upcoming.length)} noun="upcoming events" />
           ) : (
@@ -206,7 +206,7 @@ export function ClubView({ data }) {
         </Section>
 
         {hasAbout ? (
-          <Section id="about" title="About" className="dc-club-section">
+          <Section id="about" eyebrow="About" title="About the club" className="dc-club-section">
             <div className="dc-about">
               <div className="dc-about-text">{club.about || `${club.name} is on MyOtherApp.`}</div>
               {club.contact_email || socials.length ? (
@@ -240,7 +240,7 @@ export function ClubView({ data }) {
         ) : null}
 
         {threads.length ? (
-          <Section id="threads" title="Threads" sub={`The latest from ${club.name}`} className="dc-club-section">
+          <Section id="threads" eyebrow="Posts" title="Threads" sub={`The latest from ${club.name}`} className="dc-club-section">
             <div className="dc-threads dc-threads--cols">
               {threads.map((t) => (
                 <ThreadCard key={t.id} thread={t} />
@@ -250,13 +250,13 @@ export function ClubView({ data }) {
         ) : null}
 
         {data.past.length ? (
-          <Section id="past" title="Past events" className="dc-club-section">
+          <Section id="past" eyebrow="Past" title="What they've run" className="dc-club-section">
             <MoreEvents slug={slug} when="past" initial={data.past} known={club.events_held} noun="past events" />
           </Section>
         ) : null}
 
         {data.team.length ? (
-          <Section id="team" title="Team" sub={`The people behind ${club.name}`} className="dc-club-section">
+          <Section id="team" eyebrow="People" title="Team" sub={`The people behind ${club.name}`} className="dc-club-section">
             <ul className="dc-crew">
               {data.team.map((p, i) => (
                 <Member key={`${p.name}-${i}`} person={p} />
@@ -266,7 +266,7 @@ export function ClubView({ data }) {
         ) : null}
 
         {data.partners.length ? (
-          <Section id="partners" title="Partners" sub={`Who backs ${club.name}`} className="dc-club-section">
+          <Section id="partners" eyebrow="Partners" title="Partners" sub={`Who backs ${club.name}`} className="dc-club-section">
             <ul className="dc-pwall">
               {data.partners.map((p, i) => (
                 <Partner key={`${p.name}-${i}`} partner={p} />
