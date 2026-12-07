@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Feedback from "@/components/feedback";
+import { SitePage } from "@/components/discover/chrome";
 import { pageMetadata } from "@/seo/metadata";
 import { isEventId, isKey, queryValue } from "@/server/flows";
 
@@ -20,5 +21,9 @@ export default async function FeedbackPage({ params, searchParams }) {
   const { eventId, registrationId } = await params;
   if (!isEventId(eventId) || !isKey(registrationId)) notFound();
   const { k } = await searchParams;
-  return <Feedback eventId={eventId} registrationId={registrationId} k={queryValue(k)} />;
+  return (
+    <SitePage>
+      <Feedback eventId={eventId} registrationId={registrationId} k={queryValue(k)} />
+    </SitePage>
+  );
 }

@@ -225,7 +225,7 @@ describe("the survey", () => {
     fireEvent.click(screen.getByRole("button", { name: "5 of 5" }));
     fireEvent.click(screen.getByRole("button", { name: "9" }));
     fireEvent.change(screen.getByLabelText("What should we change?"), { target: { value: "More time for hacking" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send feedback" }));
     await waitFor(() => expect(liveApi.submitSurvey).toHaveBeenCalledWith("68", "reg-1", "tok", { overall: 5, recommend: 9, change: "More time for hacking" }));
     expect(await screen.findByText("Thank you, Sneha.")).toBeInTheDocument();
   });

@@ -150,9 +150,9 @@ describe("the transactional pages", () => {
   it("feedback takes the first ?k= when the link repeats it", async () => {
     const route = await import("../feedback/[eventId]/[registrationId]/page.jsx");
     const { value } = await outcome(() => route.default({ params: params({ eventId: "68", registrationId: "reg-1" }), searchParams: params({ k: ["one", "two"] }) }));
-    expect(value.props.k).toBe("one");
+    expect(value.props.children.props.k).toBe("one");
     const none = await outcome(() => route.default({ params: params({ eventId: "68", registrationId: "reg-1" }), searchParams: params({}) }));
-    expect(none.value.props.k).toBe("");
+    expect(none.value.props.children.props.k).toBe("");
   });
 
   it.each([

@@ -75,6 +75,10 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G34 | "Type: Participation" row on a genuine certificate (W14.4) | The verify API sends no certificate type. |
 | G35 | "Think a certificate is fake? Report it — we'll check with the club" (W14.5) | No report flow exists. |
 | G36 | "(verified club)" after the organiser | No verified flag on clubs (D2). |
+| G37 | "Send anonymously" tickbox on feedback (W14.1) | The survey API has no anonymous option. |
+| G38 | Choice questions ("Best session", "Would you come again?") as fields (W14.1) | The survey sends only rating, 0–10 and text questions; the page draws those three. |
+| G39 | "Your certificate is ready either way" in the feedback lede | Not said: the page can't tell whether the event gives certificates. |
+| G40 | W14.2 "Your certificate" page | Not restyled in this pass. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -156,7 +160,6 @@ Kept though the design leaves them out: the club's own rendered ticket (shown in
 | 500: "Something broke on our side", Try again (lime) / Go home | app/error.jsx with `SystemPage` |
 | Dark | `[data-dark]` on `.sy` |
 
-
 ## W14.3–14.5 · Verify
 
 | Design piece | Where |
@@ -166,3 +169,12 @@ Kept though the design leaves them out: the club's own rendered ticket (shown in
 | Dark | `[data-dark]` on `.vf-wrap` |
 
 Kept though the design leaves them out: the exact time of the check, the explanation under the verdict, the certificate's picture, the file check, "Check another", where to find the number, how to read the result, and the "only trust myotherapp.in/verify" note.
+
+## W14.1 · Feedback
+
+| Design piece | Where |
+| --- | --- |
+| Site frame, 640px column, Bebas "How was …?", labelled questions, orange stars, square fields, full-width lime "Send feedback" | `Feedback` (feedback.jsx), live.css "W14.1" block; route wraps it in `SitePage` |
+| Dark | `[data-dark]` on `.fb` |
+
+Kept though the design leaves it out: the 0–10 "recommend" scale (a question kind the survey sends).

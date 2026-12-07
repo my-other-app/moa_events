@@ -43,41 +43,46 @@ const Feedback = ({ eventId, registrationId, k = "" }) => {
     }
   };
 
+  // Figma W14.1: one 640px column in the site's frame, a Bebas question, labelled fields, one lime button.
   if (error && !survey) {
     return (
-      <div className="live-page">
-        <section className="live-card">
-          <h2>Hmm</h2>
-          <p className="live-sub">{error}</p>
-        </section>
+      <div className="dc-wrap fb" data-dark="">
+        <h1 className="fb-title">This link doesn&rsquo;t work</h1>
+        <p className="fb-lede" role="alert">
+          {error}
+        </p>
       </div>
     );
   }
-  if (!survey) return <p></p>;
+  if (!survey) return <div className="dc-wrap fb" data-dark="" aria-busy="true" />;
 
   if (done) {
     return (
-      <div className="live-page">
-        <div className="survey-done">
-          <h2>Thank you{survey.first_name ? `, ${survey.first_name}` : ""}.</h2>
-          <p className="live-sub">{survey.club_name || "The organisers"} read every reply.</p>
-        </div>
+      <div className="dc-wrap fb" data-dark="">
+        <h1 className="fb-title">Thank you{survey.first_name ? `, ${survey.first_name}` : ""}.</h1>
+        <p className="fb-lede">{survey.club_name || "The organisers"} read every reply.</p>
       </div>
     );
   }
 
   return (
-    <div className="live-page">
-      <div className="live-top">
-        <h1>How was {survey.event_name}?</h1>
-      </div>
-      <p className="live-sub">Two minutes, {survey.first_name || "friend"}. It shapes the next one.</p>
-      <form className="live-card" onSubmit={submit} noValidate>
+    <div className="dc-wrap fb" data-dark="">
+      <h1 className="fb-title">How was {survey.event_name}?</h1>
+      <p className="fb-lede">Two minutes, {survey.first_name || "friend"}. It shapes the next one.</p>
+      <form className="fb-form" onSubmit={submit} noValidate>
         {survey.questions.map((q) => (
-          <div key={q.key} className="survey-q">
-            <label htmlFor={`sq-${q.key}`}>{q.label}</label>
+          <div key={q.key} className="fb-q">
+            {q.kind === "text" ? (
+              <label className="fb-label" htmlFor={`sq-${q.key}`}>
+                {q.label}
+              </label>
+            ) : (
+              <p className="fb-label" id={`sq-${q.key}`}>
+                {q.label}
+              </p>
+            )}
             {q.kind === "rating" && (
-              <div className="live-stars" role="group" aria-label={q.label}>
+              <div className="fb-stars" role="group" aria-labelledby={`sq-${q.key}`}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} type="button" className={Number(answers[q.key]) >= n ? "is-on" : ""} aria-label={`${n} of 5`} aria-pressed={Number(answers[q.key]) === n} onClick={() => set(q.key, n)}>
                     ★
@@ -87,25 +92,29 @@ const Feedback = ({ eventId, registrationId, k = "" }) => {
             )}
             {q.kind === "nps" && (
               <>
-                <div className="survey-scale" role="group" aria-label={q.label}>
+                <div className="fb-scale" role="group" aria-labelledby={`sq-${q.key}`}>
                   {Array.from({ length: 11 }, (_, n) => (
                     <button key={n} type="button" className={answers[q.key] === n ? "is-on" : ""} aria-pressed={answers[q.key] === n} onClick={() => set(q.key, n)}>
                       {n}
                     </button>
                   ))}
                 </div>
-                <div className="survey-scale-legend">
+                <div className="fb-scale-legend">
                   <span>Not likely</span>
                   <span>Very likely</span>
                 </div>
               </>
             )}
-            {q.kind === "text" && <textarea id={`sq-${q.key}`} className="live-form" style={{ width: "100%" }} maxLength={1000} value={answers[q.key] || ""} onChange={(e) => set(q.key, e.target.value)} />}
+            {q.kind === "text" && <textarea id={`sq-${q.key}`} className="fb-text" maxLength={1000} value={answers[q.key] || ""} onChange={(e) => set(q.key, e.target.value)} />}
           </div>
         ))}
-        {error && <p className="live-error">{error}</p>}
-        <button type="submit" className="live-btn" disabled={busy}>
-          {busy ? "Sending…" : "Send"}
+        {error && (
+          <p className="fb-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="fb-send" disabled={busy}>
+          {busy ? "Sending…" : "Send feedback"}
         </button>
       </form>
     </div>
