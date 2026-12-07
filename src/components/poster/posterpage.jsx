@@ -10,7 +10,7 @@ import { CENTRED, clampFraming, sameFraming } from "@/utils/posterframe";
 import { ACCEPT, preparePhoto } from "@/utils/posterphoto";
 import { copyText } from "@/utils/sharefile";
 import { ErrorState } from "../discover/bits";
-import { SitePage } from "../discover/chrome";
+import { Crumbs, SitePage } from "../discover/chrome";
 import Icon from "../discover/icons";
 import { PosterIcon } from "./cta";
 import PhotoFramer from "./framer";
@@ -673,6 +673,7 @@ export default function PosterPage({ ticketid, s = "" }) {
   return (
     <SitePage>
       <div className="dc-wrap rg pp">
+        <Crumbs trail={[["My tickets", "/me/tickets"], ["Poster"]]} />
         {back && load.status === "ready" ? (
           <Link className="rg-back" href={back.href}>
             <Icon name="arrowLeft" size={16} />

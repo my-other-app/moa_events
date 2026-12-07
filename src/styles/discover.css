@@ -2317,3 +2317,48 @@ a.dc-store:active {
   color: #fff;
   text-decoration: none;
 }
+
+/* ---------- the redesign's breadcrumb (Crumbs in chrome.jsx; Figma W12, W14) ---------- */
+.dc-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dc-text);
+}
+.dc-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dc-crumbs li + li::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin: 0 12px 0 10px;
+  border-top: 1.5px solid var(--dc-muted);
+  border-right: 1.5px solid var(--dc-muted);
+  transform: rotate(45deg);
+}
+.dc-crumbs a {
+  font-weight: 600;
+  color: var(--ep-link-text, #0c7360);
+  text-decoration: none;
+}
+.dc-crumbs a:hover {
+  text-decoration: underline;
+}
+.rg > .dc-crumbs {
+  padding-top: 24px;
+}
+@media (min-width: 768px) {
+  .rg > .dc-crumbs {
+    padding-top: 40px;
+  }
+}

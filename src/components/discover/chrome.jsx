@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SiteFooter } from "./footer";
 import { SiteHeader } from "./header";
 
@@ -13,6 +14,30 @@ export { SiteFooter, SiteHeader };
  * quiet header of registering and paying (Figma W11), with no way off the
  * page but home, help and the theme.
  */
+/**
+ * A breadcrumb for the redesign's flow pages (Figma W12, W14): links, then
+ * where you are. `trail` is [[label, href], ..., [label]].
+ */
+export function Crumbs({ trail }) {
+  return (
+    <nav className="dc-crumbs" aria-label="Breadcrumb">
+      <ol>
+        {trail.map(([label, href], i) =>
+          href && i < trail.length - 1 ? (
+            <li key={label}>
+              <Link href={href}>{label}</Link>
+            </li>
+          ) : (
+            <li key={label} aria-current="page">
+              {label}
+            </li>
+          ),
+        )}
+      </ol>
+    </nav>
+  );
+}
+
 export function SitePage({ children, checkout = false }) {
   return (
     <div className="dc-page dc-scope">

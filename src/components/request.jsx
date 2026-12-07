@@ -9,7 +9,7 @@ import { rupees } from "@/utils/register";
 import { clubName, describeRequestError, statusWord, underReviewNote } from "@/utils/requests";
 import { AnswersNeededNote } from "./answersneeded";
 import { ErrorState } from "./discover/bits";
-import { SitePage } from "./discover/chrome";
+import { Crumbs, SitePage } from "./discover/chrome";
 import { EpIcon } from "./discover/eventbits";
 import Icon from "./discover/icons";
 import { PayNote, Spinner } from "./register/finishpayment";
@@ -182,8 +182,9 @@ function Withdraw({ token, label, question, open = false, onDone, onChanged }) {
 }
 
 /** What the person registered with: their name, the ticket, when. */
-function Facts({ request }) {
-  const sent = formatWhen(request.submittedAt);
+function Facts({ request, withWhen = true }) {
+  // The steps (pending) already say when it was sent.
+  const sent = withWhen ? formatWhen(request.submittedAt) : null;
   if (!request.fullName && !request.ticketType && !sent) return null;
   return (
     <dl className="rg-dl rq-facts">
@@ -206,6 +207,33 @@ function Facts({ request }) {
         </div>
       ) : null}
     </dl>
+  );
+}
+
+/**
+ * Figma W12.6: where a registration under review is, as three steps --
+ * sent (with when), the club reviewing (now), the decision by email. No
+ * decision date: the API has none (D11).
+ */
+function Steps({ request, club }) {
+  const sent = formatWhen(request.submittedAt);
+  const steps = [
+    { key: "sent", title: "Registration sent", text: sent ? `${sent} IST` : null, state: "done" },
+    { key: "review", title: `${club} is reviewing`, text: "You'll hear by email", state: "now" },
+    { key: "decision", title: "Decision emailed to you", text: "Confirmed: your ticket comes with it", state: "next" },
+  ];
+  return (
+    <ol className="rq-steps" aria-label="Where your registration is">
+      {steps.map((st) => (
+        <li key={st.key} className={`rq-step is-${st.state}`} aria-current={st.state === "now" ? "step" : undefined}>
+          <span className="rq-step-dot" aria-hidden="true" />
+          <span className="rq-step-words">
+            <span className="rq-step-title">{st.title}</span>
+            {st.text ? <span className="rq-step-text">{st.text}</span> : null}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -444,7 +472,8 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
       {request.answersNeeded && (request.status === "pending" || request.status === "approved") ? (
         <AnswersNeededNote needed={request.answersNeeded} what={request.ticketId ? "ticket" : "registration"} className="rq-answers" />
       ) : null}
-      <Facts request={request} />
+      {request.status === "pending" ? <Steps request={request} club={request.event.club?.name || "The club"} /> : null}
+      <Facts request={request} withWhen={request.status !== "pending"} />
       {actions ? <div className="rg-closed-actions">{actions}</div> : null}
       {after}
     </div>
@@ -551,7 +580,10 @@ export default function RequestStatus({ token, askToCancel = false }) {
 
   return (
     <SitePage>
-      <div className="dc-wrap rg rq">{body}</div>
+      <div className="dc-wrap rg rq" data-dark="">
+        <Crumbs trail={[["My tickets", "/me/tickets"], ["Application"]]} />
+        {body}
+      </div>
     </SitePage>
   );
 }

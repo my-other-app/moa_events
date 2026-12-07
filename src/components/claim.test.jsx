@@ -320,3 +320,14 @@ describe("a registration the club confirmed (registration approval)", () => {
     expect(await heading("The club confirmed your registration")).toBeInTheDocument();
   });
 });
+
+describe("how long the place is held", () => {
+  it("counts hours and minutes down, rounding up, and says nothing once it has passed", async () => {
+    const { timeLeft } = await import("./claim.jsx");
+    const now = Date.parse("2026-12-17T10:28:00Z");
+    expect(timeLeft(now + (11 * 60 + 42) * 60000, now)).toBe("11 h 42 min");
+    expect(timeLeft(now + 90 * 1000, now)).toBe("2 min");
+    expect(timeLeft(now, now)).toBeNull();
+    expect(timeLeft(now - 1000, now)).toBeNull();
+  });
+});

@@ -81,6 +81,13 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G40 | "Certificate of participation" and "took part in" (W14.2) | The verify API sends no certificate type, so the card says "Certificate" and "For {event}, from {club}, issued {date}". |
 | G41 | "Your certificate" as the title (W14.2) | The page is public to anyone with the link, so the event's name is the title. |
 | G42 | "Name spelt wrong? Ask the club to reissue it — the old number stops verifying" (W14.2) | Not said: there's no reissue flow the page can point to. |
+| G43 | One column with an event line, no event card (W12.2, W12.5, W12.6) | The cancel, claim and application pages keep the W11 event card beside them (the register flow's look), under the new breadcrumb. |
+| G44 | "You get ₹199 back", refund timeline and "Cancel ticket and refund ₹199" (W12.2) | Giving a ticket back works only for free tickets; a paid one is refused with "write to the organiser" (no refunds on the site, and no refund quote from the API). |
+| G45 | A list of cancel reasons, "only seen by you and our support team" (W12.2) | The reason is free text and the organisers see it; the page says so. |
+| G46 | "Spot open" chip (W12.5) | Left out; the title says it. |
+| G47 | "Decisions by Mon 25 Jan" in the steps, "Edit my answers" (W12.6) | No decision date (D11); answers can be added only when the club asks for more (the existing "Add them" note). |
+| G48 | W12.3 Transfer | Not built: no API to move a ticket (G25). |
+| G49 | W12.4 poster page: share chips (WhatsApp status, Instagram story, LinkedIn), "Top 3 sharers get a hoodie", "photo deleted after the event" | The existing poster maker is kept, with the breadcrumb only and no dark mode yet; there are no sharer rewards and no promise about photo deletion to show. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -190,3 +197,13 @@ Kept though the design leaves it out: the 0–10 "recommend" scale (a question k
 | Dark | `[data-dark]` on `.cert2` |
 
 Kept though the design leaves them out: the check's link shown in full with "Check it's genuine", and the club's own design under the buttons.
+
+## W12.2, W12.5, W12.6 · Cancel, claim a place, application status
+
+| Design piece | Where |
+| --- | --- |
+| "My tickets ›" breadcrumb on cancel, waitlist, application and poster pages | `Crumbs` (discover/chrome.jsx), `.dc-crumbs` in discover.css |
+| Held-for countdown box ("Held for you for 11 h 42 min", ticking each half minute, worked out in the browser) | `HeldFor` + `timeLeft` (claim.jsx) |
+| Lime "Claim my place", outlined pass-on | register.css "W12.5" block |
+| Three steps while under review: sent (with when), the club reviewing (now), decision by email | `Steps` (request.jsx), register.css "W12.6" block |
+| Dark | `[data-dark]` on the cancel, claim and application roots |

@@ -61,7 +61,8 @@ const show = ({ askToCancel = false } = {}) =>
     </MemoryRouter>,
   );
 const heading = (name) => screen.findByRole("heading", { level: 1, name });
-const link = (name) => screen.getByRole("link", { name });
+// The page's own links, not the breadcrumb's ("My tickets" is in both).
+const link = (name) => screen.getAllByRole("link", { name }).find((a) => !a.closest(".dc-crumbs"));
 const chip = () => document.querySelector(".rq-chip");
 const asking = () => screen.queryByRole("group", { name: "Cancel your registration" });
 
@@ -89,7 +90,9 @@ describe("a registration under review", () => {
       "Asha, you’re registered for Hack Night 04. Circuit Society reviews every registration. If yours is confirmed, your ticket will come by email. There’s nothing else to do.",
     );
     expect(screen.getByText("Student")).toBeInTheDocument();
-    expect(screen.getByText("Registered")).toBeInTheDocument();
+    // When it was sent is the first of the three steps (Figma W12.6), the club reviewing it the current one.
+    expect(screen.getByRole("list", { name: "Where your registration is" })).toHaveTextContent("Registration sent");
+    expect(screen.getByText("Circuit Society is reviewing").closest("li")).toHaveAttribute("aria-current", "step");
     expect(screen.queryByText("Sent")).toBeNull();
     expect(screen.getByText("Mon, 26 Oct · 10:15 AM IST")).toBeInTheDocument();
     expect(link("Back to the event")).toHaveAttribute("href", "/events/hack-night-04");

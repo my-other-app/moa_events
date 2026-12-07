@@ -11,7 +11,7 @@ import { isEmail, orderLines, rupees } from "@/utils/register";
 import { clubName } from "@/utils/requests";
 import { describeClaimError, ticketTypeName } from "@/utils/ticketing";
 import { ErrorState } from "./discover/bits";
-import { SitePage } from "./discover/chrome";
+import { Crumbs, SitePage } from "./discover/chrome";
 import { EpIcon } from "./discover/eventbits";
 import Icon from "./discover/icons";
 import { TextField } from "./register/fields";
@@ -318,6 +318,7 @@ function OfferForm({ offer, token, onOutcome }) {
               ) : null}
             </p>
           )}
+          <HeldFor expiresAt={offer.expiresAt} until={until} approved={approved} />
           {offer.registrationId ? (
             <p className="cl-note" role="status">
               You started claiming it. {offer.needsPayment ? "Finish the payment to make it yours." : "Confirm to finish."}
@@ -431,6 +432,42 @@ function OfferForm({ offer, token, onOutcome }) {
   );
 }
 
+/** "11 h 42 min" from now to `ms`; null once it has passed. */
+export function timeLeft(ms, now) {
+  const left = ms - now;
+  if (!(left > 0)) return null;
+  const mins = Math.ceil(left / 60000);
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h ? `${h} h ${m} min` : `${m} min`;
+}
+
+/**
+ * Figma W12.5: how long the place is held, ticking each half minute. Worked
+ * out only in the browser (the server's clock and the visitor's first paint
+ * would disagree), so the first paint shows the time it ends and no count.
+ */
+function HeldFor({ expiresAt, until, approved }) {
+  const end = expiresAt ? new Date(expiresAt).getTime() : NaN;
+  const [now, setNow] = useState(null);
+  useEffect(() => {
+    if (!Number.isFinite(end)) return undefined;
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(t);
+  }, [end]);
+  if (!Number.isFinite(end) || !until) return null;
+  const left = now === null ? null : timeLeft(end, now);
+  return (
+    <div className="cl-held">
+      <p className="cl-held-title">{left ? `Held for you for ${left}` : now === null ? "Held for you" : "The hold has ended"}</p>
+      <p className="cl-held-text">
+        {approved ? "Confirm" : "Claim it"} by {until} IST{approved ? " to keep your ticket." : ", or it goes to the next person in line."}
+      </p>
+    </div>
+  );
+}
+
 export default function Claim({ token }) {
   const [load, setLoad] = useState({ status: "loading", offer: null });
   const [attempt, setAttempt] = useState(0);
@@ -469,7 +506,10 @@ export default function Claim({ token }) {
 
   return (
     <SitePage>
-      <div className="dc-wrap rg cl">{body}</div>
+      <div className="dc-wrap rg cl" data-dark="">
+        <Crumbs trail={[["My tickets", "/me/tickets"], ["Waitlist"]]} />
+        {body}
+      </div>
     </SitePage>
   );
 }
