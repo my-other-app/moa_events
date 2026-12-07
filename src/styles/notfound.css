@@ -1,47 +1,166 @@
-.not-found {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    text-align: center;
-    background-color: #0a0a0a;
-    color: white;
-    font-family: "Arial", sans-serif;
+/* ---------- W0.4 · System pages (404, 500): components/discover/system.jsx ---------- */
+
+.sy {
+  --sy-gutter: 20px;
+  padding-top: 40px;
+  padding-bottom: 64px;
+  text-align: center;
+}
+.dc-page:has(.sy) .dc-wrap.sy {
+  max-width: calc(640px + 2 * var(--sy-gutter));
+  padding-left: var(--sy-gutter);
+  padding-right: var(--sy-gutter);
+}
+@media (min-width: 768px) {
+  .sy {
+    --sy-gutter: 48px;
+    padding-top: 96px;
+    padding-bottom: 120px;
   }
-  
-  .error-code {
-    font-family: var(--font-bebas-neue), "Bebas Neue", sans-serif;
-    font-size: 6rem;
-    font-weight: 400;
-    animation: float 2s ease-in-out infinite;
+}
+.sy-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sy-code {
+  margin: 0;
+  font-family: var(--dc-display);
+  font-size: 80px;
+  line-height: 1;
+  color: #5b6472;
+}
+@media (min-width: 768px) {
+  .sy-code {
+    font-size: 104px;
   }
-  
-  @keyframes float {
-    0% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-    100% { transform: translateY(0); }
+}
+.sy-title {
+  margin: 20px 0 0;
+  font-family: var(--dc-display);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--dc-ink);
+}
+@media (min-width: 768px) {
+  .sy-title {
+    margin-top: 28px;
+    font-size: 36px;
   }
-  
-  .error-message {
-    font-family: var(--font-dm-sans), "DM Sans", sans-serif;
-    font-size: 1.5rem;
-    margin-bottom: 20px;
+}
+.sy-text {
+  margin: 14px 0 0;
+  max-width: 620px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--dc-text);
+}
+@media (min-width: 768px) {
+  .sy-text {
+    font-size: 16px;
   }
-  
-  .home-button {
-    padding: 12px 24px;
-    font-size: 1rem;
-    font-weight: bold;
-    background-color: #0a0a0a;
-    color: white;
-    border: white 2px solid;    
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background var(--motion-slow) var(--motion-ease-out);
-  }
-  
-  .home-button:hover {
-    background-color: #1e1e1e;
-  }
-  
+}
+
+.sy-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 20px;
+  padding: 0 16px;
+  border: 1px solid #6b7280;
+  border-radius: 999px;
+  background: var(--dc-sunken);
+  color: var(--dc-muted);
+}
+.sy-search:focus-within {
+  border-color: var(--dc-ink);
+}
+.sy-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--dc-ink);
+  outline: none;
+}
+.sy-search input::placeholder {
+  color: var(--dc-muted);
+}
+
+.sy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sy-chips a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--dc-line);
+  border-radius: 999px;
+  background: var(--dc-bg);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dc-ink);
+  text-decoration: none;
+}
+.sy-chips a:hover {
+  border-color: var(--dc-ink);
+}
+
+.sy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.sy-body > .sy-text + .sy-actions {
+  margin-top: 20px;
+}
+.sy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 3px 20px 0;
+  border: 1px solid var(--dc-line);
+  border-radius: 2px;
+  background: var(--dc-bg);
+  font-family: var(--dc-display);
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  color: var(--dc-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.sy-btn:hover {
+  border-color: var(--dc-ink);
+}
+.sy-btn--go {
+  border-color: #c5cf3a;
+  background: var(--dc-accent);
+  color: #111827;
+}
+.sy-btn--go:hover {
+  border-color: #111827;
+  background: var(--dc-accent-strong, var(--dc-accent));
+}
+
+:root[data-theme="dark"] .sy .sy-code {
+  color: #6b736e;
+}
+:root[data-theme="dark"] .sy .sy-search {
+  border-color: var(--dc-field, #3a413d);
+}

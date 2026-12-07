@@ -1,19 +1,8 @@
 "use client";
 
-import { useNavigate } from "@/lib/router";
+import { NotFoundBody } from "./discover/system";
 
-const NotFound = () => {
-  const navigate = useNavigate();
-
-  return (
-    <div className="not-found">
-      <h1 className="error-code">404</h1>
-      <p className="error-message">Oops! The page you're looking for doesn't exist.</p>
-      <button className="home-button" onClick={() => navigate("/")}>
-        Go Home
-      </button>
-    </div>
-  );
-};
+/** The 404 (Figma W0.4a): app/not-found.jsx puts it in the site's frame. */
+const NotFound = () => <NotFoundBody />;
 
 export default NotFound;

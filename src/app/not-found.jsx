@@ -1,8 +1,13 @@
 import NotFound from "@/components/notfound";
+import { SitePage } from "@/components/discover/chrome";
 
-/* Anything no route answers (and every notFound()): the 404 page the site has always had. */
+/* Anything no route answers (and every notFound()): the W0.4a page, in the site's frame. */
 export const metadata = { title: "Page not found", robots: { index: false, follow: true } };
 
 export default function NotFoundPage() {
-  return <NotFound />;
+  return (
+    <SitePage>
+      <NotFound />
+    </SitePage>
+  );
 }

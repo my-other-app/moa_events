@@ -30,7 +30,7 @@ const page = (props) =>
 describe("the error page", () => {
   it("says the page couldn't load, inside the site's frame", () => {
     page({ error: new Error("boom"), reset: vi.fn() });
-    expect(screen.getByRole("alert")).toHaveTextContent("We couldn't load this page right now. Check your connection and try again.");
+    expect(screen.getByRole("alert")).toHaveTextContent("This page couldn't load right now. It's not you — try again in a moment. Your tickets are safe.");
     expect(screen.getByRole("main")).toContainElement(screen.getByRole("alert"));
     expect(screen.getByRole("link", { name: "Skip to content" })).toBeInTheDocument();
   });

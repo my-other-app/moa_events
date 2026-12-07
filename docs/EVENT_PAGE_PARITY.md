@@ -67,6 +67,10 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G26 | "Cancel my ticket" on the ticket page (W12.1, W12.2 with the exact refund) | Giving a ticket back works only from the email's signed link (/tickets/cancel?t=…); the ticket's own API doesn't send that link or token, and has no refund quote. Needs `cancel_url` (and a refund amount) on the ticket. |
 | G27 | QR brightens the screen (wake-lock), countdowns, the ticket flying to the new name (W12 motion) | Not built: browsers can't raise brightness; the rest belong to G25 and W12.5. |
 | G28 | Date line "Sun 20 Dec 2026 · 09:00 IST" | The site's own format ("20 Dec 2026 · 9:00 AM IST") is kept, as on every other page. |
+| G29 | "Hackathons" chip on the 404 (W0.4a) | Left out: event types aren't in the API (G13). Events in Kochi, Clubs and Help are there. |
+| G30 | "Status page" button on the 500 (W0.4b) | The site has no status page; "Go home" stands in. |
+| G31 | "We've been told and are looking at it" (W0.4b) | Not said: error reporting (Sentry) isn't configured on prod, so it may not be true. Owner: set the Sentry DSN, then the line can go back. |
+| G32 | W0.4c Offline and W0.4d Maintenance pages | Not built: the site has no service worker to show an offline page (G23) and no maintenance switch. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -139,3 +143,11 @@ Kept though the design leaves them out: "Back to event", the Back button between
 | Dark | `[data-dark]` on the page's root; the QR on a white tile |
 
 Kept though the design leaves them out: the club's own rendered ticket (shown in place of the card when the event has one — owner to confirm), the ticket's type line, "Show this ticket at the venue", the guidelines row, quests and games under the list, the cancelled / revoked / answers-needed notes.
+
+## W0.4 · System pages
+
+| Design piece | Where |
+| --- | --- |
+| 404: grey Bebas code, "This page isn't here", search (GET /events?q=, works without script), chips, Find events (lime) / Go home | `NotFoundBody` in discover/system.jsx; app/not-found.jsx in `SitePage` |
+| 500: "Something broke on our side", Try again (lime) / Go home | app/error.jsx with `SystemPage` |
+| Dark | `[data-dark]` on `.sy` |
