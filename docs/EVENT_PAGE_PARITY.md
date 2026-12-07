@@ -6,8 +6,10 @@ The public event page (`/events/{slug}`) restyled to Figma file
 plus the spec frame 343:52165. Reference PNGs are kept beside the app repo in
 `docs/redesign/figma/event-page/W10.*.png`.
 
-This was a restyle only. Every API call, route, registration flow and SEO tag
-is unchanged. The lists below cover two things. First, what the design shows
+The event page itself was a restyle: its API calls, registration flow and SEO
+tags are unchanged. The wider site redesign on this branch added a little:
+the `/search` page and the header's search suggestions, `discoverApi.topics`
+and `getCitySummaries` (both read existing endpoints); no backend change. The lists below cover two things. First, what the design shows
 that the product doesn't have (**G** = missing feature, **D** = missing data);
 nothing here was invented. Second, what the product has that the design left
 out, and where each one now sits.
@@ -53,7 +55,7 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G12 | "Applications open" / "Apply" wording for approval events (04) | The product's own words: "Register" plus the approval note. |
 | G13 | Events menu "By type": Hackathons, Workshops, Meetups, Talks, Competitions (W0.1a) | Events have no type field the public API exposes (the category facet is empty). The column lists the finder's real filters instead: In person, Online, Free, This week, All events. |
 | G14 | Footer links to pages the site doesn't have: Hackathons, Run a hackathon, Customer stories, Guides, Compare, For sponsors, For colleges, Careers, Press, Changelog, Refund policy, Grievance officer; LinkedIn, Instagram, X | Left out until each page or account exists (W16–W31 draw most of them). The footer keeps Support, Developers API and the RSS feed. |
-| G15 | Header search says "Search events, clubs, topics" and opens a search overlay (W0.2) | Search still lands on find-events (`/events?q=`), so the field says "Search events". The overlay is its own screen (W0.2), not built. |
+| G15 | ~~Header search says "Search events, clubs, topics" and opens a search overlay (W0.2)~~ | **Closed:** `/search` (W9) and the header's suggestions (W0.2) are built; what they can't cover is G89 and G91–G92. |
 | G16 | Register starts with **Sign in** (email code or Google) as step 1 (W11.1) | Signing in stays optional: the guest path is unchanged and a quiet line offers signing in. The stepper shows the flow's own steps (Ticket, Details, Questions, Add-ons, Review). |
 | G17 | **Pay** step choosing UPI, Card or Net banking (W11.3) | Razorpay's own checkout picks the method; the flow keeps one Pay button on Review. |
 | G18 | Payment failed (W11.4): "Try again with UPI", "Pay by card instead", "Your ticket is held for 10 minutes" | The flow's own wording for a closed or failed checkout (`describePayment`) and its Try again; no per-method retry, no hold time (D12). |
@@ -189,7 +191,7 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
   checking them would need a login or a write against production, so they were left alone.
   The markup comes from the unchanged `RegisterGo`, and the tests cover it.
 - The live band with a real live room (it reads the banner API in the browser).
-- Dark mode was checked by setting `data-theme="dark"` by hand, because there's no toggle yet.
+- Dark mode was first checked by setting `data-theme="dark"` by hand; the header's theme switch (W0.1) now sets it.
 
 ## W11 · Register & pay
 
@@ -373,3 +375,12 @@ Not built, logged: offline and maintenance pages (G32: there is no service worke
 ## W13, W16–W31 · Not built
 
 Live room screens wait for the live room PRs (G98). For clubs keeps the existing page (G99). Pages with no content yet: G100–G105.
+
+## Pages this branch did not redesign
+
+These keep their earlier look, light only (no `data-dark`, so the theme switch is hidden on them):
+`/pricing`, `/u/[handle]`, `/p/[code]`, `/speakers/me`, `/speakers/claim`, `/developers/[page]`,
+`/data-deletion`, `/help/requests/[id]`, `/help/survey/[token]`, `/g/[token]`, `/play/*` and `/screen/[token]`.
+
+Dark mode only (the layout was not redrawn from Figma; the pages take the dark tokens):
+`/about`, `/privacy`, `/terms`, `/support`, `/help` and `/developers`.
