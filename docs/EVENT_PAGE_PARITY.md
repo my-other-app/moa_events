@@ -127,6 +127,8 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G86 | W7.2 "Is this you? Claim and edit this profile." | Claiming needs the invite link from the email (/speakers/claim/{token}); there is no public claim request. |
 | G87 | W8.1 feed chips "Near me, Clubs I follow, Polls, Announcements" | The threads API takes no filters; the feed is newest first for everyone. |
 | G88 | W8.1 Share on each post | Not added to the card; each post has its own page to share. ("Pinned" is already shown.) |
+| G89 | W9 "Speakers" and "Posts" results | No search API for speakers or posts; topics and interests are matched by name on the server. |
+| G90 | W9 tabs that filter in place | "Events" and "Clubs" open the finders with the same words (where every filter is); "Topics" jumps to its section. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -322,3 +324,13 @@ W6.3 (following) is the existing follow state; W6.4 (nothing upcoming) the exist
 | --- | --- |
 | Breadcrumb (Home › Threads, and › the club on a post), one left column 680 wide | threadspage.jsx, discover.css "W8" block |
 | Dark | `[data-dark]` on the feed, a post and the missing-post page; the comment list is now labelled "Comments" |
+
+## W9 · Search
+
+| Design piece | Where |
+| --- | --- |
+| New /search?q=: breadcrumb, the box (a plain GET form), "Results for “…”", tabs with counts (All, Events, Clubs, Topics), events (three across, "See all"), clubs as chips, topics and interests as "More matches" | src/app/search/page.jsx, `SearchView` (searchpage.jsx), discover.css "W9" block |
+| W9.2 no results: "Nothing matches “…”" with Browse events / Browse clubs; with no words, "Search MyOtherApp" | same |
+| The header's search now goes to /search ("Search events, clubs, topics") | header.jsx |
+| Never indexed (noindex, follow); rendered per request | page metadata |
+| Dark | `[data-dark]` |

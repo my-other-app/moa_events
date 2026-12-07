@@ -285,7 +285,7 @@ function FullHeader() {
   const submit = (e) => {
     e.preventDefault();
     const term = q.trim();
-    navigate(term ? `/events?q=${encodeURIComponent(term)}` : "/events");
+    navigate(term ? `/search?q=${encodeURIComponent(term)}` : "/search");
     setSearchOpen(false);
   };
   const openApp = () => {
@@ -328,16 +328,16 @@ function FullHeader() {
           <div className="dc-searchbox">
             <Icon name="search" size={18} />
             <label className="dc-sr" htmlFor={inputId}>
-              Search events
+              Search events, clubs and topics
             </label>
-            <input ref={input} id={inputId} type="search" placeholder="Search events" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
+            <input ref={input} id={inputId} type="search" placeholder="Search events, clubs, topics" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
             <button type="submit">Search</button>
           </div>
         </form>
         <button
           type="button"
           className="dc-header-searchtoggle"
-          aria-label={searchOpen ? "Close search" : "Search events"}
+          aria-label={searchOpen ? "Close search" : "Search"}
           aria-expanded={searchOpen}
           aria-controls={formId}
           onClick={() => setSearchOpen((o) => !o)}
