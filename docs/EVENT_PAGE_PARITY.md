@@ -126,7 +126,7 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G85 | W7.2 "Slides and recordings" per talk | No slide or recording links in the API. |
 | G86 | W7.2 "Is this you? Claim and edit this profile." | Claiming needs the invite link from the email (/speakers/claim/{token}); there is no public claim request. |
 | G87 | W8.1 feed chips "Near me, Clubs I follow, Polls, Announcements" | The threads API takes no filters; the feed is newest first for everyone. |
-| G88 | W8.1 "Pinned" label and Share on each post | No pinned flag in the API; each post has its own page to share. |
+| G88 | W8.1 Share on each post | Not added to the card; each post has its own page to share. ("Pinned" is already shown.) |
 
 ## D — data the design shows that the API doesn't send
 
