@@ -13,3 +13,4 @@ export const Inter = font;
 export const Noto_Sans = font;
 export const Unbounded = font;
 export const Plus_Jakarta_Sans = font;
+export const IBM_Plex_Mono = font;

@@ -63,7 +63,8 @@ describe("topic chips on an event's and a club's page", () => {
         <EventView page={withTopics} />
       </MemoryRouter>
     );
-    const chip = screen.getByRole("link", { name: "Development" });
+    // The breadcrumb links the first topic too; the chip is the one in the chips row.
+    const chip = within(document.querySelector(".ep-chips")).getByRole("link", { name: "Development" });
     expect(chip).toHaveAttribute("href", "/topics/development");
     expect(chip.style.getPropertyValue("--tp")).toBe("#2563EB");
     // The event's interests are called interests now that "topic" means the main category.
