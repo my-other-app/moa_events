@@ -1,0 +1,95 @@
+# Event page — design parity (W10)
+
+The public event page (`/events/{slug}`) restyled to Figma file
+`HWxdE3fIrxxKkVdZvjIqLF`, section **W10 "Event page — every state"**
+(342:39312): 10 states × desktop 1440 / tablet 834 / phone 390 × light and dark,
+plus the spec frame 343:52165. Reference PNGs are kept beside the app repo in
+`docs/redesign/figma/event-page/W10.*.png`.
+
+This was a restyle only. Every API call, route, registration flow and SEO tag
+is unchanged. The lists below cover two things. First, what the design shows
+that the product doesn't have (**G** = missing feature, **D** = missing data);
+nothing here was invented. Second, what the product has that the design left
+out, and where each one now sits.
+
+## What was built
+
+| Design piece | Where |
+| --- | --- |
+| Hero: 360×450 poster beside the title column (desktop); poster band above (tablet 280 tall, phone 170) | `eventpage.jsx` `.ep-layout`, `event-page.css` |
+| Breadcrumb *Events › topic › This event* | `Crumbs` — same trail as the BreadcrumbList JSON-LD (first topic, not the city: see D1) |
+| State / category / price chips | `Chips` (the state pill moved off the poster) |
+| Club row: avatar 24, name, followers tag | `ClubRow` / co-host row |
+| Bebas title (60 desktop, 38 phone), three fact lines (when · where · price and going) | `Facts` |
+| Register card: eyebrow, Bebas price, spots meter, lime button, sub-line | `RegisterCard` (+ `CARD_EYEBROW`) |
+| Phone: no card in the page, a fixed bottom bar with price, note and button | the same card, fixed below 768px |
+| Sticky tabs (About · Agenda · Speakers · Venue · Organiser) | `SectionNav`; the Organiser tab only shows when there are two other sections |
+| Overline section labels, agenda with IBM Plex Mono times, compact speakers, map 220px | `event-page.css`, `page.jsx` loads Plex Mono on this route only |
+| Organiser card | `Organisers` (new section `#organiser`) |
+| "More like this" rails, three cards across | `Rail` (eyebrow + Bebas heading + See all) |
+| Top bands: live (pink, open the live room), ended (grey), cancelled (amber) | `LiveStrips`, `EndedNotice`, `CancelledNotice` |
+| Dark tokens | `:root[data-theme="dark"] .ep` — see G8 |
+
+States are driven by the existing `regState` (open, soon, full/waitlist,
+approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
+
+## G — features the design shows that the product doesn't have
+
+| # | In the design | What the page does instead |
+| --- | --- | --- |
+| G1 | **Follow** and **Message the club** buttons on the organiser card | "About the club" link to the club page, where Follow already lives. There's no public message-the-club flow. |
+| G2 | **FAQ** tab and section | Left out; events have no FAQ field. Guidelines and Contact cover part of it. |
+| G3 | Ended recap (07): stats, photos, ratings, slides/recordings, winners | Ended band and an "Event over" card only. No recap data on the public page. |
+| G4 | Certificate download in the ended card | Not on the public page (certificates are in the app/ticket). |
+| G5 | "You're going" (10): ticket QR, Bring a friend, Transfer, Cancel in the card | The card shows the existing signed-in states from `RegisterGo` (registered → view ticket). No QR, transfer or bring-a-friend here. |
+| G6 | "Get told about the next one" (ended), "Tell me the new date" (cancelled) | Left out; there's no notify-me endpoint. The rails beneath point to what's next. |
+| G7 | Walk-in note ("Walk-ins welcome if there's room") | Left out; there's no walk-in flag. |
+| G8 | Site-wide dark mode with a header toggle (W0.1) | The site has no theme switch. The page's dark tokens are ready under `html[data-theme="dark"]` and turn on when the toggle lands. |
+| G9 | New site header and footer (W0) | Out of scope for this page; the current header and footer stay. |
+| G10 | Ticket types listed inside the register card (02) | `EventTickets` (types, prices, what's left, waiting list) sits directly under the card, unchanged. |
+| G11 | Phone "Similar events nearby" as a stacked list with thumbnails | The same rail of event cards, one per row. |
+| G12 | "Applications open" / "Apply" wording for approval events (04) | The product's own words: "Register" plus the approval note. |
+
+## D — data the design shows that the API doesn't send
+
+| # | In the design | Notes |
+| --- | --- | --- |
+| D1 | City in the breadcrumb ("Thiruvananthapuram") | No city field on the event; the first topic is used, matching the JSON-LD breadcrumb. |
+| D2 | **Verified** tag on the club | No verified flag on clubs; the followers tag sits there instead. |
+| D3 | "14 from your college" | No per-viewer college counts. |
+| D4 | Waitlist position ("You'd be #39") | The waiting list doesn't expose a position before joining. |
+| D5 | "closes Sat 19 Dec, 18:00" and "86 of 475 spots left" together in the meter line | The page shows what the API gives (seats left, reg close) without inventing capacity totals. |
+| D6 | Checked-in count while live (06) | Not public. |
+| D7 | Venue details line (gate, parking, accessibility) | Only the venue name/address and map link exist. |
+| D8 | Ticket number in "You're going" | Not on the public page payload. |
+| D9 | Recap stats (attended, rating, photos) | See G3. |
+| D10 | Organiser card "9 events" | Only followers are shown. |
+
+## Features the design forgot, and how they were kept
+
+| Feature | Kept as |
+| --- | --- |
+| Share, Add to calendar | Two small buttons under the fact lines (`.ep-actions`) |
+| Share row (each platform's tracked link) | Last thing in the body, unchanged (not on cancelled events) |
+| Prizes | Its own overline section and tab, plus a prize chip |
+| Sponsors and partners | Logo-tile sections after the speakers, with tabs |
+| Guidelines | Overline section and tab |
+| Organising team | Section after the organiser card |
+| Contact | Section and tab (the design routes contact through the club inbox only) |
+| Quests and games (PlayEntry) | Top of the body, unchanged, hidden on cancelled events |
+| Live room and compete links | `LiveStrips` in the top band, unchanged |
+| High-demand chip, topic chips, interests tags | In the chips row / About section |
+| Co-hosts | Club row shows every host; one organiser card each |
+| Approval note, refund line on cancelled | Inside the register card |
+| Ticket types and waiting list | `EventTickets` right under the card |
+| About "Read more" | Unchanged `About` island |
+| Speaker bios, talk titles and links | Kept in the speakers section, with links to speaker pages |
+| SEO tags, JSON-LD, link previews | Untouched (`page.jsx` metadata and `JsonLd`) |
+
+## Not verified
+
+- Signed-in states (registered, unpaid, waiting list joined, approval request sent):
+  checking them would need a login or a write against production, so they were left alone.
+  The markup comes from the unchanged `RegisterGo`, and the tests cover it.
+- The live band with a real live room (it reads the banner API in the browser).
+- Dark mode was checked by setting `data-theme="dark"` by hand, because there's no toggle yet.
