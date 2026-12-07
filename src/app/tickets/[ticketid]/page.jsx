@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Ticket from "@/components/ticket";
+import { SitePage } from "@/components/discover/chrome";
 import { pageMetadata } from "@/seo/metadata";
 import { isKey } from "@/server/flows";
 
@@ -20,5 +21,9 @@ export const metadata = {
 export default async function TicketPage({ params }) {
   const { ticketid } = await params;
   if (!isKey(ticketid)) notFound();
-  return <Ticket ticketid={ticketid} />;
+  return (
+    <SitePage>
+      <Ticket ticketid={ticketid} />
+    </SitePage>
+  );
 }

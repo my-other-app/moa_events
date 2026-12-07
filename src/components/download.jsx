@@ -7,9 +7,10 @@ import { useState } from "react";
  * libraries that do it (about 600 KB) load only when the button is pressed,
  * not with the page. While it draws the button says so; if it fails (a
  * library that didn't load, a canvas the browser refused) it says that too,
- * and can be pressed again.
+ * and can be pressed again. `inline`: one of the ticket's outlined actions
+ * (Figma W12.1) rather than the bar fixed to the bottom of a phone.
  */
-const Download = () => {
+const Download = ({ inline = false }) => {
   const [state, setState] = useState("idle"); // idle | busy | failed
 
   const generatePDF = async () => {
@@ -32,6 +33,21 @@ const Download = () => {
       setState("failed");
     }
   };
+
+  if (inline) {
+    return (
+      <div className="tk-download">
+        <button type="button" className="ep-action" onClick={generatePDF} disabled={state === "busy"}>
+          {state === "busy" ? "Preparing…" : "Download"}
+        </button>
+        {state === "failed" ? (
+          <p className="tk-download-error" role="alert">
+            The PDF couldn&rsquo;t be made. Try again, or take a screenshot of the ticket.
+          </p>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="mobile-register-container download-btn">

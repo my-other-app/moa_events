@@ -19,6 +19,10 @@ import { useRenderedTicket } from "./ticketrender";
 import { usePosterOffer } from "./poster/offer";
 import PosterCta from "./poster/cta";
 import { TicketQuests } from "./quests/questcard";
+import { CalendarButton } from "./discover/eventparts";
+import Icon from "./discover/icons";
+import { eventUrl } from "@/utils/eventpage";
+import { safeHref } from "@/utils/linkify";
 import PlayEntry from "./games/entry";
 
 /**
@@ -100,7 +104,7 @@ function TicketProblem({ problem, onRetry }) {
   const signedIn = auth.ready && auth.status === "signed-in";
   const signedOut = auth.enabled && auth.ready && !signedIn;
   return (
-    <div className="ticket-container">
+    <div className="tk-main">
       <div className={`cx-note ticket-problem ticket-problem--${problem}`} role="alert">
         <p className="cx-title">{words.title}</p>
         <p className="cx-when">{words.text}</p>
@@ -122,6 +126,29 @@ function TicketProblem({ problem, onRetry }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** One fact on the ticket: its label for a screen reader (and the PDF's reader), its value for everyone. */
+function Fact({ label, className = "", children }) {
+  return (
+    <span className={`ticket-info ${className}`.trim()}>
+      <span className="ticket-info-label">{label}</span>
+      <span className="ticket-info-value">{children}</span>
+    </span>
+  );
+}
+
+/** A line in the ticket's list of options (Figma W12.1): what it is, a word more, an arrow. */
+function Row({ href, title, text }) {
+  return (
+    <Link href={href} className="tk-row">
+      <span className="tk-row-words">
+        <span className="tk-row-title">{title}</span>
+        {text ? <span className="tk-row-text">{text}</span> : null}
+      </span>
+      <Icon name="arrowRight" size={18} />
+    </Link>
   );
 }
 
@@ -205,31 +232,51 @@ const Ticket = ({ ticketid }) => {
   const posterOffer = usePosterOffer(ticketid, { skip: !ticketData || cancelled || revoked });
 
   if (problem) {
-    return <TicketProblem problem={problem} onRetry={() => setRetryCount((c) => c + 1)} />;
+    return (
+      <div className="dc-wrap tk" data-dark="">
+        <TicketProblem problem={problem} onRetry={() => setRetryCount((c) => c + 1)} />
+      </div>
+    );
   }
 
   if (!ticketData) {
-    return <div>Loading ticket details...</div>;
+    return (
+      <div className="dc-wrap tk" data-dark="">
+        <div className="tk-main">
+          <div className="tk-card tk-card--wait" role="status" aria-label="Loading ticket details">
+            <span className="dc-skel tk-skel-title" />
+            <span className="dc-skel tk-skel-line" />
+            <span className="dc-skel tk-skel-qr" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
-  const startsAt = ticketData.event?.event_datetime;
+  const event = ticketData.event || {};
+  const startsAt = event.event_datetime;
+  const date = formatDate(startsAt);
   const time = formatTime(startsAt);
+  const where = event.is_online ? "Online" : event.location_name || null;
+  const holder = ticketData.user?.full_name || null;
   const eventPage = eventPageOf(ticketData.event);
   const typeName = typeOfTicket(ticketData, ticketid);
   const kind = ticketKind(ticketData);
+  const good = !cancelled && !revoked;
+  const calendarEvent = { id: event.id, name: event.name, slug: event.slug, starts_at: startsAt, duration_hours: event.duration, is_online: event.is_online, location_name: event.location_name };
+  const directions = !event.is_online && event.location_name ? safeHref(event.location_link) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location_name)}` : null;
 
   /*
    * The club's own design, as the server drew it. The picture already
    * carries the event, the holder, the ticket's id and the QR; what it may
-   * not carry is the ticket's type and the way to the event's guidelines,
-   * so those are kept beside it -- as the app keeps the type line under
-   * the rendered ticket it shows.
+   * not carry is the ticket's type, so that is kept under it -- as the app
+   * keeps the type line under the rendered ticket it shows.
    */
   const renderedTicket = (
     <>
       <figure className="ticket-render" id="ticket">
         {/* A plain <img>, never Next's optimiser: it is read with the token, as a blob. */}
-        <img src={design.url} alt={`Your ticket for ${ticketData.event?.name || "this event"}, as the club designed it`} />
+        <img src={design.url} alt={`Your ticket for ${event.name || "this event"}, as the club designed it`} />
       </figure>
       <div className="ticket-aside">
         <p className="ticket-aside-line">
@@ -237,138 +284,143 @@ const Ticket = ({ ticketid }) => {
           <span className="ticket-aside-kind">{typeName ? `${typeName} · ${kind}` : kind}</span>
         </p>
         <p className="ticket-aside-note">{SHOW_AT_VENUE}</p>
-        {eventPage ? (
-          <Link href={`${eventPage}#guidelines`} className="ticket-aside-link">
-            Check Out Guidelines
-          </Link>
-        ) : null}
       </div>
     </>
   );
 
   /*
-   * The ticket this page draws itself, from the raw fields: the fallback
-   * for an older server, a render that failed, a browser that may not read
-   * this ticket, a called-off event and a revoked ticket (both of which must
-   * show no QR at all, so the render -- which carries one -- is never asked
-   * for).
+   * The ticket this page draws itself (Figma W12.1): the event, when and
+   * where on one line, the QR, then who holds it. The fallback for an older
+   * server, a render that failed, a browser that may not read this ticket,
+   * a called-off event and a revoked ticket (both of which must show no QR
+   * at all, so the render -- which carries one -- is never asked for).
+   * Each fact keeps its label for a screen reader; the line reads them.
    */
+  const facts = [
+    ["Date", date],
+    ["Time", time ? `${time} IST` : null],
+    ["Location", where],
+  ].filter(([, v]) => v);
   const drawnTicket = (
-    <div
-      className={`ticket${cancelled ? " is-cancelled" : ""}${revoked ? " is-revoked" : ""}`}
-      id="ticket"
-      style={{
-        background: `url(${ticketData.event?.poster?.original || ""}) no-repeat center center`,
-        backgroundSize: "cover",
-      }}
-    >
-      <div className="ticket-header">
-        <h1>{ticketData.event?.name || "N/A"}</h1>
-      </div>
-
-      <div className="ticket-info-grid">
-        <div className="ticket-info">
-          <span className="ticket-info-label">Date</span>
-          <span className="ticket-info-value">{formatDate(startsAt) || "N/A"}</span>
-        </div>
-
-        <div className="ticket-info">
-          <span className="ticket-info-label">Time</span>
-          <span className="ticket-info-value">{time ? `${time} IST` : "N/A"}</span>
-        </div>
-
-        <div className="ticket-info">
-          <span className="ticket-info-label">Location</span>
-          <span className="ticket-info-value">{ticketData.event?.is_online ? "Online" : ticketData.event?.location_name || "N/A"}</span>
-        </div>
-
-        <div className="ticket-info">
-          <span className="ticket-info-label">Ticket ID</span>
-          <span className="ticket-info-value">{ticketid || "N/A"}</span>
-        </div>
-
-        <div className="ticket-info">
-          <span className="ticket-info-label">Ticket Holder Name</span>
-          <span className="ticket-info-value">{ticketData.user?.full_name || "N/A"}</span>
-        </div>
-
-        <div className="ticket-info">
-          <span className="ticket-info-label">Ticket Type</span>
-          <span className="ticket-info-value">{cancelled ? "Cancelled" : revoked ? REVOKED_STAMP : typeName ? `${typeName} · ${kind}` : kind}</span>
-        </div>
-      </div>
-
-      {eventPage ? (
-        <div className="guidelines">
-          <Link href={`${eventPage}#guidelines`} className="guidelines-link">
-            Check Out Guidelines
-          </Link>
-        </div>
+    <div className={`tk-card${cancelled ? " is-cancelled" : ""}${revoked ? " is-revoked" : ""}`} id="ticket">
+      <h1 className="tk-title">{event.name || "Your ticket"}</h1>
+      {facts.length ? (
+        <p className="tk-when">
+          {facts.map(([label, value], i) => (
+            <span key={label}>
+              <Fact label={label}>{value}</Fact>
+              {i < facts.length - 1 ? <span aria-hidden="true">{"\u00a0· "}</span> : null}
+            </span>
+          ))}
+        </p>
       ) : null}
-
-      <div className="ticket-divider"></div>
 
       {cancelled ? (
         // No QR for an event that isn't happening: nothing to scan at a door.
-        <div className="qr-section qr-section--void">
+        <div className="qr-section qr-section--void tk-void">
           <p className="ticket-void">Cancelled</p>
           <p className="qr-info">This event was called off, so this ticket is no longer valid.</p>
         </div>
       ) : revoked ? (
         // No QR for a ticket the door refuses: it must not look like one that gets you in.
-        <div className="qr-section qr-section--void">
+        <div className="qr-section qr-section--void tk-void">
           <p className="ticket-void">{REVOKED_STAMP}</p>
           <p className="qr-info">{REVOKED_DETAIL}</p>
         </div>
       ) : (
-        <div className="qr-section">
-          <div className="qr-code">
-            <QRCodeCanvas value={ticketid || "N/A"} size={150} level="H" includeMargin={true} aria-label={`QR code for ticket ${ticketid}`} />
-          </div>
-          <p className="qr-info">{SHOW_AT_VENUE}</p>
+        <div className="tk-qr">
+          <QRCodeCanvas value={ticketid || "N/A"} size={384} level="H" includeMargin={false} aria-label={`QR code for ticket ${ticketid}`} />
         </div>
       )}
+
+      <p className="tk-holder">
+        {holder ? (
+          <>
+            <Fact label="Ticket Holder Name">{holder}</Fact>
+            <span aria-hidden="true">{"\u00a0· "}</span>
+          </>
+        ) : null}
+        <Fact label="Ticket ID" className="tk-id">
+          {ticketid}
+        </Fact>
+      </p>
+      <p className="tk-kind">
+        <Fact label="Ticket Type">{cancelled ? "Cancelled" : revoked ? REVOKED_STAMP : typeName ? `${typeName} · ${kind}` : kind}</Fact>
+      </p>
+      {good ? <p className="tk-show">{SHOW_AT_VENUE}</p> : null}
     </div>
   );
 
+  const ref = event.id !== undefined && event.id !== null ? event.id : null;
+
   return (
-    <div className="ticket-container">
-      {cancelled ? <CancelledNote cancellation={state.cancellation} paid={wasPaid(ticketData)} className="ticket-cancelled" /> : null}
-      {!cancelled && revoked ? <RevokedNote eventName={ticketData.event?.name || null} ticketId={ticketid} className="ticket-revoked" /> : null}
-      {needed ? <AnswersNeededNote needed={needed} className="ticket-answers" /> : null}
+    <div className="dc-wrap tk" data-dark="">
+      <nav className="tk-crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li>
+            <Link href="/me/tickets">My tickets</Link>
+          </li>
+          <li aria-current="page">{event.name || "Your ticket"}</li>
+        </ol>
+      </nav>
 
-      {design.state === "loading" ? (
-        // A ticket-shaped wait while the server draws it, not a flash of the
-        // fallback that the club's design then replaces.
-        <div className="ticket-render is-loading" role="status" aria-label="Loading your ticket" />
-      ) : rendered ? (
-        renderedTicket
-      ) : (
-        drawnTicket
-      )}
+      <div className="tk-main">
+        {cancelled ? <CancelledNote cancellation={state.cancellation} paid={wasPaid(ticketData)} className="ticket-cancelled" /> : null}
+        {!cancelled && revoked ? <RevokedNote eventName={event.name || null} ticketId={ticketid} className="ticket-revoked" /> : null}
+        {needed ? <AnswersNeededNote needed={needed} className="ticket-answers" /> : null}
 
-      {posterOffer ? <PosterCta href={`/posters/${encodeURIComponent(ticketid)}`} phrase={posterOffer.phrase} made={posterOffer.made} /> : null}
+        {design.state === "loading" ? (
+          // A ticket-shaped wait while the server draws it, not a flash of the
+          // fallback that the club's design then replaces.
+          <div className="ticket-render is-loading" role="status" aria-label="Loading your ticket" />
+        ) : rendered ? (
+          renderedTicket
+        ) : (
+          drawnTicket
+        )}
 
-      {/*
-       * The holder's quest for the event (components/quests), when the event
-       * runs one: tasks, progress, rewards and where to collect them, a code
-       * box. Never for a called-off event or a revoked ticket; nothing at all
-       * from an API without quests. Outside #ticket, so the PDF never has it.
-       */}
-      {ticketData.event?.id !== undefined && ticketData.event?.id !== null ? <TicketQuests ticketId={ticketid} event={ticketData.event} skip={cancelled || revoked} /> : null}
+        {good ? (
+          <div className="tk-actions">
+            {startsAt ? <CalendarButton event={calendarEvent} url={eventUrl(calendarEvent)} /> : null}
+            {directions ? (
+              <a className="ep-action" href={directions} target="_blank" rel="noopener noreferrer">
+                Directions
+              </a>
+            ) : null}
+            {/* The PDF: Download draws #ticket, so a called-off or revoked one (no QR) never gets one. */}
+            <Download inline />
+          </div>
+        ) : null}
 
-      {/* Games: their own section beside the quest. "Play <name>" plus the guest's game QR and PIN, when a game is on and they are checked in. Outside #ticket, so the PDF never has it. */}
-      {ticketData.event?.id !== undefined && ticketData.event?.id !== null && !cancelled && !revoked ? (
-        <PlayEntry eventId={String(ticketData.event.id)} eventRef={ticketData.event.slug || String(ticketData.event.id)} withCode />
-      ) : null}
+        <ul className="tk-list">
+          {posterOffer ? (
+            <li>
+              <PosterCta href={`/posters/${encodeURIComponent(ticketid)}`} phrase={posterOffer.phrase} made={posterOffer.made} />
+            </li>
+          ) : null}
+          {competition?.enabled && ref !== null && good ? (
+            <li>
+              <Row href={`/${ref}/compete`} title="Your team and submission" text="The event's competition" />
+            </li>
+          ) : null}
+          {eventPage ? (
+            <li>
+              <Row href={`${eventPage}#guidelines`} title="Check Out Guidelines" text="On the event page" />
+            </li>
+          ) : null}
+        </ul>
 
-      {competition?.enabled && ticketData.event?.id && !cancelled && !revoked ? (
-        <Link href={`/${ticketData.event.id}/compete`} className="live-btn" style={{ display: "inline-flex", marginTop: 12, textDecoration: "none" }}>
-          Your team and submission
-        </Link>
-      ) : null}
-      {/* No PDF either: Download draws #ticket, so it would carry whatever is on it. */}
-      {cancelled || revoked ? null : <Download />}
+        {/*
+         * The holder's quest for the event (components/quests), when the event
+         * runs one: tasks, progress, rewards and where to collect them, a code
+         * box. Never for a called-off event or a revoked ticket; nothing at all
+         * from an API without quests. Outside #ticket, so the PDF never has it.
+         */}
+        {ref !== null ? <TicketQuests ticketId={ticketid} event={ticketData.event} skip={!good} /> : null}
+
+        {/* Games: their own section beside the quest. "Play <name>" plus the guest's game QR and PIN, when a game is on and they are checked in. Outside #ticket, so the PDF never has it. */}
+        {ref !== null && good ? <PlayEntry eventId={String(ref)} eventRef={event.slug || String(ref)} withCode /> : null}
+      </div>
     </div>
   );
 };

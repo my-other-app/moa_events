@@ -335,3 +335,414 @@
 .tc-refused .dc-btn {
   overflow-wrap: anywhere;
 }
+
+/* ====================================================================== */
+/* ---------- W12.1 · Your ticket (Figma "Your ticket", light + dark) ---------- */
+
+/*
+ * The ticket is the page: a breadcrumb, one card with the event, when and
+ * where, a big QR and who holds it; the calendar, directions and the PDF as
+ * outlined buttons; then every option in one list. A 560px column in the
+ * site's chrome (the header, the footer), with the redesign's gutters.
+ */
+.dc-page:has(.tk) .dc-wrap.tk {
+  max-width: calc(560px + 2 * var(--tk-gutter));
+  padding-left: var(--tk-gutter);
+  padding-right: var(--tk-gutter);
+}
+.tk {
+  --tk-gutter: 20px;
+  --tk-danger: #b42318;
+  padding-top: 24px;
+  padding-bottom: 80px;
+  color: var(--dc-text);
+}
+@media (min-width: 768px) {
+  .tk {
+    --tk-gutter: 48px;
+    padding-top: 40px;
+  }
+}
+@media (min-width: 1024px) {
+  .tk {
+    --tk-gutter: 24px;
+  }
+}
+
+.tk-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dc-text);
+}
+.tk-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.tk-crumbs li + li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 12px 0 10px;
+  border-top: 1.5px solid var(--dc-muted);
+  border-right: 1.5px solid var(--dc-muted);
+  transform: rotate(45deg);
+}
+.tk-crumbs a {
+  font-weight: 600;
+  color: var(--ep-link-text, #0c7360);
+  text-decoration: none;
+}
+.tk-crumbs a:hover {
+  text-decoration: underline;
+}
+
+.tk-main {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The card */
+.tk .tk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 28px 20px 24px;
+  border: 1px solid var(--dc-line);
+  border-radius: 16px;
+  background: var(--dc-bg);
+  color: var(--dc-text);
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .tk .tk-card {
+    padding: 28px 32px 28px;
+  }
+}
+.tk .tk-title {
+  margin: 0;
+  font-family: var(--dc-display);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.07;
+  letter-spacing: 0.01em;
+  color: var(--dc-ink);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .tk .tk-title {
+    font-size: 32px;
+  }
+}
+.tk .tk-when {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dc-text);
+}
+.tk .tk-qr {
+  margin-top: 28px;
+  padding: 0;
+  line-height: 0;
+  background: #fff;
+}
+.tk .tk-qr canvas {
+  display: block;
+  width: 160px !important;
+  height: 160px !important;
+  image-rendering: pixelated;
+}
+@media (min-width: 768px) {
+  .tk .tk-qr {
+    margin-top: 40px;
+  }
+  .tk .tk-qr canvas {
+    width: 192px !important;
+    height: 192px !important;
+  }
+}
+.tk .tk-holder {
+  margin: 28px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--dc-ink);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .tk .tk-holder {
+    margin-top: 40px;
+  }
+}
+.tk .tk-id .ticket-info-value::before {
+  content: "#";
+}
+.tk .tk-kind {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--dc-muted);
+}
+.tk .tk-show {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--dc-muted);
+}
+
+/* A fact keeps its label for a screen reader only: the line says the rest. */
+.tk .ticket-info {
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+.tk .ticket-info-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.tk .ticket-info-value {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-shadow: none;
+}
+.tk .tk-card * {
+  text-shadow: none;
+}
+
+/* Cancelled or revoked: a stamp where the QR was. */
+.tk .tk-void {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 28px;
+  padding: 20px 16px;
+  width: 100%;
+  border: 1px dashed var(--dc-line);
+  border-radius: 12px;
+}
+.tk .tk-void .ticket-void {
+  margin: 0;
+  font-family: var(--dc-display);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--tk-danger);
+}
+.tk .tk-void .qr-info {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dc-text);
+  text-shadow: none;
+}
+
+/* The club's design, as the server drew it, in the same column. */
+.tk .ticket-render {
+  width: 100%;
+  border: 1px solid var(--dc-line);
+  background: var(--dc-sunken);
+  box-shadow: none;
+}
+.tk .ticket-render.is-loading {
+  background: var(--dc-sunken);
+}
+.tk .ticket-aside {
+  width: 100%;
+  margin-top: 12px;
+  padding: 0;
+  background: none;
+  color: var(--dc-text);
+}
+.tk .ticket-aside-id {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--dc-ink);
+}
+.tk .ticket-aside-id::before {
+  content: "#";
+}
+.tk .ticket-aside-kind,
+.tk .ticket-aside-note {
+  font-size: 13px;
+  color: var(--dc-muted);
+}
+
+/* The notes above the ticket (cancelled, revoked, answers wanted, a problem) */
+.tk .ticket-cancelled,
+.tk .ticket-revoked,
+.tk .ticket-answers,
+.tk .ticket-problem {
+  width: 100%;
+  margin-bottom: 16px;
+}
+.tk .ticket-problem {
+  box-shadow: none;
+}
+
+/* Loading */
+.tk .tk-card--wait {
+  gap: 14px;
+  min-height: 420px;
+}
+.tk .tk-skel-title {
+  width: 70%;
+  height: 32px;
+}
+.tk .tk-skel-line {
+  width: 55%;
+  height: 16px;
+}
+.tk .tk-skel-qr {
+  width: 160px;
+  height: 160px;
+  margin-top: 20px;
+}
+
+/* The actions: outlined, in the display face, centred under the card */
+.tk .tk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.tk .tk-actions .ep-action {
+  min-height: 36px;
+  padding: 3px 14px 0;
+  border: 1px solid var(--dc-line);
+  border-radius: 2px;
+  background: var(--dc-bg);
+  font-family: var(--dc-display);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--dc-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.tk .tk-actions .ep-action:hover,
+.tk .tk-actions .ep-action[aria-expanded="true"] {
+  border-color: var(--dc-ink);
+}
+.tk .tk-actions .ep-action:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.tk .tk-actions .ep-action svg {
+  display: none;
+}
+.tk .tk-actions .ep-cal-menu {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: left;
+}
+.tk .tk-actions .ep-cal-menu svg {
+  display: inline;
+}
+.tk .tk-download-error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--tk-danger);
+}
+
+/* Every option, in one list */
+.tk .tk-list {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--dc-line);
+  border-radius: 12px;
+  background: var(--dc-bg);
+  overflow: hidden;
+}
+.tk .tk-list:empty {
+  display: none;
+}
+.tk .tk-list > li + li {
+  border-top: 1px solid var(--dc-line);
+}
+.tk .tk-row,
+.tk .tk-list .ticket-poster-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  min-height: 70px;
+  margin: 0;
+  padding: 12px 20px 12px 16px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dc-muted);
+  font-family: inherit;
+  text-decoration: none;
+}
+.tk .tk-row:hover,
+.tk .tk-list .ticket-poster-cta:hover {
+  background: var(--dc-sunken);
+}
+.tk .tk-row:focus-visible,
+.tk .tk-list .ticket-poster-cta:focus-visible {
+  outline: 2px solid var(--dc-ink);
+  outline-offset: -2px;
+}
+.tk .tk-row-words,
+.tk .tk-list .ticket-poster-cta-words {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.tk .tk-row-title,
+.tk .tk-list .ticket-poster-cta-title {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--dc-ink);
+}
+.tk .tk-row-text,
+.tk .tk-list .ticket-poster-cta-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--dc-text);
+}
+.tk .tk-list .ticket-poster-cta-icon {
+  display: none;
+}
+.tk .tk-list .ticket-poster-cta-go {
+  width: 18px;
+  height: 18px;
+  color: var(--dc-muted);
+}
+
+/* The quest and the games, under the list */
+.tk-main > .qs,
+.tk-main > section {
+  margin-top: 20px;
+}
+
+/* ---------- dark ---------- */
+:root[data-theme="dark"] .tk {
+  --tk-danger: #f08b7d;
+}
+:root[data-theme="dark"] .tk .tk-qr {
+  padding: 10px;
+  border-radius: 8px;
+}

@@ -154,14 +154,16 @@ describe("the ticket page", () => {
     expect(field("Time")).toBe("12:30 AM IST");
   });
 
-  it("says N/A for a time it doesn't have, and Online for an online event", async () => {
+  it("leaves out a time and a name it doesn't have, and says Online for an online event", async () => {
     eventsApi.fetchTicketDetails.mockResolvedValue(ticket({ user: { id: 7, full_name: "" } }, { event_datetime: null, is_online: true, location_name: null }));
     open();
     await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
-    expect(field("Date")).toBe("N/A");
-    expect(field("Time")).toBe("N/A");
+    expect(screen.queryByText("Date")).toBeNull();
+    expect(screen.queryByText("Time")).toBeNull();
     expect(field("Location")).toBe("Online");
-    expect(field("Ticket Holder Name")).toBe("N/A");
+    expect(screen.queryByText("Ticket Holder Name")).toBeNull();
+    expect(field("Ticket ID")).toBe("MOA77");
+    expect(screen.queryByText("N/A")).toBeNull();
   });
 
   it.each([
@@ -179,14 +181,14 @@ describe("the ticket page", () => {
   it("links the guidelines to the event's own page, never to #", async () => {
     eventsApi.fetchTicketDetails.mockResolvedValue(ticket());
     open();
-    const link = await screen.findByRole("link", { name: "Check Out Guidelines" });
+    const link = await screen.findByRole("link", { name: /^Check Out Guidelines/ });
     expect(link).toHaveAttribute("href", "/events/hack-night-04#guidelines");
   });
 
   it("links the guidelines by the event's id when the ticket has no slug", async () => {
     eventsApi.fetchTicketDetails.mockResolvedValue(ticket({}, { slug: null }));
     open();
-    expect(await screen.findByRole("link", { name: "Check Out Guidelines" })).toHaveAttribute("href", "/68#guidelines");
+    expect(await screen.findByRole("link", { name: /^Check Out Guidelines/ })).toHaveAttribute("href", "/68#guidelines");
   });
 
   it("draws the QR the door scans: the ticket's id", async () => {
@@ -275,7 +277,7 @@ describe("the way to the competition from the ticket", () => {
     eventsApi.fetchTicketDetails.mockResolvedValue(ticket());
     competitionApi.leaderboard.mockResolvedValue({ event_id: 68, enabled: true, public: false, rows: [] });
     open();
-    expect(await screen.findByRole("link", { name: "Your team and submission" })).toHaveAttribute("href", "/68/compete");
+    expect(await screen.findByRole("link", { name: /^Your team and submission/ })).toHaveAttribute("href", "/68/compete");
     expect(competitionApi.leaderboard).toHaveBeenCalledWith(68);
   });
 
@@ -284,12 +286,12 @@ describe("the way to the competition from the ticket", () => {
     open();
     await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
     await waitFor(() => expect(competitionApi.leaderboard).toHaveBeenCalled());
-    expect(screen.queryByRole("link", { name: "Your team and submission" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Your team and submission/ })).toBeNull();
 
     competitionApi.leaderboard.mockRejectedValue(new Error("offline"));
     open("MOA78");
     await waitFor(() => expect(competitionApi.leaderboard).toHaveBeenCalledTimes(2));
-    expect(screen.queryByRole("link", { name: "Your team and submission" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Your team and submission/ })).toBeNull();
   });
 });
 
@@ -381,7 +383,7 @@ describe("the club's own design", () => {
     expect(eventsApi.fetchTicketImage).toHaveBeenCalledWith("MOA77");
     expect(img).toHaveAttribute("src", "blob:ticket-0");
     // The page's own ticket, and its QR, are not drawn beside it.
-    expect(container.querySelector(".ticket-info-grid")).toBeNull();
+    expect(container.querySelector(".tk-card")).toBeNull();
     expect(screen.queryByLabelText("QR code for ticket MOA77")).toBeNull();
   });
 
@@ -391,7 +393,7 @@ describe("the club's own design", () => {
     await screen.findByRole("img", { name: /as the club designed it/i });
     expect(screen.getByText("MOA77")).toBeInTheDocument();
     expect(screen.getByText("VIP · Free")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Check Out Guidelines" })).toHaveAttribute("href", "/events/hack-night-04#guidelines");
+    expect(screen.getByRole("link", { name: /^Check Out Guidelines/ })).toHaveAttribute("href", "/events/hack-night-04#guidelines");
   });
 
   it("still offers the download", async () => {
@@ -414,7 +416,7 @@ describe("the club's own design", () => {
     eventsApi.fetchTicketImage.mockReturnValue(new Promise((resolve) => (hand = resolve)));
     const { container } = open();
     expect(await screen.findByLabelText("Loading your ticket")).toBeInTheDocument();
-    expect(container.querySelector(".ticket-info-grid")).toBeNull();
+    expect(container.querySelector("#ticket")).toBeNull();
     hand(png());
     await screen.findByRole("img", { name: /as the club designed it/i });
   });
@@ -527,7 +529,7 @@ describe("a revoked ticket", () => {
     eventsApi.fetchTicketImage.mockResolvedValue(null);
     open();
     await screen.findByText("This ticket was revoked by the organiser");
-    expect(screen.queryByRole("link", { name: "Your team and submission" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Your team and submission/ })).toBeNull();
   });
 
   it("leaves a working ticket alone -- its QR, its type and its download", async () => {

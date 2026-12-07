@@ -61,6 +61,12 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G20 | "Add to Apple Wallet" on You're going (W11.5) | Not on the website; Add to calendar and Share are kept. |
 | G21 | "Share my name and email with this event's sponsors" (opt-in tickbox) | No sponsor-sharing consent exists. The club-updates tickbox stays where the club offers it. |
 | G22 | "You're going!" as the done title | "You're in" kept (the flow's word across the site), under the design's "Registered" overline. |
+| G23 | "Works offline" chip under the ticket's QR (W12.1) | Left out: the site has no service worker, so the ticket page doesn't work offline. Saying so would be untrue until it does (a PWA cache for /tickets/*). |
+| G24 | "Apple Wallet" button on the ticket (W12.1) | Not built: the website has no wallet-pass endpoint to call (see G20). Calendar, Directions and Download are there. |
+| G25 | "Transfer to someone" and /tickets/[id]/transfer (W12.1, W12.3) | No API to move a ticket to another person. |
+| G26 | "Cancel my ticket" on the ticket page (W12.1, W12.2 with the exact refund) | Giving a ticket back works only from the email's signed link (/tickets/cancel?t=…); the ticket's own API doesn't send that link or token, and has no refund quote. Needs `cancel_url` (and a refund amount) on the ticket. |
+| G27 | QR brightens the screen (wake-lock), countdowns, the ticket flying to the new name (W12 motion) | Not built: browsers can't raise brightness; the rest belong to G25 and W12.5. |
+| G28 | Date line "Sun 20 Dec 2026 · 09:00 IST" | The site's own format ("20 Dec 2026 · 9:00 AM IST") is kept, as on every other page. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -121,3 +127,15 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | Dark | `[data-dark]` on the flow's root |
 
 Kept though the design leaves them out: "Back to event", the Back button between steps, "What's included" under the order, "Your ticket is also in your email" with the app badges.
+
+## W12.1 · Your ticket
+
+| Design piece | Where |
+| --- | --- |
+| Site header and footer, "My tickets › event" breadcrumb, 560px column | `tickets/[ticketid]/page.jsx` (`SitePage`), `Ticket` in ticket.jsx |
+| One card: Bebas title, date · time · place, big QR (160 phone, 192 wider), "name · #id", the ticket's type | the drawn ticket (`.tk-card`, still `#ticket` for the PDF); each fact keeps a screen-reader label |
+| Outlined Bebas buttons: Add to calendar, Directions, Download | `CalendarButton`, a maps link, `Download inline` |
+| Every option in one list (Bring a friend = the poster, the competition, the guidelines) | `.tk-list` rows |
+| Dark | `[data-dark]` on the page's root; the QR on a white tile |
+
+Kept though the design leaves them out: the club's own rendered ticket (shown in place of the card when the event has one — owner to confirm), the ticket's type line, "Show this ticket at the venue", the guidelines row, quests and games under the list, the cancelled / revoked / answers-needed notes.
