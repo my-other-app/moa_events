@@ -1795,7 +1795,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border: 1.5px solid var(--dc-muted);
+  border: 1.5px solid var(--dc-field-line); /* "to do": the field grey */
   border-radius: 999px;
   background: var(--dc-bg);
   font-size: 14px;
@@ -1815,7 +1815,7 @@
 .rg .rg-progress-label {
   align-self: center;
   flex: 0 1 auto;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--dc-text);
 }
@@ -1836,41 +1836,43 @@
 /* ---------- the title and the fields ---------- */
 
 .rg .rg-step-head {
-  margin-bottom: 28px;
+  margin-bottom: 20px; /* the form column is one 20px stack */
 }
 .rg .rg-h1 {
-  font-size: 40px;
+  font-size: 36px; /* Display/L */
   line-height: 1;
-}
-@media (min-width: 768px) {
-  .rg .rg-h1 {
-    font-size: 40px;
-  }
+  letter-spacing: 0.02em;
 }
 .rg .rg-lede {
-  margin-top: 14px;
-  font-size: 17px;
-  line-height: 1.45;
+  margin-top: 20px;
+  font-size: 16px; /* Body/MD */
+  line-height: 1.5;
 }
 .rg .rg-fields {
-  gap: 30px;
+  gap: 20px;
 }
 .rg .rg-label {
-  font-size: 14px;
+  margin-bottom: 6px;
+  font-size: 14px; /* Label/Field */
   font-weight: 600;
+  line-height: 1.4;
 }
 .dc-scope .rg .rg-input,
 .dc-scope .rg .rg-select {
   min-height: 52px;
-  border-radius: 4px;
+  border-radius: var(--dc-radius);
   background: var(--dc-bg);
-  font-size: 17px;
+  font-size: 16px;
+}
+.dc-scope .rg .rg-input {
+  padding: 13px 14px;
 }
 .dc-scope .rg .rg-input:disabled,
 .dc-scope .rg .rg-input[readonly] {
-  border-color: var(--dc-line);
+  border-color: var(--dc-field-line);
   background: var(--dc-sunken);
-  color: var(--dc-muted);
+  color: var(--dc-ink);
+  opacity: 0.55;
 }
 .dc-scope .rg .rg-input:focus,
 .dc-scope .rg .rg-input:focus-visible {

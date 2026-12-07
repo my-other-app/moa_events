@@ -92,11 +92,11 @@
 .dc-scope .ac-input {
   display: block;
   width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
+  min-height: 52px; /* Figma Text Field */
+  padding: 13px 14px;
   border: 1px solid var(--ac-field);
-  border-radius: 12px;
-  background: #fff;
+  border-radius: var(--dc-radius);
+  background: var(--dc-bg);
   font-size: 16px;
   line-height: 1.4;
   color: var(--dc-ink);

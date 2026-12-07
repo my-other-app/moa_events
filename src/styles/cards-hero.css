@@ -91,11 +91,11 @@
   flex-direction: column;
   align-items: center;
   min-width: 46px;
-  padding: 6px 7px 5px;
-  border-radius: 10px;
-  background: #fff;
+  padding: 6px 8px;
+  border-radius: var(--dc-radius-img);
+  background: var(--dc-bg);
   color: var(--dc-ink);
-  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.2);
+  box-shadow: var(--dc-elev-float);
   line-height: 1;
   pointer-events: none;
 }
@@ -123,8 +123,8 @@
   height: 100%;
   padding: 10px;
   border: 1px solid var(--dc-line);
-  border-radius: 16px;
-  background: #fff;
+  border-radius: var(--dc-radius-xl);
+  background: var(--dc-bg);
 }
 /* Its lift, shadow and press: styles/motion.css. */
 .dc-evcard:hover {
@@ -209,7 +209,7 @@
 .dc-evcard-title {
   font-family: var(--dc-display);
   font-weight: 400;
-  font-size: 25px;
+  font-size: 26px; /* Display/S */
   line-height: 1.02;
   letter-spacing: 0.01em;
   color: var(--dc-ink);
@@ -236,20 +236,23 @@
 .dc-evcard:focus-within {
   border-color: #d1d5db;
 }
-.dc-evcard-when {
-  margin-top: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--dc-ink);
-}
+/* Figma: two Body/XS muted lines, each with a 14px icon 6px before it, 4px apart. */
+.dc-evcard-when,
 .dc-evcard-where {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
-  margin-top: 3px;
-  font-size: 14px;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--dc-muted);
+}
+.dc-evcard-when {
+  margin-top: 8px;
+}
+.dc-evcard-when svg {
+  flex: 0 0 auto;
 }
 .dc-evcard-where svg {
   flex: 0 0 auto;

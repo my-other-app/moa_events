@@ -559,7 +559,7 @@ a.ep-chip:hover {
   border: 1px solid var(--dc-line);
   border-radius: 999px;
   background: var(--ep-card);
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.16);
+  box-shadow: var(--dc-elev-pill);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
@@ -741,7 +741,7 @@ a.ep-chip:hover {
   border-top: 1px solid var(--dc-line);
   border-radius: 0;
   background: var(--ep-card);
-  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.14);
+  box-shadow: var(--dc-shadow);
 }
 .ep .ep-cta-eyebrow {
   display: none;
@@ -1401,7 +1401,7 @@ a.ep-chip:hover {
 }
 .ep a.ep-backer:hover {
   border-color: var(--dc-ink);
-  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.2);
+  box-shadow: var(--dc-elev-float);
 }
 .ep .ep-backer-logo {
   position: relative;

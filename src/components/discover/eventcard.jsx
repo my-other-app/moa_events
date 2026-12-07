@@ -133,6 +133,7 @@ export function EventCard({ event, headingLevel = 3, variant = "card", showClub 
           </Heading>
           {!row && when ? (
             <p className="dc-evcard-when">
+              <Icon name="calendar" size={14} />
               <time dateTime={event.starts_at}>{when}</time>
             </p>
           ) : null}

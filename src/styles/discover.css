@@ -288,7 +288,7 @@
   padding: 24px 20px 20px;
   border-radius: 16px;
   background: var(--dc-bg);
-  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.16);
+  box-shadow: var(--dc-shadow);
 }
 .dc-mega[hidden] {
   display: none;
@@ -528,7 +528,7 @@
   padding: 16px var(--dc-gutter) 24px;
   border-top: 1px solid var(--dc-line);
   background: var(--dc-bg);
-  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.16);
+  box-shadow: var(--dc-shadow);
 }
 @media (min-width: 1024px) {
   .dc-sheet {
@@ -651,26 +651,26 @@
   margin: 0;
 }
 .dc-footer-brand p:not(.dc-brand) {
-  margin-top: 16px;
+  margin-top: 12px;
   max-width: 290px;
-  font-size: 15px;
-  line-height: 1.4;
+  font-size: 14px; /* Body/SM */
+  line-height: 1.5;
   color: var(--dc-text);
 }
 .dc-footer-apps {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .dc-footer-apps .dc-stores {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 .dc-footer-apps .dc-store {
   min-width: 0;
   gap: 8px;
-  height: 42px;
+  height: 41.6px;
   padding: 0 14px 0 12px;
-  border-radius: 6px;
+  border-radius: var(--dc-radius-img);
 }
 .dc-footer-apps .dc-store-glyph {
   width: 18px;
@@ -691,26 +691,31 @@
   }
 }
 @media (min-width: 1024px) {
+  /* Figma: a 290 brand column, 40 to the link columns, 32 between them. */
   .dc-footer-grid {
-    grid-template-columns: 1.9fr repeat(4, minmax(0, 1fr));
+    grid-template-columns: 290px repeat(4, minmax(0, 1fr));
+    column-gap: 32px;
   }
   .dc-footer-brand {
     grid-column: auto;
+    margin-right: 8px;
   }
 }
 .dc-footer h2 {
   font-family: var(--dc-display);
-  font-size: 20px;
+  font-size: 18px; /* Display/Button SM */
   font-weight: 400;
-  letter-spacing: 0.02em;
+  line-height: 1;
+  letter-spacing: 0.04em;
   color: var(--dc-ink);
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 .dc-footer li + li {
   margin-top: 10px;
 }
 .dc-footer a {
-  font-size: 15px;
+  font-size: 14px; /* Body/SM */
+  line-height: 1.5;
   color: var(--dc-text);
 }
 .dc-footer a:hover {
@@ -754,7 +759,6 @@
 :root[data-theme="dark"] .dc-page:has([data-dark]) .dc-mega,
 :root[data-theme="dark"] .dc-page:has([data-dark]) .dc-sheet {
   background: #181c1b;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 :root[data-theme="dark"] .dc-page:has([data-dark]) .dc-scrim {
   background: rgba(0, 0, 0, 0.5);
@@ -782,9 +786,9 @@
   min-width: 0;
   height: 52px;
   padding: 0 14px;
-  border: 1px solid var(--dc-line);
+  border: 1px solid var(--dc-field-line);
   border-radius: var(--dc-radius);
-  background: #fff;
+  background: var(--dc-bg);
   color: var(--dc-muted);
 }
 .dc-field:focus-within {
@@ -1095,7 +1099,7 @@
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.01em;
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.16);
+  box-shadow: var(--dc-elev-pill);
 }
 .dc-pill--free,
 .dc-pill--live {
@@ -1274,8 +1278,8 @@
   min-height: 38px;
   padding: 0 14px;
   border: 1px solid var(--dc-line);
-  border-radius: 999px;
-  background: #fff;
+  border-radius: var(--dc-radius-full);
+  background: var(--dc-bg);
   font-size: 14px;
   font-weight: 600;
   color: var(--dc-ink);
@@ -1291,7 +1295,7 @@
 }
 .dc-chipbtn small {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--dc-muted);
 }
 
