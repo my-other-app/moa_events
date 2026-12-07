@@ -27,7 +27,7 @@
   padding: 3px 12px;
   border: 1px solid var(--dc-line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--dc-bg);
   font-size: 13px;
   font-weight: 600;
   color: var(--dc-ink);
@@ -61,7 +61,7 @@ a.ep-chip:hover {
   overflow: hidden;
   border: 1px solid var(--dc-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--dc-bg);
   text-align: center;
 }
 .ep-tile span {
@@ -109,7 +109,7 @@ a.ep-chip:hover {
   padding: 0 16px;
   border: 1px solid var(--dc-line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--dc-bg);
   font-size: 14px;
   font-weight: 600;
   color: var(--dc-ink);
@@ -163,7 +163,7 @@ a.ep-chip:hover {
   padding: 6px;
   border: 1px solid var(--dc-line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--dc-bg);
   box-shadow: var(--dc-shadow);
 }
 .ep-cal-menu[hidden] {

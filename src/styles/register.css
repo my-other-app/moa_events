@@ -2483,3 +2483,54 @@
 :root[data-theme="dark"] .rq-step.is-now .rq-step-dot {
   box-shadow: inset 0 0 0 3px #23260f;
 }
+
+/* ---------- dark: the surfaces above that are drawn white or pale ---------- */
+
+/* Rows, marks, steppers and blocks take the page's surface. */
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.rg-choice:not(.is-on), .rg-choice-mark, .rg-check-mark, .rg-merch-item, .rg-size:not(.is-on):not(.is-out), .rg-stepper, .rg-rblock) {
+  background: var(--dc-bg);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .dc-scope .rg-field.is-invalid .rg-input {
+  background: #2a1816;
+}
+/* The picked size and a ticked box: lime with dark words, as the lit chips are. */
+:root[data-theme="dark"] .dc-page:has([data-dark]) .rg-size.is-on {
+  border-color: var(--dc-accent);
+  background: var(--dc-accent);
+  color: #111827;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.rg-size.is-on small, .rg-size small) {
+  color: inherit;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .rg-size:not(.is-on) small {
+  color: #e3b86a;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .rg-check.is-on .rg-check-mark {
+  border-color: var(--dc-accent);
+  background: var(--dc-accent);
+  color: #111827;
+}
+/* Problems and notes: dark tints of the same red, amber and lime. */
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.rg-problem, .pay-note, .tc-problem) {
+  border-color: #5c2a24;
+  background: #2a1816;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.rg-problem--warn, .pay-note--warn) {
+  border-color: #5a4a20;
+  background: #2a2214;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) :is(.rg-problem--calm, .pay-note--calm) {
+  border-color: var(--dc-line);
+  background: var(--dc-sunken);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .rg-problem--calm .rg-problem-icon {
+  background: var(--dc-bg);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .rg-problem--info {
+  border-color: #6d7236;
+  background: #23260f;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .rg-merch-low {
+  background: #2a2214;
+  color: #e3b86a;
+}
