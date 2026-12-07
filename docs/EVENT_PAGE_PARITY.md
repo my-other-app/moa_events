@@ -136,6 +136,14 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G95 | W0.5a cookie consent ("With your OK we also measure which pages help") | Not built: the site sets no analytics or advertising cookies (the privacy policy says so), so there is nothing to ask consent for. Owner decision if analytics are ever added. |
 | G96 | W0.5a app banner on first visit | The existing "Get the app" button and dialog are kept; no banner that covers the page on arrival. |
 | G97 | W0.5b one toast style across the site | Each page keeps its own in-place notes and live regions (copy, follow, vote, comment); no shared toast system was added. |
+| G98 | W13 live room, compete and quiz screens | Not built here: the open customisable live room PRs (events#75 with be#216, web#150, app#114) rewrite the same screens. Redo against Figma once they are merged. |
+| G99 | W16 For clubs page (stats strip, "Rahul P, GDG Cloud Trivandrum" testimonial) | The existing For clubs page is kept. The Figma stats and the named quote have no source; the owner supplies real numbers and a quote they have permission to use. |
+| G100 | W17 Features and W18 feature detail pages | No pages exist and there is no content for them. Needs copy (or the feature register cut down for the public) from the owner. |
+| G101 | W19 Stories (club case studies) | No stories exist. Needs real clubs' permission and text. |
+| G102 | W20 Guides and changelog | No guides or public changelog exist. Needs content; the changelog could later be fed from releases. |
+| G103 | W23 Careers, W24 Press kit | No pages or content (openings, logos, boilerplate). Owner to supply. |
+| G104 | W26 Sponsors, W27 Colleges | No pages or content. Owner to say what is offered to sponsors and colleges. |
+| G105 | W31.2 Grievance officer, W31.3 Refund policy | Not built: legal text the owner must provide (the grievance officer's name and contact are required by the IT Rules; the refund policy must match how refunds actually work). |
 
 ## D — data the design shows that the API doesn't send
 
@@ -361,3 +369,7 @@ W6.3 (following) is the existing follow state; W6.4 (nothing upcoming) the exist
 ## W0.4c–d, W0.5 · Offline, maintenance, consent, toasts
 
 Not built, logged: offline and maintenance pages (G32: there is no service worker and no maintenance switch), consent (G95), the first-visit app banner (G96), shared toasts (G97).
+
+## W13, W16–W31 · Not built
+
+Live room screens wait for the live room PRs (G98). For clubs keeps the existing page (G99). Pages with no content yet: G100–G105.
