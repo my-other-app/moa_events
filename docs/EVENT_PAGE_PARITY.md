@@ -121,6 +121,10 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G80 | W6.2 club head: wide ink cover with the avatar beside the name, lime Follow and Share, tabs with counts | The existing head (cover, big logo, topics, Follow in the app / Visit website, in-page links) is kept, now with eyebrowed sections. |
 | G81 | W6.2 "Follow without the app" (email) | No email-follow API. |
 | G82 | W6.2 "Message the club" | No public form posts to a club's inbox; the club's own links ("Find them on") are kept. |
+| G83 | W7.1 speakers directory | The API lists only speaker slugs (for the sitemap), with no names or photos; the breadcrumb goes Home › the speaker. |
+| G84 | W7.2 "Register" beside each upcoming talk | Each talk opens its event page, where registering is. |
+| G85 | W7.2 "Slides and recordings" per talk | No slide or recording links in the API. |
+| G86 | W7.2 "Is this you? Claim and edit this profile." | Claiming needs the invite link from the email (/speakers/claim/{token}); there is no public claim request. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -302,3 +306,10 @@ W3.4 (few events) is the same page with fewer cards, or the existing empty state
 | Dark | `[data-dark]` on /clubs and club pages; topic pills mixed on the dark surface |
 
 W6.3 (following) is the existing follow state; W6.4 (nothing upcoming) the existing "Nothing scheduled yet".
+
+## W7 · Speakers
+
+| Design piece | Where |
+| --- | --- |
+| Breadcrumb, eyebrowed sections ("Speaking next / Upcoming talks", "Past talks / Talks they've given", About) | speakerpage.jsx |
+| Dark | `[data-dark]` on the speaker page; talk cards and topic chips on the dark surface |

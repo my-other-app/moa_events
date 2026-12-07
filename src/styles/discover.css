@@ -2809,3 +2809,16 @@ a.dc-store:active {
 .dc-club-section .dc-section-eyebrow {
   margin-bottom: 4px;
 }
+/* ---------- W7 speaker page ---------- */
+.sp-wrap .dc-crumbs {
+  margin-top: 24px;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .sp-talk {
+  background: var(--dc-bg);
+  border-color: var(--dc-line);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .ep-chip--topic {
+  border-color: color-mix(in srgb, var(--tp, var(--dc-primary)) 45%, var(--dc-bg));
+  background: color-mix(in srgb, var(--tp, var(--dc-primary)) 16%, var(--dc-bg));
+  color: var(--dc-ink);
+}

@@ -6,6 +6,7 @@ import { EmptyState, Img } from "../discover/bits";
 import { EpIcon, Face, RichText } from "../discover/eventparts";
 import Icon from "../discover/icons";
 import { SpeakerFollow } from "./speakerislands";
+import { Crumbs } from "@/components/discover/chrome";
 
 /**
  * A speaker's page, laid out (src/app/speakers/[slug]/page.jsx renders it on
@@ -35,9 +36,10 @@ function Talk({ talk }) {
   return <li>{href ? <Link className="sp-talk" to={href}>{body}</Link> : <span className="sp-talk">{body}</span>}</li>;
 }
 
-function Talks({ id, title, talks, empty }) {
+function Talks({ id, eyebrow, title, talks, empty }) {
   return (
     <section id={id} className="sp-section" aria-labelledby={`${id}-title`}>
+      {eyebrow ? <p className="dc-section-eyebrow">{eyebrow}</p> : null}
       <h2 id={`${id}-title`} className="sp-h2">
         {title}
         {talks.length ? <span className="sp-count">{talks.length}</span> : null}
@@ -59,7 +61,8 @@ export function SpeakerView({ page }) {
   const talks = page.upcoming.length + page.past.length;
   return (
     <article className="sp" aria-labelledby="sp-title">
-      <div className="dc-wrap sp-wrap">
+      <div className="dc-wrap sp-wrap" data-dark="">
+        <Crumbs trail={[["Home", "/"], [page.name, null]]} />
         <header className="sp-head">
           <Face name={page.name} src={page.photo} size={128} />
           <div className="sp-intro">
@@ -117,6 +120,7 @@ export function SpeakerView({ page }) {
 
         {page.bio ? (
           <section className="sp-section" aria-labelledby="sp-about-title">
+            <p className="dc-section-eyebrow">About</p>
             <h2 id="sp-about-title" className="sp-h2">
               About {page.name.split(/\s+/)[0]}
             </h2>
@@ -124,8 +128,8 @@ export function SpeakerView({ page }) {
           </section>
         ) : null}
 
-        <Talks id="upcoming" title="Upcoming talks" talks={page.upcoming} empty={`Nothing coming up just now. Follow ${page.name.split(/\s+/)[0]} to hear when they're on a new event.`} />
-        {page.past.length ? <Talks id="past" title="Past talks" talks={page.past} empty="" /> : null}
+        <Talks id="upcoming" eyebrow="Speaking next" title="Upcoming talks" talks={page.upcoming} empty={`Nothing coming up just now. Follow ${page.name.split(/\s+/)[0]} to hear when they're on a new event.`} />
+        {page.past.length ? <Talks id="past" eyebrow="Past talks" title="Talks they've given" talks={page.past} empty="" /> : null}
       </div>
     </article>
   );
