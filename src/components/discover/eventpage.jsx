@@ -272,11 +272,15 @@ export function EventView({ page, shareRow = null }) {
     partners.length > 0 && ["partners", partners.length === 1 ? "Partner" : "Partners"],
     hasVenue && ["venue", event.is_online ? "Online" : "Venue"],
     event.guidelines && ["guidelines", "Guidelines"],
+    hosts.length > 0 && ["organiser", hosts.length === 1 ? "Organiser" : "Organisers"],
     showTeam && ["team", "Team"],
     contact && ["contact", "Contact"],
   ]
     .filter(Boolean)
-    .map(([id, label]) => ({ id, label }));
+    .map(([id, label]) => ({ id, label }))
+    // Every public event has an organiser, so it alone never earns a tab
+    // bar: the organiser tab joins only when there are two other sections.
+    .filter((s, _, all) => s.id !== "organiser" || all.length > 2);
 
   const cancelled = event.status === "cancelled";
   const ended = event.status === "ended";

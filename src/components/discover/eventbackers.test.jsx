@@ -45,7 +45,7 @@ describe("an event's sponsors and partners", () => {
     expect(headings.indexOf("Sponsors")).toBe(headings.indexOf("Speakers") + 1);
     expect(headings.indexOf("Partners")).toBe(headings.indexOf("Sponsors") + 1);
     const tabs = screen.getByRole("navigation", { name: "On this page" });
-    expect(within(tabs).getAllByRole("link").map((a) => a.textContent)).toEqual(["About", "Prizes", "Agenda", "Speakers", "Sponsors", "Partners", "Venue", "Guidelines", "Team", "Contact"]);
+    expect(within(tabs).getAllByRole("link").map((a) => a.textContent)).toEqual(["About", "Prizes", "Agenda", "Speakers", "Sponsors", "Partners", "Venue", "Guidelines", "Organiser", "Team", "Contact"]);
   });
 
   it("show each logo whole in a square tile, with the name, the label and a link out", () => {

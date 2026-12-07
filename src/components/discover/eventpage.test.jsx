@@ -47,7 +47,7 @@ describe("an event's page", () => {
       expect(h2(name)).toBeInTheDocument();
     }
     const tabs = screen.getByRole("navigation", { name: "On this page" });
-    expect(within(tabs).getAllByRole("link").map((a) => a.textContent)).toEqual(["About", "Prizes", "Agenda", "Speakers", "Venue", "Guidelines", "Team", "Contact"]);
+    expect(within(tabs).getAllByRole("link").map((a) => a.textContent)).toEqual(["About", "Prizes", "Agenda", "Speakers", "Venue", "Guidelines", "Organiser", "Team", "Contact"]);
 
     // The hero: category, the club, when (in India time), where, the price and the seats.
     expect(screen.getByText("Hackathon")).toBeInTheDocument();
