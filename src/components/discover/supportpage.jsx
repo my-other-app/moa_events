@@ -17,7 +17,7 @@ import { Block } from "./legalpage";
  */
 export function SupportView() {
   return (
-    <div className="dc-wrap">
+    <div className="dc-wrap" data-dark="">
       <article className="dc-legal dc-support" aria-labelledby="dc-support-title">
         <header className="dc-legal-head">
           <p className="dc-eyebrow">

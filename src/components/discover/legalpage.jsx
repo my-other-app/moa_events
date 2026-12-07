@@ -56,7 +56,7 @@ export function Block({ block }) {
 export function LegalPage({ doc }) {
   const other = doc.key === "privacy" ? LEGAL.terms : LEGAL.privacy;
   return (
-    <div className="dc-wrap">
+    <div className="dc-wrap" data-dark="">
       <article className="dc-legal" aria-labelledby="dc-legal-title">
         <header className="dc-legal-head">
           <p className="dc-eyebrow">

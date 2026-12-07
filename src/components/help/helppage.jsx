@@ -87,7 +87,7 @@ export function HelpView({ desk }) {
   const on = desk?.desk === "on";
   const answers = on && desk.answers.length ? desk.answers : null;
   return (
-    <div className="dc-wrap hp">
+    <div className="dc-wrap hp" data-dark="">
       <header className="dc-legal-head hp-head">
         <p className="dc-eyebrow">
           <Icon name="comment" size={16} /> Help

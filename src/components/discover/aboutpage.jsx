@@ -64,7 +64,7 @@ function Feature({ icon, title, text, link = null }) {
  */
 export function AboutView({ stats = null }) {
   return (
-    <div className="dc-wrap">
+    <div className="dc-wrap" data-dark="">
       <section className="dc-about-hero" aria-labelledby="dc-about-title">
         <div className="dc-about-hero-copy">
           <p className="dc-eyebrow">About MyOtherApp</p>

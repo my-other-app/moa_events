@@ -590,3 +590,13 @@
   line-height: 1.55;
   color: var(--dc-text);
 }
+
+/* Dark (pages opt in with data-dark): the "Ask us" panel takes the page's card surface. */
+:root[data-theme="dark"] .dc-page:has([data-dark]) .hp-form {
+  background: var(--dc-sunken);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .hp-form :is(.rg-input, select, textarea, input) {
+  border-color: var(--dc-field);
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+}

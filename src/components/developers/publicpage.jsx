@@ -57,7 +57,7 @@ export function PublicDevelopers() {
   return (
     <SitePage>
       <JsonLd data={docsStructuredData(page)} />
-      <div className="dc-wrap dv dv-public">
+      <div className="dc-wrap dv dv-public" data-dark="">
         <Crumbs trail={docsTrail(page)} />
         <article className="dv-main" aria-labelledby="dv-title">
           <header className="dv-head">
