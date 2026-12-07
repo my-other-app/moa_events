@@ -3,16 +3,18 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
-import { eventPath, eventUrl, scheduleLines } from "@/utils/eventpage";
+import { eventPath, eventUrl } from "@/utils/eventpage";
 import { rupees } from "@/utils/register";
 import { StoreButtons } from "../discover/bits";
-import { CalendarButton, EpIcon, ShareButton } from "../discover/eventparts";
+import { CalendarButton, ShareButton } from "../discover/eventparts";
 import Icon from "../discover/icons";
-import { Thumb } from "./summary";
+import { usePosterOffer } from "../poster/offer";
+import { Summary } from "./summary";
 
 /**
- * After the registration (and the payment, when there was one): the ticket
- * right here — the same QR the door scans, and the full ticket a tap away —
+ * After the registration (and the payment, when there was one), as the
+ * redesign draws it (Figma W11.5): the event's card beside, "Registered",
+ * the ticket right here — the same QR the door scans, and the full ticket a tap away —
  * the calendar and sharing, and where the ticket lives from now on: in the
  * account, for someone who registered signed in; otherwise their email, and
  * the app once they sign in to it.
@@ -23,17 +25,18 @@ export default function Success({ event, club, ticket }) {
     heading.current?.focus({ preventScroll: true });
   }, []);
   const url = eventUrl(event);
-  const sched = scheduleLines(event);
-  const where = event.is_online ? "Online" : event.location_name || "Venue to be announced";
-  const first = String(ticket.name || "").trim().split(/\s+/)[0];
+  const first = String(ticket.name || "")
+    .trim()
+    .split(/\s+/)[0];
   const ticketPath = `/tickets/${encodeURIComponent(ticket.ticket_id)}`;
+  // "Bring a friend" (Figma W11.5): only when the event offers "I'm going" posters to this ticket.
+  const poster = usePosterOffer(ticket.ticket_id);
 
   return (
-    <div className="rg-done">
-      <div className="rg-done-main">
-        <span className="rg-done-badge" aria-hidden="true">
-          <EpIcon name="check" size={26} />
-        </span>
+    <div className="rg-layout rg-done">
+      <Summary event={event} club={club} />
+      <div className="rg-main rg-done-main">
+        <p className="rg-done-kicker">Registered</p>
         <h1 className="rg-done-title" ref={heading} tabIndex={-1}>
           <span>You&rsquo;re in</span>
         </h1>
@@ -43,10 +46,38 @@ export default function Success({ event, club, ticket }) {
           {ticket.covered && ticket.code ? <> Your code {ticket.code} covered the ticket, so there was nothing to pay.</> : null}
         </p>
 
+        <section className="rg-ticket" aria-label="Your ticket">
+          <div className="rg-ticket-qr">
+            <QRCodeSVG value={String(ticket.ticket_id)} size={96} level="H" marginSize={0} title={`QR code for ticket ${ticket.ticket_id}`} />
+          </div>
+          <div className="rg-ticket-code">
+            <p className="rg-ticket-line">
+              Ticket <strong className="rg-ticket-number">{ticket.ticket_id}</strong>
+              {ticket.name ? <> · {ticket.name}</> : null}
+            </p>
+            {ticket.ticket_type ? <p className="rg-ticket-type">{ticket.ticket_type}</p> : null}
+            <p className="rg-ticket-hint">Show this QR at the entrance.</p>
+            <Link className="rg-ticket-open" href={ticketPath}>
+              View ticket
+              <Icon name="arrowRight" size={16} />
+            </Link>
+          </div>
+        </section>
+
         <div className="rg-done-actions">
           <CalendarButton event={event} url={url} />
           <ShareButton title={event.name} text={`I'm going to ${event.name}${club?.name ? ` by ${club.name}` : ""}. Join me?`} url={url} />
         </div>
+
+        {poster ? (
+          <div className="rg-friend">
+            <p className="rg-friend-title">Bring a friend</p>
+            <p className="rg-friend-text">Share your &ldquo;{poster.phrase || "I'm going"}&rdquo; poster with your friends.</p>
+            <Link className="rg-friend-go" href={`/posters/${encodeURIComponent(ticket.ticket_id)}`}>
+              {poster.made ? "Your poster" : "Make my poster"}
+            </Link>
+          </div>
+        ) : null}
 
         {ticket.account ? (
           <div className="rg-done-app ac-inapp">
@@ -87,56 +118,6 @@ export default function Success({ event, club, ticket }) {
           <Link href="/events">Find more events</Link>
         </p>
       </div>
-
-      <section className="rg-ticket" aria-label="Your ticket">
-        <div className="rg-ticket-top">
-          <Thumb event={event} className="rg-ticket-thumb" />
-          <div className="rg-ticket-id">
-            <p className="rg-ticket-kicker">Ticket</p>
-            <p className="rg-ticket-name">{event.name}</p>
-            {club?.name ? <p className="rg-ticket-club">by {club.name}</p> : null}
-          </div>
-        </div>
-        <dl className="rg-ticket-facts">
-          {sched ? (
-            <div>
-              <dt>When</dt>
-              <dd>
-                <time dateTime={event.starts_at}>{sched.day}</time>
-                <span>{sched.time}</span>
-              </dd>
-            </div>
-          ) : null}
-          <div>
-            <dt>Where</dt>
-            <dd>{where}</dd>
-          </div>
-          <div>
-            <dt>Name</dt>
-            <dd>{ticket.name}</dd>
-          </div>
-          {ticket.ticket_type ? (
-            <div>
-              <dt>Ticket</dt>
-              <dd>{ticket.ticket_type}</dd>
-            </div>
-          ) : null}
-        </dl>
-        <div className="rg-ticket-bottom">
-          <div className="rg-ticket-qr">
-            <QRCodeSVG value={String(ticket.ticket_id)} size={132} level="H" marginSize={0} title={`QR code for ticket ${ticket.ticket_id}`} />
-          </div>
-          <div className="rg-ticket-code">
-            <p className="rg-ticket-kicker">Ticket ID</p>
-            <p className="rg-ticket-number">{ticket.ticket_id}</p>
-            <p className="rg-ticket-hint">Show this at the entrance.</p>
-            <Link className="dc-btn rg-ticket-open" href={ticketPath}>
-              View ticket
-              <Icon name="arrowRight" size={18} />
-            </Link>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

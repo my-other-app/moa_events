@@ -200,14 +200,53 @@ function MenuSheet({ id, open, onClose, onApp, hasTopics }) {
   );
 }
 
+function Lock() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" focusable="false">
+      <rect x="4.5" y="10.5" width="15" height="10.5" rx="2" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+/** Registering and paying (Figma W11): the wordmark, "Secure checkout", help and the theme. */
+function CheckoutHeader() {
+  return (
+    <header className="dc-header dc-header--checkout dc-scope">
+      <div className="dc-wrap dc-header-row">
+        <Link to="/" className="dc-brand" aria-label="MyOtherApp home">
+          <span className="dc-word" aria-hidden="true">
+            MyOtherApp
+          </span>
+          <span className="dc-word-dot" aria-hidden="true" />
+        </Link>
+        <p className="dc-checkout-safe">
+          <Lock />
+          Secure checkout
+        </p>
+        <Link to="/help" className="dc-checkout-help">
+          Need help?
+        </Link>
+        <ThemeButton className="dc-header-theme" />
+      </div>
+    </header>
+  );
+}
+
 /**
  * The bar on top of every public page (Figma W0.1). On a desk: the wordmark
  * home, Events (a menu of ways in: kind, city, topic), Clubs, Threads, For
  * clubs, a search that lands on find-events, the theme, signing in and the
  * way to the app. Below 1024px: the wordmark, search and a menu sheet with
  * the same ways in, popular cities, signing in, the app and dark mode.
+ * `checkout`: the quiet bar of registering and paying (CheckoutHeader).
  */
-export function SiteHeader() {
+export function SiteHeader({ checkout = false }) {
+  if (checkout) return <CheckoutHeader />;
+  return <FullHeader />;
+}
+
+function FullHeader() {
   const navigate = useNavigate();
   const pathname = usePathname();
   const [q, setQ] = useState("");

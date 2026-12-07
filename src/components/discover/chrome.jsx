@@ -9,15 +9,17 @@ export { SiteFooter, SiteHeader };
 
 /**
  * A discovery page: header, the page, footer. (Next scrolls a new page to
- * the top on navigation, as the old SPA did here by hand.)
+ * the top on navigation, as the old SPA did here by hand.) `checkout`: the
+ * quiet header of registering and paying (Figma W11), with no way off the
+ * page but home, help and the theme.
  */
-export function SitePage({ children }) {
+export function SitePage({ children, checkout = false }) {
   return (
     <div className="dc-page dc-scope">
       <a className="dc-skip" href="#dc-main">
         Skip to content
       </a>
-      <SiteHeader />
+      <SiteHeader checkout={checkout} />
       <main id="dc-main" className="dc-main" tabIndex={-1}>
         {children}
       </main>

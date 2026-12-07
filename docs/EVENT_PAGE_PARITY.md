@@ -14,6 +14,8 @@ out, and where each one now sits.
 
 ## What was built
 
+Site-wide since the W10 work: the W0.1 header and menus, the footer and dark mode (G8, G9). The register flow (W11): see the W11 section at the end.
+
 | Design piece | Where |
 | --- | --- |
 | Hero: 360×450 poster beside the title column (desktop); poster band above (tablet 280 tall, phone 170) | `eventpage.jsx` `.ep-layout`, `event-page.css` |
@@ -52,6 +54,13 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | G13 | Events menu "By type": Hackathons, Workshops, Meetups, Talks, Competitions (W0.1a) | Events have no type field the public API exposes (the category facet is empty). The column lists the finder's real filters instead: In person, Online, Free, This week, All events. |
 | G14 | Footer links to pages the site doesn't have: Hackathons, Run a hackathon, Customer stories, Guides, Compare, For sponsors, For colleges, Careers, Press, Changelog, Refund policy, Grievance officer; LinkedIn, Instagram, X | Left out until each page or account exists (W16–W31 draw most of them). The footer keeps Support, Developers API and the RSS feed. |
 | G15 | Header search says "Search events, clubs, topics" and opens a search overlay (W0.2) | Search still lands on find-events (`/events?q=`), so the field says "Search events". The overlay is its own screen (W0.2), not built. |
+| G16 | Register starts with **Sign in** (email code or Google) as step 1 (W11.1) | Signing in stays optional: the guest path is unchanged and a quiet line offers signing in. The stepper shows the flow's own steps (Ticket, Details, Questions, Add-ons, Review). |
+| G17 | **Pay** step choosing UPI, Card or Net banking (W11.3) | Razorpay's own checkout picks the method; the flow keeps one Pay button on Review. |
+| G18 | Payment failed (W11.4): "Try again with UPI", "Pay by card instead", "Your ticket is held for 10 minutes" | The flow's own wording for a closed or failed checkout (`describePayment`) and its Try again; no per-method retry, no hold time (D12). |
+| G19 | Application sent (W11.6): "We'll let you know by Mon 25 Jan" and a three-step explainer | The under-review note and the registration's page; there is no decision date (D11). |
+| G20 | "Add to Apple Wallet" on You're going (W11.5) | Not on the website; Add to calendar and Share are kept. |
+| G21 | "Share my name and email with this event's sponsors" (opt-in tickbox) | No sponsor-sharing consent exists. The club-updates tickbox stays where the club offers it. |
+| G22 | "You're going!" as the done title | "You're in" kept (the flow's word across the site), under the design's "Registered" overline. |
 
 ## D — data the design shows that the API doesn't send
 
@@ -67,6 +76,8 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
 | D8 | Ticket number in "You're going" | Not on the public page payload. |
 | D9 | Recap stats (attended, rating, photos) | See G3. |
 | D10 | Organiser card "9 events" | Only followers are shown. |
+| D11 | A decision date for registrations under review ("by Mon 25 Jan") | The API has no such date. |
+| D12 | How long a ticket is held during payment | Not sent; the page doesn't promise a time. |
 
 ## Features the design forgot, and how they were kept
 
@@ -96,3 +107,17 @@ approval, closed, live, ended, cancelled, registered/unpaid via `RegisterGo`).
   The markup comes from the unchanged `RegisterGo`, and the tests cover it.
 - The live band with a real live room (it reads the banner API in the browser).
 - Dark mode was checked by setting `data-theme="dark"` by hand, because there's no toggle yet.
+
+## W11 · Register & pay
+
+| Design piece | Where |
+| --- | --- |
+| Checkout header: wordmark, Secure checkout, Need help?, theme | `SitePage checkout` → `CheckoutHeader` (header.jsx) |
+| Stepper: numbered dots (lime tick once done, teal for the current one), lines between | `Progress` (register.jsx); numbers drawn by a CSS counter |
+| Bebas 40 title, 17px lede, square 52px fields, one full-width lime button | register.css, "The website redesign's register flow" block |
+| Event card (72×90 poster, name, when, where, price; order lines when paid) and "Questions about this event?" | `Summary` (summary.jsx) |
+| You're going: Registered overline, ticket card with QR, Add to calendar / Share, Bring a friend (the "I'm going" poster, when the event offers it) | `Success` (success.jsx) |
+| Application sent, waiting list, closed, already registered: no box, Bebas title, full-width buttons (first one lime) | `Panel` / `Requested` styles |
+| Dark | `[data-dark]` on the flow's root |
+
+Kept though the design leaves them out: "Back to event", the Back button between steps, "What's included" under the order, "Your ticket is also in your email" with the app badges.

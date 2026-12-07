@@ -713,6 +713,11 @@
 }
 @media (min-width: 768px) {
   .dc-footer-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .dc-footer-grid {
     grid-template-columns: 1.9fr repeat(4, minmax(0, 1fr));
   }
   .dc-footer-brand {
@@ -2264,4 +2269,51 @@ a.dc-store:active {
 .dc-footer-feed:hover {
   color: var(--dc-ink);
   text-decoration: underline;
+}
+
+/* ---------- the checkout header (Figma W11) ---------- */
+
+.dc-header--checkout .dc-header-row {
+  flex-wrap: nowrap;
+  gap: 24px;
+}
+.dc-header--checkout .dc-brand {
+  margin-right: auto;
+}
+.dc-checkout-safe,
+.dc-header--checkout .dc-checkout-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ep-link-text, #0c7360);
+  white-space: nowrap;
+}
+.dc-header--checkout .dc-checkout-help:hover {
+  text-decoration: underline;
+}
+.dc-header--checkout .dc-theme {
+  display: inline-flex;
+  margin-left: 0;
+}
+@media (max-width: 559px) {
+  .dc-header--checkout .dc-header-row {
+    gap: 14px;
+  }
+  .dc-checkout-safe {
+    display: none;
+  }
+}
+
+/* ---------- footer: the store badges, as drawn (white on ink, left-aligned) ---------- */
+
+.dc-footer .dc-footer-apps .dc-stores {
+  justify-content: flex-start;
+  margin: 0;
+}
+.dc-footer a.dc-store,
+.dc-footer a.dc-store:hover {
+  color: #fff;
+  text-decoration: none;
 }

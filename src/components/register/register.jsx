@@ -186,10 +186,12 @@ function Progress({ steps, index, onJump }) {
         const state = i < index ? "done" : i === index ? "on" : "todo";
         return (
           <li key={s.id} className={`is-${state}`} aria-current={i === index ? "step" : undefined}>
-            <span className="rg-progress-bar" aria-hidden="true" />
+            {/* The design's stepper (Figma W11): a dot (its number drawn by CSS, a tick once done), the name, a line on. */}
+            <span className="rg-progress-dot" aria-hidden="true">
+              {state === "done" ? <EpIcon name="check" size={14} /> : null}
+            </span>
             {state === "done" ? (
               <button type="button" className="rg-progress-label" onClick={() => onJump(s.id)}>
-                <EpIcon name="check" size={13} />
                 {s.label}
                 <span className="dc-sr"> (done — go back to this step)</span>
               </button>
@@ -1683,8 +1685,8 @@ export default function Register({ event, club = null }) {
   else body = <Closed event={event} club={club} gate={gate} ticketing={closedTickets} onTicketsChanged={reloadClosed} />;
 
   return (
-    <SitePage>
-      <div className="dc-wrap rg">
+    <SitePage checkout>
+      <div className="dc-wrap rg" data-dark="">
         <Link className="rg-back" href={eventPath(event)}>
           <Icon name="arrowLeft" size={16} />
           Back to event

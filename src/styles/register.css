@@ -1695,3 +1695,660 @@
   max-width: 50ch;
   margin-top: 16px;
 }
+
+/* ====================================================================== */
+/*
+ * The website redesign's register flow (Figma W11 · Register & pay): a
+ * 752px form beside a 400px card on a desk; on a phone the card on top and
+ * the action in the page. A stepper of numbered dots, a Bebas title, square
+ * fields, one lime button. Laid over the rules above (same selectors,
+ * later), so the flow's markup and behaviour stay as they were.
+ */
+
+.rg {
+  --rg-field: #9ca3af;
+  --rg-field-hover: #6b7280;
+  --rg-dot-on: var(--ep-link-text, #0c7360);
+  padding-top: 0;
+}
+.dc-page:has(.rg) .dc-wrap.rg {
+  max-width: calc(1200px + 2 * var(--rg-gutter, 20px));
+  padding-left: var(--rg-gutter, 20px);
+  padding-right: var(--rg-gutter, 20px);
+}
+.rg {
+  --rg-gutter: 20px;
+}
+@media (min-width: 768px) {
+  .rg {
+    --rg-gutter: 48px;
+  }
+}
+@media (min-width: 1024px) {
+  .rg {
+    --rg-gutter: 24px;
+  }
+}
+.rg .rg-back {
+  margin-top: 12px;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--dc-muted);
+}
+
+@media (min-width: 960px) {
+  .rg-layout {
+    grid-template-columns: minmax(0, 752px) 400px;
+    justify-content: space-between;
+    column-gap: 48px;
+    margin-top: 8px;
+  }
+  .rg-main {
+    max-width: none;
+  }
+}
+@media (min-width: 1140px) {
+  .rg-layout {
+    column-gap: 48px;
+  }
+}
+
+/* ---------- the stepper ---------- */
+
+.rg .rg-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  counter-reset: rg-step;
+}
+.rg .rg-progress li {
+  counter-increment: rg-step;
+}
+/* The number is drawn, not written: the step's name stays its only text. */
+.rg .rg-progress li:not(.is-done) .rg-progress-dot::before {
+  content: counter(rg-step);
+}
+.rg .rg-progress li {
+  flex: 1 1 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.rg .rg-progress li:last-child {
+  flex: 0 0 auto;
+}
+.rg .rg-progress li:not(:last-child)::after {
+  content: "";
+  flex: 1 1 auto;
+  min-width: 12px;
+  height: 2px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--dc-line);
+}
+.rg .rg-progress li.is-done::after {
+  background: var(--rg-dot-on);
+}
+.rg-progress-dot {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--dc-muted);
+  border-radius: 999px;
+  background: var(--dc-bg);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dc-text);
+}
+.rg .is-on .rg-progress-dot {
+  border-color: var(--rg-dot-on);
+  background: var(--rg-dot-on);
+  color: #fff;
+}
+.rg .is-done .rg-progress-dot {
+  border-color: var(--dc-accent);
+  background: var(--dc-accent);
+  color: #111827;
+}
+.rg .rg-progress-label {
+  align-self: center;
+  flex: 0 1 auto;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dc-text);
+}
+.rg .rg-progress .is-on .rg-progress-label,
+.rg .rg-progress button.rg-progress-label {
+  font-weight: 600;
+  color: var(--dc-ink);
+}
+@media (max-width: 559px) {
+  .rg .rg-progress {
+    gap: 8px;
+  }
+  .rg .rg-progress li:not(.is-on) .rg-progress-label {
+    font-size: 14px;
+  }
+}
+
+/* ---------- the title and the fields ---------- */
+
+.rg .rg-step-head {
+  margin-bottom: 28px;
+}
+.rg .rg-h1 {
+  font-size: 40px;
+  line-height: 1;
+}
+@media (min-width: 768px) {
+  .rg .rg-h1 {
+    font-size: 40px;
+  }
+}
+.rg .rg-lede {
+  margin-top: 14px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.rg .rg-fields {
+  gap: 30px;
+}
+.rg .rg-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.dc-scope .rg .rg-input,
+.dc-scope .rg .rg-select {
+  min-height: 52px;
+  border-radius: 4px;
+  background: var(--dc-bg);
+  font-size: 17px;
+}
+.dc-scope .rg .rg-input:disabled,
+.dc-scope .rg .rg-input[readonly] {
+  border-color: var(--dc-line);
+  background: var(--dc-sunken);
+  color: var(--dc-muted);
+}
+.dc-scope .rg .rg-input:focus,
+.dc-scope .rg .rg-input:focus-visible {
+  border-color: #1f3a5f;
+  box-shadow:
+    inset 0 0 0 1px #1f3a5f,
+    0 0 0 3px rgba(31, 58, 95, 0.12);
+}
+.rg .rg-hint {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--dc-muted);
+}
+
+/* ---------- the action: one lime button, full width ---------- */
+
+.rg .rg-bar {
+  position: static;
+  margin-top: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.rg .rg-bar-in {
+  max-width: none;
+  gap: 12px;
+}
+.rg .rg-bar-total,
+.rg .rg-bar-total.is-review {
+  display: none;
+}
+.rg .rg-go.dc-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  margin-left: 0;
+  padding: 10px 20px 7px;
+  border: 1px solid var(--ep-accent-line, #c5cf3a);
+  border-radius: 2px;
+  background: var(--dc-accent);
+  font-size: 22px;
+  color: #111827;
+  box-shadow: none;
+}
+.rg .rg-go.dc-btn:hover:not(:disabled) {
+  background: var(--dc-accent-strong);
+}
+.rg .rg-go .rg-spin {
+  border-color: rgba(17, 24, 39, 0.25);
+  border-top-color: #111827;
+}
+.dc-scope .rg .rg-bar-back {
+  flex: 0 0 auto;
+  min-height: 44px;
+  border-radius: 2px;
+  padding: 0 16px 0 12px;
+}
+@media (max-width: 959px) {
+  .dc-scope .rg .rg-bar-back {
+    width: 44px;
+    padding: 0;
+  }
+  .dc-page:has(.rg-bar) .dc-footer {
+    padding-bottom: 32px;
+  }
+}
+
+/* ---------- the event's card ---------- */
+
+.rg .rg-sum {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.rg-sum-card {
+  padding: 20px;
+  border: 1px solid var(--dc-line);
+  border-radius: 16px;
+  background: var(--dc-bg);
+}
+.rg .rg-sum-head {
+  align-items: flex-start;
+  gap: 12px;
+}
+.rg .rg-thumb {
+  width: 72px;
+  aspect-ratio: 4 / 5;
+  border-radius: 0;
+}
+.rg .rg-sum-name {
+  font-family: var(--dc-font);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.rg .rg-sum-club,
+.rg .rg-sum-brief,
+.rg .rg-sum-cat {
+  display: none;
+}
+.rg-sum-line {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--dc-text);
+}
+.rg-sum-price {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dc-ink);
+}
+.rg .rg-sum-facts {
+  display: none;
+}
+.rg-sum-ask {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dc-text);
+}
+.rg-sum-ask a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (min-width: 960px) {
+  .rg .rg-sum {
+    position: sticky;
+    top: calc(64px + 40px);
+    margin-top: 0;
+  }
+  /* A desk: the order's lines on the card itself, when there is more than a free ticket. */
+  .dc-scope .rg .rg-sum-toggle {
+    display: none;
+  }
+  .rg .rg-sum-body {
+    display: block;
+  }
+  .rg .rg-sum:not(.is-listed) .rg-sum-body {
+    display: none;
+  }
+  .rg .rg-sum-body {
+    margin-top: 16px;
+  }
+}
+.rg .rg-lines li {
+  font-size: 15px;
+  color: var(--dc-ink);
+}
+.rg .rg-lines .is-discount .rg-line-amount {
+  color: var(--ep-good, #16a34a);
+}
+.rg .rg-total {
+  border-top: 0;
+  padding-top: 4px;
+  font-weight: 600;
+}
+.rg .rg-total strong {
+  font-family: var(--dc-font);
+  font-size: 15px;
+  font-weight: 600;
+}
+.rg .rg-included {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--dc-muted);
+}
+@media (max-width: 959px) {
+  .rg-sum-card {
+    padding: 16px 14px;
+  }
+  /* A free ticket and nothing else: the card already says "Free". */
+  .dc-scope .rg .rg-sum:not(.is-listed) .rg-sum-toggle,
+  .rg .rg-sum:not(.is-listed) .rg-sum-body {
+    display: none;
+  }
+  .rg .rg-thumb {
+    width: 68px;
+  }
+  .rg-sum-ask {
+    display: none;
+  }
+}
+
+/* ---------- dark (Figma "· Dark") ---------- */
+
+:root[data-theme="dark"] .rg {
+  --rg-field: #3a413d;
+  --rg-field-hover: #5a625e;
+  --rg-pick: #2a2d14;
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-input:focus {
+  border-color: #7fbbe8;
+  box-shadow:
+    inset 0 0 0 1px #7fbbe8,
+    0 0 0 3px rgba(127, 187, 232, 0.16);
+}
+:root[data-theme="dark"] .rg .rg-input::placeholder {
+  color: #6b736f;
+}
+
+/* ---------- done: "Registered" (Figma W11.5) ---------- */
+
+.rg .rg-done {
+  padding-top: 0;
+}
+.rg .rg-done-main {
+  display: block;
+}
+.rg-done-kicker {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ep-good-ink, #166534);
+}
+.rg .rg-done-title {
+  margin-top: 18px;
+  font-family: var(--dc-display);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--dc-ink);
+}
+.rg .rg-done-title:focus {
+  outline: none;
+}
+.rg .rg-done-lede {
+  margin-top: 16px;
+  max-width: 60ch;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--dc-text);
+}
+.rg .rg-done-lede strong {
+  font-weight: 600;
+  color: var(--dc-ink);
+}
+.rg .rg-ticket {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-top: 24px;
+  padding: 40px 42px;
+  border: 1px solid var(--dc-line);
+  border-radius: 16px;
+  background: var(--dc-bg);
+  box-shadow: none;
+  color: var(--dc-ink);
+}
+.rg .rg-ticket-qr {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  line-height: 0;
+}
+:root[data-theme="dark"] .rg .rg-ticket-qr {
+  padding: 8px;
+  border-radius: 6px;
+}
+.rg .rg-ticket-code {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.rg-ticket-line {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dc-ink);
+  overflow-wrap: anywhere;
+}
+.rg .rg-ticket-line .rg-ticket-number {
+  font: inherit;
+  letter-spacing: 0;
+  color: inherit;
+}
+.rg-ticket-type {
+  font-size: 15px;
+  color: var(--dc-text);
+}
+.rg .rg-ticket-hint {
+  margin: 0;
+  font-size: 15px;
+  color: var(--dc-text);
+}
+.rg-ticket-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ep-link-text, #0c7360);
+}
+.rg-ticket-open:hover {
+  text-decoration: underline;
+}
+@media (max-width: 559px) {
+  .rg .rg-ticket {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 24px 20px;
+  }
+}
+
+/* The buttons under the ticket: outlined Bebas boxes, as drawn. */
+.rg .rg-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.rg .rg-done-actions .ep-action {
+  min-height: 36px;
+  padding: 3px 14px 0;
+  border: 1px solid var(--dc-line);
+  border-radius: 2px;
+  background: var(--dc-bg);
+  font-family: var(--dc-display);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--dc-ink);
+}
+.rg .rg-done-actions .ep-action svg {
+  display: none;
+}
+
+/* Bring a friend: the page's one pale lime box. */
+.rg-friend {
+  margin-top: 20px;
+  padding: 16px 16px 18px;
+  border-radius: 16px;
+  background: #fdffd6;
+}
+.rg-friend-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+}
+.rg-friend-text {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #4b5563;
+}
+.rg-friend-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 3px 14px 0;
+  border: 1px solid var(--ep-accent-line, #c5cf3a);
+  border-radius: 2px;
+  background: var(--dc-accent);
+  font-family: var(--dc-display);
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  color: #111827;
+}
+.rg-friend-go:hover {
+  background: var(--dc-accent-strong);
+}
+:root[data-theme="dark"] .rg-friend {
+  background: #23261a;
+}
+:root[data-theme="dark"] .rg-friend-title {
+  color: var(--dc-ink);
+}
+:root[data-theme="dark"] .rg-friend-text {
+  color: var(--dc-text);
+}
+
+/* Where the ticket lives now, and the way on: quiet, under the rest. */
+.rg .rg-done-app {
+  margin-top: 28px;
+  padding: 16px;
+  border: 1px solid var(--dc-line);
+  border-radius: 16px;
+  background: var(--dc-sunken);
+}
+.rg .rg-done-more {
+  margin-top: 20px;
+  font-size: 14px;
+}
+.rg .rg-done-title span {
+  padding: 0;
+  background: none;
+}
+.rg .rg-done-app-icon {
+  background: var(--dc-bg);
+}
+:root[data-theme="dark"] .rg {
+  --ep-good-ink: #5fcf90;
+  --ep-good: #5fcf90;
+  --ep-link-text: #4fcdb0;
+  --ep-accent-line: #6d7236;
+}
+
+/* ---------- panels: closed, sent, waiting list, already in (Figma W11.4, W11.6, W11.7) ---------- */
+
+/* No box: a title in the page, its words, then the actions full width. */
+.rg .rg-closed {
+  margin-top: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.rg .rg-closed-icon {
+  display: none;
+}
+.rg .rg-closed .rg-h1 {
+  font-size: 40px;
+  line-height: 1;
+}
+.rg .rg-closed-text {
+  max-width: 62ch;
+  margin-top: 16px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.rg .rg-closed .rg-dl {
+  margin-top: 20px;
+}
+.rg .rg-closed-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  margin-top: 24px;
+}
+.rg .rg-closed-actions > * {
+  flex: 0 0 auto;
+}
+.rg .rg-closed-actions .dc-btn,
+.rg .rg-closed-actions .ep-action {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 20px 7px;
+  border: 1px solid var(--dc-line);
+  border-radius: 2px;
+  background: var(--dc-bg);
+  font-family: var(--dc-display);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--dc-ink);
+  box-shadow: none;
+}
+.rg .rg-closed-actions .dc-btn:hover,
+.rg .rg-closed-actions .ep-action:hover {
+  border-color: var(--dc-ink);
+  background: var(--dc-bg);
+}
+/* The one thing to do next, when there is one: lime. */
+.rg .rg-closed-actions .dc-btn:not(.dc-btn--ghost):first-child {
+  border-color: var(--ep-accent-line, #c5cf3a);
+  background: var(--dc-accent);
+  color: #111827;
+}
+.rg .rg-closed-actions .dc-btn:not(.dc-btn--ghost):first-child:hover {
+  background: var(--dc-accent-strong);
+}
+@media (min-width: 768px) {
+  .rg .rg-closed {
+    padding: 0;
+  }
+}
+.rg .rg-done-main {
+  padding-top: 24px;
+}
