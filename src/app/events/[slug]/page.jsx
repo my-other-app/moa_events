@@ -1,3 +1,4 @@
+import { IBM_Plex_Mono } from "next/font/google";
 import { notFound, permanentRedirect } from "next/navigation";
 import { SitePage } from "@/components/discover/chrome";
 import { EventView } from "@/components/discover/eventpage";
@@ -26,6 +27,9 @@ import { getShareRow } from "@/server/share";
  * A made-up demo club's event says noindex, follow (src/seo/demo.js).
  */
 export const revalidate = 60;
+
+/* The agenda's times are set in IBM Plex Mono (the redesign's App/Mono); loaded on this page only. */
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: "500", display: "swap", variable: "--font-plex-mono" });
 export const dynamicParams = true;
 
 export function generateStaticParams() {
@@ -51,7 +55,9 @@ export default async function EventRoute({ params }) {
   return (
     <SitePage>
       <JsonLd data={eventStructuredData(page)} />
-      <EventView page={stableEventPage(page)} shareRow={shareRow} />
+      <div className={plexMono.variable} style={{ display: "contents" }}>
+        <EventView page={stableEventPage(page)} shareRow={shareRow} />
+      </div>
     </SitePage>
   );
 }
