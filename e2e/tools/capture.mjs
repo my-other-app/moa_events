@@ -30,6 +30,10 @@ try {
       });
       // The venue map is Figma's "Map Placeholder": serve the embed as an empty page so the frame shows its own fill.
       await page.route(/google\.com\/maps/, (r) => r.fulfill({ contentType: "text/html", body: "<html><body style='margin:0;background:transparent'></body></html>" }));
+      // Figma draws the Poster component at the band's own size on a phone/tablet (the site crops a real poster, Q5):
+      // the fixture's 4:5 art is swapped for that band art, cut from the frame, at these widths.
+      const band = new URL(`../../public/dev-preview/band-${width}-${theme}.png`, import.meta.url).pathname;
+      if (existsSync(band)) await page.route(/poster-lime-45\.svg/, (r) => r.fulfill({ contentType: "image/png", body: readFileSync(band) }));
       await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
       await page.goto(`${base}/dev-preview/${preview}`, { waitUntil: "networkidle", timeout: 120000 });
       await page.evaluate(() => document.fonts.ready);
