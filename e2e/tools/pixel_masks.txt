@@ -17,3 +17,7 @@ W10.01-834 both 352,1283,431,1307 352,1349,431,1373 # Q13: PARALLEL tags
 W10.01-1440 both 118,1816,420,1854 # Q13 (owner 9 Dec): keep the heading "Similar events" (Figma: "Similar events nearby")
 W10.01-834 both 46,2129,350,2167 # Q13: "Similar events" heading
 W10.01-834 both 0,2747,834,3552 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 8 (as on W1.1 834); the site keeps the 48 margin
+W10.01-390 both cut:560,584 cut:1807,1971 # Q13 (owner 9 Dec): "86 seats left" wraps to its own line on a phone; Q10: the FAQ section (no frame draws it; Q15)
+W10.01-390 both 292,536,370,560 # Q13: the "·" before "86 seats left" at the end of the facts line
+W10.01-390 both 106,1031,185,1055 106,1117,185,1141 # Q13: PARALLEL tags
+W10.01-390 both 18,1962,330,2000 # Q13: "Similar events" heading (Figma: "Similar events nearby")
