@@ -193,7 +193,6 @@ describe("/support", () => {
     const footer = within(screen.getByRole("contentinfo")).getByRole("navigation", { name: "Help and legal" });
     expect(within(footer).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Help centre", "/help"],
-      ["Support", "/support"],
       ["Verify a certificate", "/verify"],
       ["Privacy", "/privacy"],
       ["Terms", "/terms"],

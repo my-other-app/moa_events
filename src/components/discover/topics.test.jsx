@@ -68,7 +68,7 @@ describe("topic chips on an event's and a club's page", () => {
     expect(chip).toHaveAttribute("href", "/topics/development");
     expect(chip.style.getPropertyValue("--tp")).toBe("#2563EB");
     // The event's interests are called interests now that "topic" means the main category.
-    expect(screen.getByRole("list", { name: "Interests" })).toBeInTheDocument();
+    expect(within(document.querySelector(".ep-chips")).getByText("Hardware")).toBeInTheDocument();
     unmount();
     render(
       <MemoryRouter>

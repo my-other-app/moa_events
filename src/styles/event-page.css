@@ -292,7 +292,7 @@ a.ep-chip:hover {
   --ep-card: var(--dc-bg);
   --ep-mono: var(--dc-font-mono);
   --ep-header: 0px;
-  --ep-tabs: 47px;
+  --ep-tabs: 46px;
   --ep-gutter: 20px;
   color: var(--dc-text);
 }
@@ -506,6 +506,13 @@ a.ep-chip:hover {
   min-width: 0;
   padding-top: 16px;
 }
+/* Figma W10 phone: the title column is one 10px stack. */
+@media (max-width: 767px) {
+  .ep-intro,
+  .ep .ep-intro .ep-facts {
+    gap: 10px;
+  }
+}
 @media (min-width: 1024px) {
   .ep-intro {
     padding-top: 0;
@@ -649,7 +656,7 @@ a.ep-chip:hover {
 .ep .ep-club-meta {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 4px 10px;
   border: 1px solid var(--ep-good-line);
   border-radius: 999px;
   background: var(--ep-good-bg);
@@ -666,16 +673,17 @@ a.ep-chip:hover {
   margin: 0;
   font-family: var(--dc-display);
   font-weight: 400;
-  font-size: 38px;
-  line-height: 0.95;
+  /* Figma W10 phone and tablet: Display/L 36/1; desk: Display/XL 60/0.95. Lines break where they fall, as in the frames. */
+  font-size: 36px;
+  line-height: 1;
   letter-spacing: 0;
   color: var(--dc-ink);
   overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 @media (min-width: 1024px) {
   .ep .ep-title {
     font-size: 60px;
+    line-height: 0.95;
   }
 }
 
@@ -736,12 +744,13 @@ a.ep-chip:hover {
   width: auto;
   max-width: none;
   margin: 0;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  /* Figma Mobile CTA Bar: 12 / 16 / 32 (the home bar's room), a line on top, a soft shadow. */
+  padding: 12px 16px max(32px, calc(12px + env(safe-area-inset-bottom)));
   border: 0;
   border-top: 1px solid var(--dc-line);
   border-radius: 0;
   background: var(--ep-card);
-  box-shadow: var(--dc-shadow);
+  box-shadow: 0 12px 16px rgba(17, 24, 39, 0.14);
 }
 .ep .ep-cta-eyebrow {
   display: none;
@@ -928,6 +937,9 @@ a.ep-chip:hover {
     font-size: 14px;
     white-space: normal;
   }
+  .ep .ep-cta-note--bar {
+    display: none;
+  }
   .ep .ep-meter {
     display: grid;
     gap: 12px;
@@ -1007,7 +1019,7 @@ a.ep-chip:hover {
   margin: 14px calc(-1 * var(--ep-gutter)) 0;
   padding-left: var(--ep-gutter);
   padding-right: var(--ep-gutter);
-  border-bottom: 1px solid var(--dc-line);
+  /* Figma W10 draws the tab row without a rule under it. */
   background: var(--ep-card);
 }
 @media (min-width: 1024px) {
@@ -1016,8 +1028,10 @@ a.ep-chip:hover {
     padding: 0;
   }
 }
+/* Figma W10 phone: the tabs wrap to a second row rather than scroll. */
 .ep .ep-tabs ul {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -1087,6 +1101,14 @@ a.ep-chip:hover {
 }
 .ep .ep-section-head {
   margin: 0;
+}
+.ep .ep-section-head--quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 /* A section's name: a small overline. */
 .ep .ep-h2 {
@@ -1267,16 +1289,18 @@ a.ep-chip:hover {
 .ep .ep-speakers {
   display: grid;
   gap: 16px 24px;
-  /* One a row on a phone: real roles and bios are longer than the design's. */
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (min-width: 520px) {
-  .ep .ep-speakers {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  }
+/* Figma's row at every width: each speaker as wide as their name, 24 apart, wrapping. */
+.ep .ep-speakers {
+  display: flex;
+  flex-wrap: wrap;
+}
+.ep .ep-speaker {
+  max-width: 320px;
 }
 .ep .ep-speaker {
   display: flex;
@@ -1713,9 +1737,13 @@ a.ep-chip:hover {
 .ep .ep-more {
   display: grid;
   gap: 32px;
-  margin-top: 40px;
+  margin-top: 32px;
   padding-bottom: 96px;
   border: 0;
+}
+/* Figma W10: the footer starts right under the page's 96px foot. */
+.dc-page:has(.ep) .dc-footer {
+  margin-top: 0;
 }
 @media (max-width: 767px) {
   .ep .ep-more {
@@ -1730,7 +1758,7 @@ a.ep-chip:hover {
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px 24px;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 @media (max-width: 767px) {
   .ep-railsec-head {

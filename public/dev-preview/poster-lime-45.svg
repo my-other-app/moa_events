@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 375">
+  <!-- Figma "Poster" (44:620), theme Lime, 4:5 (dev preview only). -->
+  <defs>
+    <mask id="m1"><ellipse cx="49.5%" cy="135.2%" rx="110%" ry="88%" fill="#fff"/></mask>
+    <mask id="m2"><ellipse cx="36%" cy="125.6%" rx="80%" ry="64%" fill="#fff"/></mask>
+    <mask id="m3"><ellipse cx="22.5%" cy="116%" rx="50%" ry="40%" fill="#fff"/></mask>
+  </defs>
+  <rect width="100%" height="100%" fill="#f9ffa1"/>
+  <ellipse cx="49.5%" cy="135.2%" rx="110%" ry="88%" fill="none" stroke="#111827" stroke-width="42" mask="url(#m1)"/>
+  <ellipse cx="36%" cy="125.6%" rx="80%" ry="64%" fill="none" stroke="#0284c7" stroke-width="42" mask="url(#m2)"/>
+  <ellipse cx="22.5%" cy="116%" rx="50%" ry="40%" fill="none" stroke="#111827" stroke-width="42" mask="url(#m3)"/>
+</svg>

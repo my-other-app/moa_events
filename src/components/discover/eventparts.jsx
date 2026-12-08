@@ -1,12 +1,12 @@
 import { Link } from "@/lib/router";
-import { formatCount, formatPrice, imageUrl, plural } from "@/utils/format";
+import { formatCount, formatPrice, formatWhen, imageUrl } from "@/utils/format";
 import { safeHref } from "@/utils/linkify";
 import { appliedCount, peopleLine, registerState, seatsLeft } from "@/utils/eventpage";
 import { CANCELLED_TITLE, cancelledLine } from "@/utils/cancelled";
 import { approvalNote, nobodyGoingLine } from "@/utils/requests";
 import { Img } from "./img";
 import { LogoImg, PosterImg } from "./picture";
-import { coverFields } from "@/utils/cover";
+import { coverFields, initials } from "@/utils/cover";
 import { clubPagePath, speakerPagePath } from "@/seo/urls";
 import { Avatar } from "./bits";
 import { EventCover } from "./cover";
@@ -27,16 +27,6 @@ export { About, CalendarButton, LiveStrips, SectionNav, ShareButton } from "./ev
 import { CopyLinkButton } from "./eventislands";
 export { EpIcon, RichText } from "./eventbits";
 
-/** "Ananya Iyer" → "AI". */
-const initials = (name) =>
-  String(name || "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join("") || "?";
-
 /** A person's round photo over their initials: the initials show while it loads, or if it never does. */
 export function Face({ name, src, size = 64 }) {
   return (
@@ -48,11 +38,12 @@ export function Face({ name, src, size = 64 }) {
 }
 
 /** A titled block of the event page; `id` is what the section nav links to. */
-export function EpSection({ id, title, children, className = "", aside = null }) {
+export function EpSection({ id, title, children, className = "", aside = null, quiet = false }) {
   const headingId = `${id}-title`;
   return (
     <section id={id} className={`ep-section ${className}`} aria-labelledby={headingId}>
-      <div className="ep-section-head">
+      {/* `quiet`: the name is for screen readers only (Figma draws the organiser card without one). */}
+      <div className={`ep-section-head${quiet ? " ep-section-head--quiet" : ""}`}>
         <h2 className="ep-h2" id={headingId}>
           {title}
         </h2>
@@ -121,13 +112,23 @@ export function RegisterCard({ event, club = null }) {
   const showMeter = event.capacity && (state.kind === "open" || state.kind === "full");
   const cancelled = state.kind === "cancelled";
   const eyebrow = state.eyebrow || CARD_EYEBROW[state.kind] || null;
+  // Figma's line over the bar while registration is open: "86 of 475 spots left · closes Sat 19 Dec" (an urgent note keeps its own line).
+  const closes = state.kind === "open" && event.reg_closes_at ? formatWhen(event.reg_closes_at) : null;
+  const spotsLine =
+    // Not where the club reviews each registration, nor before anyone has registered: those keep their own words.
+    showMeter && !applied && event.requires_approval !== true && peopleLine(event) && state.kind === "open" && state.tone !== "warn" && left !== null && left > 0
+      ? [`${formatCount(left)} of ${formatCount(event.capacity)} ${event.capacity === 1 ? "spot" : "spots"} left`, closes && `closes ${closes}`].filter(Boolean).join(" · ")
+      : null;
+  const note = spotsLine ? null : state.note;
   return (
     <div className={`ep-cta ep-cta--${state.kind}`} role="region" aria-label="Registration">
       {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" ? " is-live" : ""}`}>{eyebrow}</p> : null}
       <div className="ep-cta-row">
         <div className="ep-cta-info">
           <p className="ep-cta-price">{cancelled ? "Cancelled" : formatPrice(event.has_fee, event.fee)}</p>
-          {state.note ? <p className={`ep-cta-note${state.tone === "warn" ? " is-warn" : ""}`}>{state.note}</p> : null}
+          {note ? <p className={`ep-cta-note${state.tone === "warn" ? " is-warn" : ""}`}>{note}</p> : null}
+          {/* The phone's bar has no meter: Figma's short line under the price instead. */}
+          {spotsLine ? <p className="ep-cta-note ep-cta-note--bar">{`${formatCount(left)} ${left === 1 ? "spot" : "spots"} left`}</p> : null}
         </div>
         {showMeter ? (
           <div className={`ep-meter${applied ? " ep-meter--applied" : ""}`}>
@@ -138,8 +139,12 @@ export function RegisterCard({ event, club = null }) {
               </span>
             )}
             <span className="ep-meter-text">
-              {peopleLine(event) || nobodyGoingLine(event, club)}
-              {left !== null && left > 0 ? ` · ${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : ""}
+              {spotsLine || (
+                <>
+                  {peopleLine(event) || nobodyGoingLine(event, club)}
+                  {left !== null && left > 0 ? ` · ${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : ""}
+                </>
+              )}
             </span>
           </div>
         ) : null}
@@ -310,10 +315,11 @@ export function Backers({ kind, items }) {
  */
 export function Organisers({ hosts, club }) {
   return (
-    <EpSection id="organiser" title={hosts.length === 1 ? "Organiser" : "Organisers"}>
+    <EpSection id="organiser" title={hosts.length === 1 ? "Organiser" : "Organisers"} quiet>
       <ul className="ep-orgs">
         {hosts.map((h, i) => {
-          const followers = i === 0 && club?.followers > 0 ? plural(club.followers, "follower") : null;
+          // In full, as Figma's card says it ("1,240 followers").
+          const followers = i === 0 && club?.followers > 0 ? `${club.followers.toLocaleString("en-IN")} ${club.followers === 1 ? "follower" : "followers"}` : null;
           return (
             <li key={h.slug || h.id || i} className="ep-org">
               <Avatar name={h.name} src={h.logo} size={40} />

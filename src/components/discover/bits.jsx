@@ -1,5 +1,6 @@
 import { Link } from "@/lib/router";
-import { imageUrl, initial } from "@/utils/format";
+import { imageUrl } from "@/utils/format";
+import { initials } from "@/utils/cover";
 import { sizeFor } from "@/utils/pictures";
 import { LogoImg } from "./picture";
 import Icon from "./icons";
@@ -19,10 +20,13 @@ export { AppleGlyph, PlayGlyph, StoreButtons } from "./stores";
  * A club's round logo, or its initial when it has none. A logo that is not
  * square sits whole inside the circle, on white, never cut (LogoImg).
  */
+/** Figma Avatar sizes with their own initials type (discover.css .dc-avatar--24/32/40/56). */
+const AVATAR_TYPE = { 24: true, 32: true, 40: true, 56: true };
+
 export function Avatar({ name, src, size = 32, alt = "" }) {
   return (
-    <span className="dc-avatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}>
-      <LogoImg src={imageUrl(src, sizeFor("logo", size))} alt={alt} fallback={<span aria-hidden="true">{initial(name)}</span>} />
+    <span className={`dc-avatar dc-avatar--${AVATAR_TYPE[size] ? size : "any"}`} style={{ width: size, height: size, ...(AVATAR_TYPE[size] ? null : { fontSize: Math.round(size * 0.4) }) }}>
+      <LogoImg src={imageUrl(src, sizeFor("logo", size))} alt={alt} fallback={<span aria-hidden="true">{initials(name)}</span>} />
     </span>
   );
 }

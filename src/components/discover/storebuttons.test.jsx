@@ -101,6 +101,6 @@ describe("the store badges", () => {
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
     expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
     expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
-    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "mailto:support@myotherapp.in");
+    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/support");
   });
 });

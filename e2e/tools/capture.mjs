@@ -17,7 +17,7 @@ try {
   for (const job of jobs) {
     const [name, preview, width, only] = job.split(":");
     for (const theme of only ? [only] : ["light", "dark"]) {
-      const ctx = await browser.newContext({ viewport: { width: +width, height: 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
+      const ctx = await browser.newContext({ viewport: { width: +width, height: +width < 600 ? 842 : 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date(now));
       await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);

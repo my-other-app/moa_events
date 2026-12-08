@@ -50,7 +50,7 @@ describe("a co-hosted event's page", () => {
     // The logos overlap, the host's first (its initial: it has no logo), then the co-host's picture.
     const faces = row.querySelectorAll(".dc-faces > .dc-avatar");
     expect(faces).toHaveLength(2);
-    expect(faces[0].textContent).toBe("C");
+    expect(faces[0].textContent).toBe("CS");
     expect(faces[1].querySelector("img")).toHaveAttribute("src", RC.logo);
     expect(row.querySelector(".dc-faces")).toHaveAttribute("aria-hidden", "true");
     // One block for the hosts: not the host's single link with its followers.
@@ -80,7 +80,7 @@ describe("a co-hosted event's page", () => {
       expect(intro().querySelector(".ep-hosts")).toBeNull();
       const club = intro().querySelector("a.ep-club");
       expect(club).toHaveAttribute("href", "/clubs/circuit-society");
-      expect(club.textContent).toBe("CHosted byCircuit Society1.2k followers");
+      expect(club.textContent).toBe("CSHosted byCircuit Society1.2k followers");
       unmount();
     }
   });
@@ -177,7 +177,7 @@ describe("a co-hosted event's card", () => {
     const row = card.querySelector(".dc-evcard-club");
     expect(row.className).toBe("dc-evcard-club");
     expect(row.querySelector(".dc-faces")).toBeNull();
-    expect(row.textContent).toBe("CCircuit Society");
+    expect(row.textContent).toBe("CSCircuit Society");
   });
 
   it('on a club\'s own page (no club row), says "Hosted by Host and This club" under where', () => {

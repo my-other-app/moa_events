@@ -159,7 +159,7 @@ function Facts({ event, club, venueLink }) {
           <>
             <Dot />
             <a className="ep-fact-sub ep-fact-link" href="#venue">
-              Map and directions
+              Directions
             </a>
           </>
         ) : null}
@@ -194,6 +194,12 @@ function Chips({ event, prize, topics, demand }) {
       ) : null}
       {event.category ? <span className="ep-chip ep-chip--cat">{event.category.name}</span> : null}
       {cancelled ? null : event.has_fee ? <span className="ep-chip ep-chip--paid">Paid</span> : <span className="ep-chip ep-chip--free">Free</span>}
+      {/* Its interests ("Beginners welcome"): quiet pills beside the type, as in Figma W10. */}
+      {event.interests.map((t) => (
+        <span key={t} className="ep-chip ep-chip--cat ep-chip--interest">
+          {t}
+        </span>
+      ))}
       {topics.map((t) => (
         <Link key={t.slug} className="ep-chip ep-chip--topic" to={topicPagePath(t)} style={topicTone(t)}>
           <span className="tp-chip-dot" aria-hidden="true" />
@@ -259,7 +265,7 @@ export function EventView({ page, shareRow = null }) {
   const hasVenue = event.is_online || Boolean(event.location_name) || (event.lat !== null && event.lng !== null);
   const contact = event.contact.email || event.contact.phone ? event.contact : null;
   const showTeam = team.length > 0 && teamSource !== "none";
-  const hasAbout = Boolean(event.about) || event.interests.length > 0;
+  const hasAbout = Boolean(event.about);
   const topics = event.topics || [];
   const hosts = club ? hostsOf(club, cohosts) : [];
 
@@ -332,15 +338,8 @@ export function EventView({ page, shareRow = null }) {
           {cancelled ? null : <PlayEntry eventId={String(event.id)} eventRef={event.slug || String(event.id)} />}
 
           {hasAbout ? (
-            <EpSection id="about" title="About this event">
-              {event.about ? <About text={event.about} /> : null}
-              {event.interests.length ? (
-                <ul className="ep-tags" aria-label="Interests">
-                  {event.interests.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              ) : null}
+            <EpSection id="about" title="About">
+              <About text={event.about} />
             </EpSection>
           ) : null}
 

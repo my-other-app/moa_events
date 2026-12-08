@@ -665,25 +665,37 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.dc-footer-apps .dc-store {
-  min-width: 0;
+/* Figma Store Button in the footer (I…;44:281): 41.6 tall, radius 8, 11.2/12.8 padding, kicker 8.8 caps, store 12 bold. */
+.dc-footer-apps .dc-store.dc-store--sm {
+  min-width: 132.8px;
   gap: 8px;
   height: 41.6px;
-  padding: 0 14px 0 12px;
+  padding: 0 12.8px 0 11.2px;
   border-radius: var(--dc-radius-img);
+  background: #15181a;
+  box-shadow: inset 0 0 0 0.8px rgba(255, 255, 255, 0.14);
+  color: #f4f6ef;
 }
-.dc-footer-apps .dc-store-glyph {
-  width: 18px;
-  height: 18px;
-  color: #fff;
+.dc-footer-apps .dc-store.dc-store--sm .dc-store-glyph {
+  width: 19.2px;
+  height: 19.2px;
+  color: #f4f6ef;
 }
-.dc-footer-apps .dc-store-text strong {
-  font-size: 13px;
+.dc-footer-apps .dc-store.dc-store--sm .dc-store-text {
+  gap: 3.2px;
 }
-.dc-footer-apps .dc-store-text small {
-  font-size: 9px;
-  letter-spacing: 0.06em;
+.dc-footer-apps .dc-store.dc-store--sm .dc-store-text strong {
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.dc-footer-apps .dc-store.dc-store--sm .dc-store-text small {
+  font-size: 8.8px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  opacity: 1;
 }
 @media (min-width: 768px) {
   .dc-footer-grid {
@@ -693,7 +705,7 @@
 @media (min-width: 1024px) {
   /* Figma: a 290 brand column, 40 to the link columns, 32 between them. */
   .dc-footer-grid {
-    grid-template-columns: 290px repeat(4, minmax(0, 1fr));
+    grid-template-columns: 298px repeat(5, minmax(0, 1fr));
     column-gap: 32px;
   }
   .dc-footer-brand {
@@ -989,6 +1001,24 @@
   font-weight: 700;
   line-height: 1;
 }
+/* Figma Avatar (23:49): the initials' type per size; sunken disc with a 1px line. */
+.dc-avatar--24 {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.dc-avatar--32 {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+.dc-avatar--40 {
+  font-size: 15px;
+}
+.dc-avatar--56 {
+  font-family: var(--dc-display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
 .dc-avatar img {
   width: 100%;
   height: 100%;
@@ -1000,7 +1030,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.08);
+  box-shadow: inset 0 0 0 1px var(--dc-line);
   pointer-events: none;
 }
 

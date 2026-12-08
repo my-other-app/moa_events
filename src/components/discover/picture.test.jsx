@@ -82,7 +82,9 @@ describe("a poster", () => {
   });
 
   it("is in a 4:5 frame wherever one shows", () => {
-    for (const frame of [".dc-evcard-media", ".dc-fan-media", ".me-thumb", ".rg-thumb"]) expect(rule(frame), frame).toMatch(/aspect-ratio:\s*4 \/ 5/);
+    for (const frame of [".dc-fan-media", ".me-thumb", ".rg-thumb"]) expect(rule(frame), frame).toMatch(/aspect-ratio:\s*4 \/ 5/);
+    // The event card's media is Figma's fixed 325 (4:5 on its 280 master), whatever the card's width.
+    expect(rule(".dc-evcard-media")).toMatch(/height:\s*325px/);
     expect(css).toMatch(/\.ep-poster \{[^}]*aspect-ratio:\s*4 \/ 5/);
   });
 

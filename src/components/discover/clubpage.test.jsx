@@ -135,7 +135,7 @@ describe("a club's page", () => {
     expect(partners[0].querySelector("img")).toHaveAttribute("src", "https://cdn.example/acme.png");
     expect(partners[0].querySelector("img")).toHaveAttribute("alt", "");
     expect(within(partners[0]).getByText("Venue partner")).toBeInTheDocument();
-    expect(within(partners[1]).getByText("KM")).toBeInTheDocument();
+    expect(within(partners[1]).getByText("KS")).toBeInTheDocument();
     expect(within(partners[1]).getByText("Kerala Startup Mission")).toBeInTheDocument();
   });
 

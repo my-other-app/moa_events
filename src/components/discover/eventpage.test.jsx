@@ -43,7 +43,7 @@ describe("an event's page", () => {
     show(fullEvent());
     expect(title("Hack Night 04")).toBeInTheDocument();
 
-    for (const name of ["About this event", "Prizes", "Speakers", "Agenda", "Venue", "Guidelines", "Organising team", "Questions?", "More from Circuit Society", "Similar events"]) {
+    for (const name of ["About", "Prizes", "Speakers", "Agenda", "Venue", "Guidelines", "Organising team", "Questions?", "More from Circuit Society", "Similar events"]) {
       expect(h2(name)).toBeInTheDocument();
     }
     const tabs = screen.getByRole("navigation", { name: "On this page" });
@@ -67,7 +67,8 @@ describe("an event's page", () => {
     expect(within(about).getByRole("link", { name: "hello@circuit.example.org" })).toHaveAttribute("href", "mailto:hello@circuit.example.org");
     expect(about.querySelector("script")).toBeNull();
     expect(about).toHaveTextContent("<script>alert(1)</script>");
-    expect(within(about).getByText("IoT")).toBeInTheDocument();
+    // Its interests are quiet pills beside the type (Figma W10).
+    expect(within(document.querySelector(".ep-chips")).getByText("IoT")).toBeInTheDocument();
 
     // Speakers: an http(s) link gets an icon, a javascript: one gets nothing.
     expect(screen.getByRole("link", { name: "Ananya Iyer on LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/ananya");
@@ -91,7 +92,8 @@ describe("an event's page", () => {
 
     // The one button.
     expect(screen.getByRole("link", { name: "Register" })).toHaveAttribute("href", "/events/hack-night-04/register");
-    expect(screen.getByText(/Registration closes Sat, 17 Oct/)).toBeInTheDocument();
+    // Figma W10: spots and the closing time on one line over the bar.
+    expect(screen.getByText(/^18 of 120 spots left · closes Sat, 17 Oct/)).toBeInTheDocument();
   });
 
   it("points every picture at the site's stable media addresses once the server has swapped them in", () => {
@@ -140,7 +142,7 @@ describe("an event's page", () => {
   it("a past event still shows in full, marked as ended", () => {
     show(fullEvent({ event: { ...fullEvent().event, status: "ended", registration_open: false } }));
     expect(title("Hack Night 04")).toBeInTheDocument();
-    expect(h2("About this event")).toBeInTheDocument();
+    expect(h2("About")).toBeInTheDocument();
     expect(within(document.querySelector(".ep-chips")).getByText("Ended")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Registration" })).getByRole("button", { name: "This event has ended" })).toBeDisabled();
   });

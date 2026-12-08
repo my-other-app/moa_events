@@ -13,7 +13,6 @@
  * (docs/EVENT_PAGE_PARITY.md, G14).
  */
 import { Link } from "@/lib/router";
-import { CONTACT_EMAIL } from "@/config";
 import { feeds } from "@/seo/urls";
 import { StoreButtons } from "./stores";
 import { useTopicsNav } from "./topicsnav";
@@ -72,6 +71,11 @@ export function SiteFooter() {
               <li>
                 <Link to="/pricing">Pricing</Link>
               </li>
+            </ul>
+          </nav>
+          <nav aria-label="Partners">
+            <h2>Partners</h2>
+            <ul>
               <li>
                 <Link to="/developers">Developers API</Link>
               </li>
@@ -84,7 +88,7 @@ export function SiteFooter() {
                 <Link to="/about">About</Link>
               </li>
               <li>
-                <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
+                <Link to="/support">Contact</Link>
               </li>
             </ul>
           </nav>
@@ -93,9 +97,6 @@ export function SiteFooter() {
             <ul>
               <li>
                 <Link to="/help">Help centre</Link>
-              </li>
-              <li>
-                <Link to="/support">Support</Link>
               </li>
               <li>
                 <Link to="/verify">Verify a certificate</Link>

@@ -183,7 +183,7 @@ describe("the event's page", () => {
 
   it("is as before on a normal event", () => {
     show({ going: 102, capacity: 120, seats_left: 18 });
-    expect(meter()).toHaveTextContent("102 going · 18 seats left");
+    expect(meter()).toHaveTextContent(/^18 of 120 spots left/);
     expect(facts()).toHaveTextContent("102 going · 18 seats left");
     expect(document.body).not.toHaveTextContent(/applied/);
   });

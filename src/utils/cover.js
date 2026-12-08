@@ -114,16 +114,26 @@ export function seatsInfo(event) {
   return { kind: "bar", capacity, going, left, pct };
 }
 
-/** "Asha Rao" → "AR", "madonna" → "M". */
+const HONORIFICS = new Set(["dr", "mr", "mrs", "ms", "prof", "sri", "smt"]);
+
+/**
+ * Figma's avatar initials: the first letters of the first two words, titles
+ * left out. "Asha Rao" → "AR", "GDG Cloud Trivandrum" → "GC",
+ * "Dr. Lakshmi N." → "LN", "madonna" → "M".
+ */
 export function initials(name) {
   const words = String(name || "")
     .trim()
     .split(/\s+/)
     .filter(Boolean);
-  if (!words.length) return "?";
-  const first = words[0][0] || "";
-  const last = words.length > 1 ? words[words.length - 1][0] || "" : "";
-  return (first + last).toUpperCase();
+  const named = words.length > 1 ? words.filter((w) => !HONORIFICS.has(w.toLowerCase().replace(/\.$/, ""))) : words;
+  const use = named.length ? named : words;
+  if (!use.length) return "?";
+  return use
+    .slice(0, 2)
+    .map((w) => w[0] || "")
+    .join("")
+    .toUpperCase();
 }
 
 /**

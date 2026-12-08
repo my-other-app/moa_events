@@ -3,12 +3,14 @@
  * answers it. Copy is the frame's own: Build with AI: Gemini Hackathon,
  * GDG Cloud Trivandrum, Sun 20 Dec 2026.
  */
-export const POSTER = "/dev-preview/poster-lime.svg";
+/** Figma's Poster art: 4:5 for an event's own poster; stretched to the frame for a card (as the Event Card draws it). */
+export const POSTER = "/dev-preview/poster-lime-45.svg";
+export const CARD_POSTER = "/dev-preview/poster-lime.svg";
 
 const club = { id: 7, name: "GDG Cloud Trivandrum", slug: "gdg-cloud-trivandrum", logo: null, tagline: null, followers: 1240, location_name: "Thiruvananthapuram" };
 
 const card = (id, slug, name, starts_at, location_name, clubRef, over = {}) => ({
-  id, slug, name, poster: POSTER, starts_at, location_name, is_online: false, has_fee: false, fee: null,
+  id, slug, name, poster: CARD_POSTER, starts_at, location_name, is_online: false, has_fee: false, fee: null,
   club: clubRef, going: 0, capacity: 0, status: "upcoming", url: `https://myotherapp.in/events/${slug}`, ...over,
 });
 

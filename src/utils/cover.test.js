@@ -57,7 +57,9 @@ describe("the pieces of a card", () => {
 
   it("makes initials", () => {
     expect(initials("Asha Rao")).toBe("AR");
-    expect(initials("  kerala startup   mission ")).toBe("KM");
+    expect(initials("  kerala startup   mission ")).toBe("KS");
+    expect(initials("Dr. Lakshmi N.")).toBe("LN");
+    expect(initials("GDG Cloud Trivandrum")).toBe("GC");
     expect(initials("madonna")).toBe("M");
     expect(initials("")).toBe("?");
   });
