@@ -2048,3 +2048,18 @@ a.ep-chip:hover {
 :root[data-theme="dark"] .ep .ep-chips .ep-chip--paid {
   color: #fdba74;
 }
+
+/* Figma W10.01 desk rhythm (measured 9 Dec): the agenda's rows are 67 apart; About sits 3px lower with its words 5px
+   under the label, and 35px over Agenda. */
+.ep .ep-agenda-item {
+  padding-bottom: 12.9px;
+}
+@media (min-width: 1024px) {
+  .ep .ep-body {
+    padding-top: 51px;
+  }
+  .ep #about.ep-section {
+    gap: 5px;
+    padding-bottom: 3px;
+  }
+}
