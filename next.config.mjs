@@ -250,7 +250,12 @@ const nextConfig = {
     ];
   },
   async redirects() {
-    return [{ source: "/me", destination: "/me/tickets", permanent: false }, ...cityRedirects()];
+    return [
+      { source: "/me", destination: "/me/tickets", permanent: false },
+      // O25 (owner, 9 Dec): the short link Figma shows on an event ("myotherapp.in/e/{slug}") opens the event's page.
+      { source: "/e/:slug", destination: "/events/:slug", statusCode: 301 },
+      ...cityRedirects(),
+    ];
   },
   async rewrites() {
     return {

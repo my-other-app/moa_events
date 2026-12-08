@@ -196,6 +196,8 @@ describe("/support", () => {
       ["Verify a certificate", "/verify"],
       ["Privacy", "/privacy"],
       ["Terms", "/terms"],
+      ["Refund policy", "/refund-policy"],
+      ["Grievance officer", "/grievance-officer"],
     ]);
   });
 });

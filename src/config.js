@@ -32,6 +32,16 @@ export const DEVELOPERS_EMAIL = "developers@myotherapp.in";
  */
 export const SOCIAL_PROFILES = [];
 
+/**
+ * The footer's LinkedIn · Instagram · X (Figma W0). Each shows only once its address is set (NEXT_PUBLIC_SOCIAL_*),
+ * since the accounts' addresses are the owner's to give (§6.4 Q16); the pixel server sets placeholders.
+ */
+export const FOOTER_SOCIALS = [
+  ["LinkedIn", process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN],
+  ["Instagram", process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM],
+  ["X", process.env.NEXT_PUBLIC_SOCIAL_X],
+].filter(([, url]) => typeof url === "string" && /^https:\/\//.test(url));
+
 export const SITE_NAME = "MyOtherApp";
 
 /** The site's own address: canonical links and the links people share start here. */

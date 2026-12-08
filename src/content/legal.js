@@ -607,7 +607,129 @@ export const TERMS = {
   ],
 };
 
-export const LEGAL = { privacy: PRIVACY, terms: TERMS };
+
+/*
+ * Refund policy and Grievance officer (owner, Q11 9 Dec: India's rules need both; plain-language drafts, FOR OWNER
+ * REVIEW before they go live). Each says so at the top until the owner signs it off (`draft: true`).
+ */
+const DRAFT_NOTE = ["p", "**Draft for owner review.** This page is a plain-language draft and may change before it is final."];
+
+export const REFUNDS = {
+  key: "refunds",
+  path: "/refund-policy",
+  title: "Refund Policy",
+  updated: "2026-12-09",
+  draft: true,
+  description: "How refunds work on MyOtherApp: who refunds a ticket, when you get your money back, cancelled events, and refunds of club plans.",
+  intro: [
+    DRAFT_NOTE,
+    [
+      "p",
+      "Clubs run the events on MyOtherApp and set their own ticket prices. When you buy a ticket, you pay the club that runs the event, through Razorpay. This page explains when you can get your money back and how long it takes.",
+    ],
+  ],
+  sections: [
+    {
+      id: "tickets",
+      heading: "1. Event tickets",
+      blocks: [
+        ["p", "A ticket is refunded by the club that sold it. The club's own refund terms, if it has any, are shown on the event page and on your ticket."],
+        [
+          "ul",
+          [
+            "**If you cancel:** some events let you cancel your own paid ticket up to a deadline the club sets. You get the full price back, less the payment gateway's fee. After the deadline, or where the event does not allow it, ask the club.",
+            "**If the club cancels the event:** you get a full refund. The club starts it; you don't need to ask.",
+            "**If the event moves to a new date:** your ticket stays valid for the new date. If you can't make it, ask the club for a refund.",
+            "**If you were charged but have no ticket:** write to us with the payment reference. We find the payment and either issue your ticket or have it refunded.",
+          ],
+        ],
+      ],
+    },
+    {
+      id: "timing",
+      heading: "2. When the money reaches you",
+      blocks: [
+        ["p", "Refunds go back to the way you paid (UPI, card, net banking or wallet). Once a refund is made, most banks show it within 5–7 working days. We email you when a refund is made."],
+      ],
+    },
+    {
+      id: "club-plans",
+      heading: "3. Club plans",
+      blocks: [
+        ["p", "Clubs pay MyOtherApp for their plan. If you were charged for a plan by mistake, or charged twice, write to us within 30 days and we refund it. We don't refund the unused part of a month or year when a club stops its plan early; the plan stays on until the end of the period already paid for."],
+      ],
+    },
+    {
+      id: "disputes",
+      heading: "4. If you disagree",
+      blocks: [
+        ["p", `If a club does not answer you within 7 days, or you disagree with its answer, write to us at ${mail}. If you are still not satisfied, you can reach our [Grievance Officer](/grievance-officer).`],
+      ],
+    },
+  ],
+};
+
+export const GRIEVANCE = {
+  key: "grievance",
+  path: "/grievance-officer",
+  title: "Grievance Officer",
+  updated: "2026-12-09",
+  draft: true,
+  description: "How to raise a complaint with MyOtherApp's Grievance Officer, what to include, and how quickly we answer.",
+  intro: [
+    DRAFT_NOTE,
+    [
+      "p",
+      "Under India's Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and the Consumer Protection (E-Commerce) Rules, 2020, MyOtherApp has a Grievance Officer you can write to about content on MyOtherApp, your account or data, or a payment.",
+    ],
+  ],
+  sections: [
+    {
+      id: "contact",
+      heading: "1. How to reach the Grievance Officer",
+      blocks: [
+        [
+          "ul",
+          [
+            "**Name:** to be added by the owner",
+            `**Email:** ${mail} (write "Grievance" in the subject)`,
+            "**Address:** to be added by the owner",
+          ],
+        ],
+      ],
+    },
+    {
+      id: "what-to-include",
+      heading: "2. What to include",
+      blocks: [
+        [
+          "ul",
+          [
+            "Your name and the email address you use on MyOtherApp.",
+            "What the complaint is about, with links to the event, club, post or payment.",
+            "What you would like us to do.",
+          ],
+        ],
+      ],
+    },
+    {
+      id: "timelines",
+      heading: "3. How quickly we answer",
+      blocks: [
+        ["p", "We confirm we have your complaint within 24 hours and resolve it within 15 days. If content is reported for being sexual, showing someone without consent or impersonating someone, we act on it within 24 hours."],
+      ],
+    },
+    {
+      id: "first",
+      heading: "4. Before you write",
+      blocks: [
+        ["p", "For a ticket or a refund, ask the club that runs the event first: its contact is on the event page. Our [Refund Policy](/refund-policy) explains who refunds what. Most questions are answered quickest through the [Help centre](/help)."],
+      ],
+    },
+  ],
+};
+
+export const LEGAL = { privacy: PRIVACY, terms: TERMS, refunds: REFUNDS, grievance: GRIEVANCE };
 
 const INLINE = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
 

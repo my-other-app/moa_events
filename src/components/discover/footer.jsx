@@ -6,13 +6,14 @@
  * browser keeps its code once instead of every page sending its whole markup
  * twice (as HTML and as data).
  *
- * The design's columns, with the pages the site has: the ones it draws
- * that don't exist yet (hackathons, customer stories, guides, compare, for
- * sponsors, for colleges, careers, press, changelog, refund policy,
- * grievance officer, the social accounts) are left out until they do
- * (docs/EVENT_PAGE_PARITY.md, G14).
+ * Figma's columns link for link (owner Q11, 9 Dec): Refund policy and
+ * Grievance officer are real pages; Partners (For sponsors, For colleges),
+ * Careers, Press and Changelog are placeholders for the owner to fill. Run a
+ * hackathon and Customer stories go to For clubs, Guides to the Help centre,
+ * Compare to Pricing (no pages of their own yet).
  */
 import { Link } from "@/lib/router";
+import { FOOTER_SOCIALS } from "@/config";
 import { feeds } from "@/seo/urls";
 import { StoreButtons } from "./stores";
 import { useTopicsNav } from "./topicsnav";
@@ -49,6 +50,9 @@ export function SiteFooter() {
               <li>
                 <Link to="/events/in">Events by city</Link>
               </li>
+              <li>
+                <Link to="/events?q=hackathon">Hackathons</Link>
+              </li>
               {topics ? (
                 <li>
                   <Link to="/topics">Topics</Link>
@@ -71,11 +75,29 @@ export function SiteFooter() {
               <li>
                 <Link to="/pricing">Pricing</Link>
               </li>
+              <li>
+                <Link to="/for-clubs">Run a hackathon</Link>
+              </li>
+              <li>
+                <Link to="/for-clubs">Customer stories</Link>
+              </li>
+              <li>
+                <Link to="/help">Guides</Link>
+              </li>
+              <li>
+                <Link to="/pricing">Compare</Link>
+              </li>
             </ul>
           </nav>
           <nav aria-label="Partners">
             <h2>Partners</h2>
             <ul>
+              <li>
+                <Link to="/partners">For sponsors</Link>
+              </li>
+              <li>
+                <Link to="/partners">For colleges</Link>
+              </li>
               <li>
                 <Link to="/developers">Developers API</Link>
               </li>
@@ -89,6 +111,15 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link to="/support">Contact</Link>
+              </li>
+              <li>
+                <Link to="/careers">Careers</Link>
+              </li>
+              <li>
+                <Link to="/press">Press</Link>
+              </li>
+              <li>
+                <Link to="/changelog">Changelog</Link>
               </li>
             </ul>
           </nav>
@@ -107,12 +138,26 @@ export function SiteFooter() {
               <li>
                 <Link to="/terms">Terms</Link>
               </li>
+              <li>
+                <Link to="/refund-policy">Refund policy</Link>
+              </li>
+              <li>
+                <Link to="/grievance-officer">Grievance officer</Link>
+              </li>
             </ul>
           </nav>
         </div>
         <div className="dc-footer-legal">
           <p suppressHydrationWarning>© {year} MyOtherApp. Times are shown in India Standard Time.</p>
           <p className="dc-footer-social">
+            {FOOTER_SOCIALS.map(([label, url]) => (
+              <span key={label}>
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+                {" · "}
+              </span>
+            ))}
             <a className="dc-footer-feed" href={feeds.events()} type="application/rss+xml">
               RSS
             </a>
