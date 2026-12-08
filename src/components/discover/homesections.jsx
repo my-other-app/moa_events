@@ -114,10 +114,11 @@ export function CityTiles({ cities }) {
   );
 }
 
+// Figma's words (owner, Q9 8 Dec).
 const STEPS = [
   ["Find an event", "Search by city, topic or type — or follow clubs you like."],
-  ["Register in one tap", "Sign in once and your details fill in for you. Paid tickets go through UPI or card."],
-  ["Show your QR", "Your ticket's QR gets you in at the door. Certificates arrive after, when the club gives them."],
+  ["Register in one tap", "Your details fill in for you. Paid tickets go through UPI or card."],
+  ["Show your QR", "Your ticket works offline. Your certificate arrives after."],
 ];
 
 export function HowItWorks() {
@@ -147,7 +148,7 @@ export function ForOrganisers() {
         <div>
           <p className="hm-eyebrow">For clubs</p>
           <h2 id="hm-org-title">Run your club&rsquo;s events here</h2>
-          <p>Sign-ups, tickets, check-in, certificates and a report when it&rsquo;s over. Start on the free plan.</p>
+          <p>Sign-ups, tickets, check-in, certificates and a report when it&rsquo;s over. Pro free for 14 days.</p>
         </div>
         <div className="hm-org-actions">
           <a className="hm-btn" href={signupUrl(CLUBS_URL, "pro", "monthly")}>
