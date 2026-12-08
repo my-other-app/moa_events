@@ -281,6 +281,11 @@
 .dc-evcard-foot.has-bar {
   border-top-color: transparent;
 }
+/* Owner Q1 (corrected 9 Dec): Figma's Event Card has no price/going foot row. The sideways row keeps it, and on a phone
+   the list item (Q7) shows its price and status pills there. */
+.dc-evcard:not(.dc-evcard--row) .dc-evcard-foot {
+  display: none;
+}
 .dc-evcard .dc-price {
   flex: 0 0 auto;
   font-size: 14px;
@@ -1300,7 +1305,8 @@
   .dc-evcard--list .dc-evcard-where span {
     white-space: normal;
   }
-  .dc-evcard--list .dc-evcard-foot {
+  .dc-evcard.dc-evcard--list .dc-evcard-foot {
+    display: flex;
     gap: 6px;
     min-height: 0;
     padding: 0;

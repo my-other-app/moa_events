@@ -8,6 +8,8 @@ export const POSTER = "/dev-preview/poster-lime-45.svg";
 export const CARD_POSTER = "/dev-preview/poster-lime.svg";
 
 const club = { id: 7, name: "GDG Cloud Trivandrum", slug: "gdg-cloud-trivandrum", logo: null, tagline: null, followers: 1240, location_name: "Thiruvananthapuram" };
+/** The event page's club with the batch 5 fields the frame shows: Verified, "9 events", Follow / Message the club. */
+const pageClub = { ...club, verified: true, events_count: 9, events_last_year: 12, events_per_month: 1, message: { kind: "mailbox", address: "gdg-cloud-trivandrum@myotherapp.in" } };
 
 const card = (id, slug, name, starts_at, location_name, clubRef, over = {}) => ({
   id, slug, name, poster: CARD_POSTER, starts_at, location_name, is_online: false, has_fee: false, fee: null,
@@ -32,7 +34,11 @@ export function geminiHackathon(over = {}, pageOver = {}) {
       is_online: false,
       location_name: "Technopark Phase 3, Thiruvananthapuram",
       location_link: "https://maps.app.goo.gl/technopark",
-      address: "Gate 2, Technopark Phase 3, Kazhakuttam, Thiruvananthapuram 695582 · Parking inside · Wheelchair access via the main lift",
+      // Batch 5: the crumb's city, the line under the map (Figma's copy).
+      city: { slug: "thiruvananthapuram", name: "Thiruvananthapuram", state: "Kerala", known: true },
+      venue_address: "Gate 2, Technopark Phase 3, Kazhakuttam, Thiruvananthapuram 695582",
+      venue_notes: "Parking inside · Wheelchair access via the main lift",
+      rescheduled: null,
       lat: 8.5581,
       lng: 76.8816,
       has_fee: false,
@@ -53,7 +59,12 @@ export function geminiHackathon(over = {}, pageOver = {}) {
       url: "https://myotherapp.in/events/build-with-ai-gemini-hackathon",
       ...over,
     },
-    club,
+    club: pageClub,
+    // Figma draws the FAQ tab but no frame draws its section (§6.4 Q15): two questions so the tab shows.
+    faq: [
+      { id: 1, question: "Do I need a team?", answer: "No. Come alone and we match you at 12:30." },
+      { id: 2, question: "What should I bring?", answer: "Your laptop and charger. There is power at every table." },
+    ],
     speakers: [
       { id: 1, name: "Dr. Lakshmi N.", designation: "AI researcher", photo: null, bio: null, link: null },
       { id: 2, name: "Rohan P.", designation: "Android developer", photo: null, bio: null, link: null },

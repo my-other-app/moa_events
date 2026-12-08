@@ -674,6 +674,15 @@ a.ep-chip:hover {
   line-height: 1.3;
   color: var(--ep-good-ink);
 }
+/* Figma's Verified tag: the same green pill with a dot before the word (batch 5 `club.verified`). */
+.ep .ep-verified::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
 .ep .ep-club .dc-avatar {
   border: 1px solid var(--dc-line);
 }
@@ -1724,6 +1733,58 @@ a.ep-chip:hover {
 }
 .ep .ep-org-meta {
   font-size: 13px;
+  line-height: 1.5;
+  color: var(--dc-text);
+}
+.ep .ep-org-namelink {
+  color: inherit;
+}
+.ep .ep-org-namelink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ep .ep-org-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+.ep .ep-org-btn {
+  background: var(--ep-card);
+}
+/* The FAQ (batch 5): a question per row, the agenda's rule between rows; the answer opens under it. */
+.ep .ep-faq {
+  border-top: 1px solid var(--dc-line);
+}
+.ep .ep-faq-item {
+  border-bottom: 1px solid var(--dc-line);
+}
+.ep .ep-faq-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--dc-ink);
+  list-style: none;
+  cursor: pointer;
+}
+.ep .ep-faq-q::-webkit-details-marker {
+  display: none;
+}
+.ep .ep-faq-q svg {
+  flex: 0 0 auto;
+  color: var(--dc-muted);
+  transition: transform 0.15s ease;
+}
+.ep .ep-faq-item[open] .ep-faq-q svg {
+  transform: rotate(180deg);
+}
+.ep .ep-faq-a {
+  padding: 0 0 16px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--dc-text);
 }

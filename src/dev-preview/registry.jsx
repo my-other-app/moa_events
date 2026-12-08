@@ -11,9 +11,10 @@ import Register from "@/components/register/register";
 import { registerClub, registerEvent } from "@/server/eventscoped";
 
 /** name → the page it renders (dev only; see app/dev-preview). */
-const eventPage = (raw) => () => (
+// The reader's own line ("14 from your college", batch 5) is read in the browser when signed in; fixtures give Figma's.
+const eventPage = (raw, viewer = { count: 14 }) => () => (
   <SitePage>
-    <EventView page={parseEventPage(raw)} shareRow={null} />
+    <EventView page={parseEventPage(raw)} shareRow={null} viewerPreview={viewer} />
   </SitePage>
 );
 

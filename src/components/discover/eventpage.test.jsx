@@ -57,7 +57,7 @@ describe("an event's page", () => {
     expect(screen.getByText("18:00–21:00 IST")).toBeInTheDocument();
     expect(screen.getAllByText("Lab 3B, COEP").length).toBeGreaterThan(0);
     expect(screen.getAllByText("₹250").length).toBeGreaterThan(0);
-    expect(within(document.querySelector(".ep-facts")).getByText("102 going · 18 seats left")).toBeInTheDocument();
+    expect(document.querySelector(".ep-facts")).toHaveTextContent("₹250 · 102 going · 18 seats left");
     expect(screen.getByAltText("Poster for Hack Night 04")).toHaveAttribute("src", "https://cdn.example/p.jpg");
     expect(screen.getByText("₹50,000")).toBeInTheDocument();
 

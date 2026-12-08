@@ -39,7 +39,7 @@ const FRESH = { known: false, on: false, busy: false, error: null, delta: 0, fli
  * with the follow (`set(true, { updates: true })`), a follower turns it on or
  * off with `setUpdates`, and unfollowing takes it back (the server does too).
  */
-function useClubFollow(clubId, signedIn) {
+export function useClubFollow(clubId, signedIn) {
   // `flips`: the reader's own presses, so only those animate (styles/motion.css).
   const [s, setS] = useState(FRESH);
   const acted = useRef(false);

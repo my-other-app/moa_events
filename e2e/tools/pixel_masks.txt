@@ -8,3 +8,11 @@ W1.1-834 both 0,2963,834,3402 # Q6 (owner 8 Dec): Figma slip — "How it works" 
 W1.1-834 both 48,4172,786,4436 # Q6: Figma slip — the app band's title is clipped ("IN YOUR POCKE")
 W1.1-834 both 0,4509,834,5314 # Q6: Figma slip — the tablet footer is drawn at x 8; the site keeps the 48 margin
 W1.1-390 both 20,5077,370,5342 # Q6: Figma slip — the phone app band is drawn empty; the site shows its copy and store buttons
+W10.01-1440 both cut:1683,1847 # Q10 (owner 9 Dec, build the FAQ): the FAQ section; Figma draws the FAQ tab but no frame draws the section (Q15)
+W10.01-834 both cut:1996,2160 # Q10: the FAQ section (no frame draws it; Q15)
+W10.01-1440 both 800,364,912,390 # Q13 (owner 9 Dec): keep "· 86 seats left" after Figma's facts line
+W10.01-834 both 320,632,432,658 # Q13: "· 86 seats left"
+W10.01-1440 both 424,991,503,1015 424,1057,503,1081 # Q13 (owner 9 Dec): keep the PARALLEL tag on parallel agenda slots
+W10.01-834 both 352,1283,431,1307 352,1349,431,1373 # Q13: PARALLEL tags
+W10.01-1440 both 118,1816,420,1854 # Q13 (owner 9 Dec): keep the heading "Similar events" (Figma: "Similar events nearby")
+W10.01-834 both 46,2129,350,2167 # Q13: "Similar events" heading

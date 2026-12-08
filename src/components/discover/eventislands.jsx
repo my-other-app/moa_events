@@ -14,6 +14,9 @@ import { roomIsActive } from "@/utils/live";
 import { calendarLinks } from "@/utils/calendar";
 import { eventPath } from "@/utils/eventpage";
 import { EpIcon, RichText } from "./eventbits";
+import { discoverApi } from "@/api/discover";
+import { useAuth } from "@/auth/context";
+import { useClubFollow } from "./clubislands";
 
 /* ---------- share and calendar ---------- */
 
@@ -407,5 +410,68 @@ export function About({ text }) {
         </button>
       ) : null}
     </>
+  );
+}
+
+/* ---------- batch 5: the reader's own lines, the organiser card's buttons (waits on deploy) ---------- */
+
+const viewers = new Map();
+/** One viewer read per event per page view, shared by the islands that need it. */
+function viewerOnce(ref) {
+  if (!viewers.has(ref)) viewers.set(ref, discoverApi.viewer(ref));
+  return viewers.get(ref);
+}
+
+/**
+ * " · 14 from your college" in the facts line: read in the browser after the page draws, signed in only, so the
+ * cached page never carries the reader's data. Nothing on an older API (the call fails quietly) or a zero count.
+ * `preview` is the dev-preview fixture's Figma sample ({count}), never set on a real page.
+ */
+export function FromYourCollege({ eventRef, preview = null }) {
+  const auth = useAuth();
+  const signedIn = auth.status === "signed-in";
+  const [count, setCount] = useState(preview?.count || 0);
+  useEffect(() => {
+    if (preview || !signedIn || !eventRef) return undefined;
+    let alive = true;
+    viewerOnce(eventRef).then((v) => alive && setCount(v.from_your_college?.count || 0));
+    return () => {
+      alive = false;
+    };
+  }, [eventRef, signedIn, preview]);
+  if (!count) return null;
+  return <span className="ep-fact-college">{` · ${count.toLocaleString("en-IN")} from your college`}</span>;
+}
+
+/**
+ * The organiser card's Follow and "Message the club" (Figma W10). Follow works signed in (the club page's follow
+ * state); signed out it opens sign-in and follows once done. "Message the club" mails the club's @myotherapp.in
+ * mailbox or contact address (`club.message`, batch 5), and is left out when the API gives none.
+ */
+export function OrganiserActions({ club }) {
+  const auth = useAuth();
+  const signedIn = auth.status === "signed-in";
+  const follow = useClubFollow(club.id ?? null, signedIn);
+  const onFollow = () => {
+    if (follow.busy) return;
+    if (!signedIn) {
+      if (auth.enabled) auth.openSignIn({ reason: "follow", onDone: () => follow.set(true) });
+      return;
+    }
+    follow.set(!follow.on);
+  };
+  return (
+    <span className="ep-org-actions">
+      {club.id !== null && club.id !== undefined ? (
+        <button type="button" className="dc-btn dc-btn--ghost dc-btn--sm ep-org-btn" aria-pressed={follow.on} aria-busy={follow.busy || undefined} onClick={onFollow}>
+          {follow.on ? "Following" : "Follow"}
+        </button>
+      ) : null}
+      {club.message ? (
+        <a className="dc-btn dc-btn--ghost dc-btn--sm ep-org-btn" href={`mailto:${club.message.address}`}>
+          Message the club
+        </a>
+      ) : null}
+    </span>
   );
 }

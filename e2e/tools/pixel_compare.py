@@ -1,6 +1,6 @@
 """Compare a built capture with its Figma reference (QUALITY_BAR_PIXEL).
 
-Usage: python3 -I pixel_compare.py REF.png CAP.png [--mask x0,y0,x1,y1 ...] [--json]
+Usage: python3 -I pixel_compare.py REF.png CAP.png [--mask x0,y0,x1,y1 ...] [--cut y0,y1 ...] [--json]
 
 Both images are taken at 1x and the same size (the capture is cropped/padded to
 the reference). Reports:
@@ -67,6 +67,17 @@ def unmatched_edges(ref, cap):
 def main(argv):
     ref_p, cap_p = argv[0], argv[1]
     masks = [tuple(int(v) for v in argv[i + 1].split(",")) for i, a in enumerate(argv) if a == "--mask"]
+    # --cut y0,y1: rows of the capture taken out before comparing: a section the site has and no frame draws (each one
+    # listed with its reason in pixel_masks.txt as "cut:y0,y1"). Applied bottom-up so the numbers are the capture's own.
+    cuts = sorted((tuple(int(v) for v in argv[i + 1].split(",")) for i, a in enumerate(argv) if a == "--cut"), reverse=True)
+    if cuts:
+        im = Image.open(cap_p).convert("RGB")
+        for y0, y1 in cuts:
+            keep = Image.new("RGB", (im.width, im.height - (y1 - y0)))
+            keep.paste(im.crop((0, 0, im.width, y0)), (0, 0)); keep.paste(im.crop((0, y1, im.width, im.height)), (0, y0))
+            im = keep
+        import tempfile, os
+        fd, cap_p = tempfile.mkstemp(suffix=".png"); os.close(fd); im.save(cap_p)
     ref = load(ref_p); cap = load(cap_p, ref.size)
     for im in (ref, cap):
         d = ImageDraw.Draw(im)

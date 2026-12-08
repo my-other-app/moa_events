@@ -11,7 +11,7 @@ import { clubPagePath, speakerPagePath } from "@/seo/urls";
 import { Avatar } from "./bits";
 import { EventCover } from "./cover";
 import Icon from "./icons";
-import { EpIcon } from "./eventbits";
+import { EpIcon, RichText } from "./eventbits";
 import { RegisterGo } from "../register/registercta";
 
 /*
@@ -24,7 +24,7 @@ import { RegisterGo } from "../register/registercta";
  * the registration flow's own, in register/registercta.jsx.
  */
 export { About, CalendarButton, CardMenu, LiveStrips, SectionNav, ShareButton } from "./eventislands";
-import { CopyLinkButton } from "./eventislands";
+import { CopyLinkButton, OrganiserActions } from "./eventislands";
 export { EpIcon, RichText } from "./eventbits";
 
 /** A person's round photo over their initials: the initials show while it loads, or if it never does. */
@@ -332,14 +332,28 @@ export function Organisers({ hosts, club }) {
         {hosts.map((h, i) => {
           // In full, as Figma's card says it ("1,240 followers").
           const followers = i === 0 && club?.followers > 0 ? `${club.followers.toLocaleString("en-IN")} ${club.followers === 1 ? "follower" : "followers"}` : null;
+          // "9 events" (batch 5 `club.events_count`, waits on deploy): public events run or coming.
+          const events = i === 0 && club?.events_count > 0 ? `${club.events_count.toLocaleString("en-IN")} ${club.events_count === 1 ? "event" : "events"}` : null;
+          const own = i === 0 && club;
           return (
             <li key={h.slug || h.id || i} className="ep-org">
               <Avatar name={h.name} src={h.logo} size={40} />
               <div className="ep-org-text">
-                <p className="ep-org-name">{h.name}</p>
-                <p className="ep-org-meta">{[i === 0 ? "Organiser" : "Co-host", followers].filter(Boolean).join(" · ")}</p>
+                <p className="ep-org-name">
+                  {h.slug ? (
+                    <Link className="ep-org-namelink" to={clubPagePath(h)}>
+                      {h.name}
+                    </Link>
+                  ) : (
+                    h.name
+                  )}
+                </p>
+                <p className="ep-org-meta">{[i === 0 ? "Organiser" : "Co-host", events, followers].filter(Boolean).join(" · ")}</p>
               </div>
-              {h.slug ? (
+              {/* Figma W10: the host's card has Follow and "Message the club"; a co-host's links to its page. */}
+              {own ? (
+                <OrganiserActions club={club} />
+              ) : h.slug ? (
                 <Link className="dc-btn dc-btn--ghost dc-btn--sm ep-org-go" to={clubPagePath(h)} aria-label={`About ${h.name}`}>
                   About the club
                 </Link>
@@ -451,7 +465,11 @@ export function Venue({ event }) {
           <a className="ep-map-go" href={directions} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${event.location_name || "the venue"}`} />
         </div>
       ) : null}
-      <p className="ep-venue-line">{event.location_name || "Venue to be announced"}</p>
+      {/* Figma W10: the full address and the getting-there note under the map (batch 5, waits on deploy); an older API
+          sends neither, and the venue's name stands there as before. */}
+      <p className="ep-venue-line">
+        {[event.venue_address || event.location_name || "Venue to be announced", event.venue_notes].filter(Boolean).join(" · ")}
+      </p>
     </EpSection>
   );
 }
@@ -511,5 +529,28 @@ export function ShareRow({ row }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * The event's FAQ (batch 5 `faq`, waits on deploy): each question opens its answer. Figma W10 draws the FAQ tab; no
+ * frame draws the section itself, so it follows the page's other quiet sections (EpSection) and its rows (the agenda's
+ * rule between rows).
+ */
+export function Faq({ items }) {
+  return (
+    <EpSection id="faq" title="FAQ">
+      <div className="ep-faq">
+        {items.map((f) => (
+          <details key={f.id} className="ep-faq-item">
+            <summary className="ep-faq-q">
+              <span>{f.question}</span>
+              <Icon name="chevronDown" size={16} />
+            </summary>
+            <RichText text={f.answer} className="ep-faq-a" />
+          </details>
+        ))}
+      </div>
+    </EpSection>
   );
 }

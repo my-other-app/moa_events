@@ -298,7 +298,52 @@ const DEMO = { is_demo: flag };
  * club offers "Get updates from <club> on WhatsApp" (src/utils/clubupdates.js).
  * Kept only when true, so a club from an API without it reads as before.
  */
-const CLUB_EXTRAS = { ...DEMO, whatsapp_updates: flag };
+/**
+ * Batch 5 (waits on deploy; backend docs/scale/BATCH5.md): `verified` (the Verified tag, NOT `is_verified`, which every
+ * listed club has), and on an event page's club the organiser card's `events_count`, `events_per_month` and `message`
+ * ({kind, address}, "Message the club"). Each kept only when the API sends it, so an older answer reads as before.
+ */
+const countOf = (v) => {
+  const x = nOrNull(v);
+  return x !== null && x >= 0 ? Math.floor(x) : null;
+};
+const clubMessage = (v) => {
+  const m = obj(v);
+  const address = str(m?.address);
+  return address && /^[^\s@]+@[^\s@]+$/.test(address.trim()) ? { kind: m.kind === "mailbox" ? "mailbox" : "email", address: address.trim() } : null;
+};
+const CLUB_EXTRAS = {
+  ...DEMO,
+  whatsapp_updates: flag,
+  verified: flag,
+  events_count: countOf,
+  events_per_month: (v) => {
+    const x = nOrNull(v);
+    return x !== null && x > 0 ? x : null;
+  },
+  message: clubMessage,
+};
+/** An event's city (batch 5): {slug, name, state, known}; `known: false` is a typed city with no city page. */
+export const parseEventCity = (v) => {
+  const c = obj(v);
+  if (!c || !str(c.name)) return null;
+  const known = c.known !== false && Boolean(str(c.slug));
+  return { slug: known ? c.slug.trim() : null, name: c.name.trim(), state: str(c.state), known };
+};
+/** A moved event's first date (batch 5 `rescheduled: {from, at}`). */
+const parseRescheduled = (v) => {
+  const r = obj(v);
+  return r && isoOrNull(r.from) ? { from: r.from, at: isoOrNull(r.at) } : null;
+};
+/** The event's FAQ (batch 5, top level beside `agenda`): question/answer pairs in order. */
+export function parseFaq(v) {
+  const items = Array.isArray(v) ? v : obj(v)?.items;
+  return list(items, (f, i) => {
+    const o = obj(f);
+    if (!o || !str(o.question) || !str(o.answer)) return null;
+    return { id: idOf(o.id) ?? `faq-${i}`, question: o.question.trim(), answer: textOf(o.answer) };
+  });
+}
 /**
  * How many applied (`applied_count`), on an event that reviews registrations
  * only: every registration ever made for it. A whole number, zero or more;
@@ -764,6 +809,11 @@ export function parseEventDetail(e) {
       postal_code: (v) => (typeof v === "string" || typeof v === "number" ? str(String(v)) : null),
       // Only on a cancelled event: why, and when (src/utils/cancelled.js).
       cancellation: (v, all) => (all.status === "cancelled" ? parseCancellation(v) || { reason: null, cancelled_at: null } : null),
+      // Batch 5 (waits on deploy): the city for the crumb, the venue's address and getting-there note, a move.
+      city: parseEventCity,
+      venue_address: (v, all) => (all.is_online ? null : str(v)?.trim() || null),
+      venue_notes: (v, all) => (all.is_online ? null : str(v)?.trim() || null),
+      rescheduled: parseRescheduled,
       // The link-preview picture (feature-register/social-posting-contract.md): an https address, or nothing.
       share_image_url: (v) => (typeof v === "string" && /^https:\/\/[^\s]+$/i.test(v.trim()) ? v.trim() : null),
     }),
@@ -845,6 +895,8 @@ export function parseEventPage(d) {
     club,
     speakers: list(o.speakers, parseSpeaker),
     agenda: parseAgenda(o.agenda),
+    // Batch 5 (waits on deploy): none on an older API, and the tab and section stay hidden.
+    faq: parseFaq(o.faq),
     team,
     team_source: team.length && TEAM_SOURCES.has(o.team_source) ? o.team_source : "none",
     // Absent from an older API: none, and neither section shows.

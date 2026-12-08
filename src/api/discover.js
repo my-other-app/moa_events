@@ -130,6 +130,29 @@ export const discoverApi = {
   },
 
   /** How many events each day of `month` has, with the list's filters. */
+  /**
+   * Batch 5 (waits on deploy): the reader's own lines on an event page ("14 from your college", following the club).
+   * An older API answers 404/405: read as nothing, so the page simply has no such line.
+   */
+  viewer: (ref) =>
+    getAsReader(`/api/v1/discover/events/${encodeURIComponent(ref)}/viewer`).then(
+      (d) => {
+        const o = d && typeof d === "object" ? d : {};
+        const c = o.from_your_college && typeof o.from_your_college === "object" ? o.from_your_college : null;
+        const count = c && Number.isFinite(Number(c.count)) ? Math.max(0, Math.floor(Number(c.count))) : 0;
+        return {
+          signed_in: o.signed_in === true,
+          from_your_college: count > 0 ? { count, org_name: typeof c.org_name === "string" ? c.org_name : null } : null,
+          following_club: typeof o.following_club === "boolean" ? o.following_club : null,
+        };
+      },
+      () => ({ signed_in: false, from_your_college: null, following_club: null })
+    ),
+  /**
+   * Batch 5 (waits on deploy): "Email me new events like this" (`kind: "search"`, the current filters) and "Tell me about
+   * the next one" / "Tell me the new date" (`kind: "club_next"`). Answers {status: "active" | "confirm_sent"}.
+   */
+  eventAlert: (body) => apiClient.post("/api/v1/event-alerts", body, { userOnly: true }).then((r) => r.data || {}),
   calendar: (filters, where, month) => get("/api/v1/discover/calendar", calendarQuery(filters, where, month)).then(parseCalendar, tag),
 
   clubs: (filters, where, paging) => get("/api/v1/discover/clubs", clubsQuery(filters, where, paging)).then(parseClubsPage, tag),

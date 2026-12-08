@@ -18,6 +18,7 @@ import {
   CancelledNotice,
   Contact,
   EndedNotice,
+  Faq,
   EpIcon,
   EpSection,
   LiveStrips,
@@ -33,6 +34,7 @@ import {
   Venue,
 } from "./eventparts";
 import Icon from "./icons";
+import { FromYourCollege } from "./eventislands";
 import { topicTone } from "./topicbits";
 
 const rupees = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
@@ -78,7 +80,8 @@ function ClubRow({ club, cohosts }) {
       <span className="ep-club-text">
         <span className="ep-club-by">Hosted by</span>
         <span className="ep-club-name">{club.name}</span>
-        {club.followers > 0 ? <span className="ep-club-meta">{plural(club.followers, "follower")}</span> : null}
+        {club.verified ? <Verified /> : null}
+        {!club.verified && club.followers > 0 ? <span className="ep-club-meta">{plural(club.followers, "follower")}</span> : null}
       </span>
     </>
   );
@@ -92,8 +95,13 @@ function ClubRow({ club, cohosts }) {
 }
 
 /** Events › its first topic (the trail its BreadcrumbList gives, src/seo/structured.js) › This event. */
-function Crumbs({ topics }) {
-  const topic = topics[0] || null;
+/** Figma's Verified tag beside the club (batch 5 `club.verified`, set by the platform's admins; waits on deploy). */
+const Verified = () => <span className="ep-club-meta ep-verified">Verified</span>;
+
+function Crumbs({ topics, city }) {
+  // Figma W10: Events › {city} › This event. The city (batch 5, waits on deploy) links to its page only when the site
+  // has one (`known`); an older API sends none, and the event's first topic stands there as before.
+  const topic = city ? null : topics[0] || null;
   return (
     <nav className="ep-crumbs" aria-label="Breadcrumb">
       <ol>
@@ -101,6 +109,12 @@ function Crumbs({ topics }) {
           <Link to="/events">Events</Link>
           <Icon name="chevronRight" size={14} />
         </li>
+        {city ? (
+          <li>
+            {city.known ? <Link to={`/events/in/${encodeURIComponent(city.slug)}`}>{city.name}</Link> : <span>{city.name}</span>}
+            <Icon name="chevronRight" size={14} />
+          </li>
+        ) : null}
         {topic ? (
           <li>
             <Link to={topicPagePath(topic)}>{topic.name}</Link>
@@ -124,18 +138,16 @@ const Dot = () => (
  * the way to the map, or how an online event is joined), and the price with
  * who is going and the seats left.
  */
-function Facts({ event, club, venueLink }) {
+function Facts({ event, club, venueLink, viewerPreview = null }) {
   const lines = scheduleLines(event);
   // A cancelled event has no seats to speak of; one that reviews registrations shows none either (seatsLeft).
   const left = event.status === "cancelled" ? null : seatsLeft(event);
   // Nobody yet at an event that reviews registrations: "{Club} reviews every registration".
   const confirms = event.requires_approval === true && event.status !== "ended" ? confirmsEachPlace(club) : null;
-  const people =
-    event.status === "cancelled"
-      ? ""
-      : [peopleLine(event) || confirms, left !== null && left > 0 ? `${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : null]
-          .filter(Boolean)
-          .join(" · ");
+  const cancelled = event.status === "cancelled";
+  const people = cancelled ? "" : peopleLine(event) || confirms || "";
+  // Kept by the owner beside Figma's line (Q13, 9 Dec), after the reader's "N from your college".
+  const seats = !cancelled && left !== null && left > 0 ? `${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : "";
   return (
     <ul className="ep-facts">
       {lines ? (
@@ -165,11 +177,12 @@ function Facts({ event, club, venueLink }) {
       </li>
       <li className="ep-fact">
         <span className="ep-fact-main">{formatPrice(event.has_fee, event.fee)}</span>
-        {people ? (
-          <>
-            <Dot />
-            <span className="ep-fact-sub">{people}</span>
-          </>
+        {people || seats || !cancelled ? (
+          <span className="ep-fact-sub">
+            {people ? ` · ${people}` : ""}
+            {cancelled ? null : <FromYourCollege eventRef={event.slug || String(event.id)} preview={viewerPreview} />}
+            {seats ? <span className="ep-fact-seats">{` · ${seats}`}</span> : null}
+          </span>
         ) : null}
       </li>
     </ul>
@@ -252,7 +265,7 @@ function Rail({ id, eyebrow, title, seeAll, events }) {
  * at src/app/events/[slug]/page.jsx), and only the islands
  * (eventislands.jsx) run in the browser.
  */
-export function EventView({ page, shareRow = null }) {
+export function EventView({ page, shareRow = null, viewerPreview = null }) {
   const { event, club, speakers, agenda, team, team_source: teamSource, more_from_club: more, similar } = page;
   // The event's own sponsors and partners; an older API sends neither.
   const sponsors = page.sponsors || [];
@@ -267,6 +280,7 @@ export function EventView({ page, shareRow = null }) {
   const hasAbout = Boolean(event.about);
   const topics = event.topics || [];
   const hosts = club ? hostsOf(club, cohosts) : [];
+  const faq = page.faq || [];
 
   const sections = [
     hasAbout && ["about", "About"],
@@ -277,6 +291,7 @@ export function EventView({ page, shareRow = null }) {
     partners.length > 0 && ["partners", partners.length === 1 ? "Partner" : "Partners"],
     hasVenue && ["venue", event.is_online ? "Online" : "Venue"],
     event.guidelines && ["guidelines", "Guidelines"],
+    faq.length > 0 && ["faq", "FAQ"],
     hosts.length > 0 && ["organiser", hosts.length === 1 ? "Organiser" : "Organisers"],
     showTeam && ["team", "Team"],
     contact && ["contact", "Contact"],
@@ -309,13 +324,13 @@ export function EventView({ page, shareRow = null }) {
         <div className="ep-bandmenu">{menu}</div>
 
         <header className="ep-intro">
-          <Crumbs topics={topics} />
+          <Crumbs topics={topics} city={event.city || null} />
           <Chips event={event} prize={prize} topics={topics} demand={demand} />
           {club ? <ClubRow club={club} cohosts={cohosts} /> : null}
           <h1 id="ep-title" className="ep-title">
             {event.name}
           </h1>
-          <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} />
+          <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} viewerPreview={viewerPreview} />
           {/* Share and Add to calendar sit in the register card's menu (owner, Q4 8 Dec); on a phone, on the poster's corner. */}
           <RegisterCard event={event} club={club} menu={menu} />
 
@@ -356,6 +371,7 @@ export function EventView({ page, shareRow = null }) {
             </EpSection>
           ) : null}
 
+          {faq.length ? <Faq items={faq} /> : null}
           {hosts.length ? <Organisers hosts={hosts} club={club} /> : null}
           {showTeam ? <Team team={team} source={teamSource} club={club} /> : null}
           {contact ? <Contact contact={contact} /> : null}
