@@ -428,33 +428,18 @@ export function Venue({ event }) {
     safeHref(event.location_link) ||
     (hasPoint
       ? `https://www.google.com/maps/dir/?api=1&destination=${event.lat},${event.lng}`
-      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location_name)}`);
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location_name || "")}`);
+  // Figma's Map Placeholder: a static map tile that links to directions (the pin, or the venue's name when there's no pin).
+  const where = hasPoint ? `${event.lat},${event.lng}` : event.location_name ? encodeURIComponent(event.location_name) : null;
   return (
     <EpSection id="venue" title="Venue">
-      <div className="ep-venue">
-        {hasPoint ? (
-          <div className="ep-map">
-            <iframe
-              title={`Map of ${event.location_name || "the venue"}`}
-              src={`https://www.google.com/maps?q=${event.lat},${event.lng}&z=15&output=embed`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
-        ) : null}
-        <div className="ep-venue-row">
-          <span className="ep-tile ep-tile--icon" aria-hidden="true">
-            <Icon name="pin" size={20} />
-          </span>
-          <div className="ep-venue-text">
-            <p className="ep-venue-name">{event.location_name || "Venue to be announced"}</p>
-            {hasPoint ? <p className="ep-venue-sub">Pinned on the map</p> : null}
-          </div>
-          <a className="dc-btn dc-btn--ghost dc-btn--sm ep-venue-go" href={directions} target="_blank" rel="noopener noreferrer">
-            <Icon name="navigation" size={15} /> Get directions
-          </a>
+      {where ? (
+        <div className="ep-map">
+          <iframe title={`Map of ${event.location_name || "the venue"}`} src={`https://www.google.com/maps?q=${where}&z=15&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" tabIndex={-1} />
+          <a className="ep-map-go" href={directions} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${event.location_name || "the venue"}`} />
         </div>
-      </div>
+      ) : null}
+      <p className="ep-venue-line">{event.location_name || "Venue to be announced"}</p>
     </EpSection>
   );
 }

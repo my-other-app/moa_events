@@ -20,6 +20,8 @@ try {
       const ctx = await browser.newContext({ viewport: { width: +width, height: +width < 600 ? 842 : 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date(now));
+      // The venue map is Figma's "Map Placeholder": serve the embed as an empty page so the frame shows its own fill.
+      await page.route(/google\.com\/maps/, (r) => r.fulfill({ contentType: "text/html", body: "<html><body style='margin:0;background:transparent'></body></html>" }));
       await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
       await page.goto(`${base}/dev-preview/${preview}`, { waitUntil: "networkidle", timeout: 120000 });
       await page.evaluate(() => document.fonts.ready);

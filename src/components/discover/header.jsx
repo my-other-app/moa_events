@@ -322,7 +322,8 @@ function FullHeader() {
     setSheet(false);
     setApp({ loaded: true, open: true });
   };
-  const onEvents = pathname === "/events" || pathname.startsWith("/events/in");
+  // Figma W0/W10: Events is the current tab on the finder, the city pages and an event's own page.
+  const onEvents = pathname === "/events" || pathname.startsWith("/events/");
 
   return (
     <header className={`dc-header dc-scope${scrolled ? " is-scrolled" : ""}${mega || sheet ? " is-menu" : ""}`}>

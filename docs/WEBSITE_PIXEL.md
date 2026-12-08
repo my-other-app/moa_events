@@ -375,3 +375,21 @@ Also shareable: the screenshot harness (frame → route → width map, threshold
 9. Old pages that read `--dc-slate` (pricing, for-clubs, live, quests, poster, calendar) unchanged.
 10. DM Sans opsz 14: compare W10.01 title/body glyph widths; Plex Mono on verify, ticket, register codes, account.
 11. Motion: durations 150/220/320, press 0.98, reveal 16px/80ms.
+
+## 6. P6 pixel results
+
+Measured on this Mac with the harness below (8 Dec 2026). Only measured passes count.
+
+### 6.1 How it is measured
+- **Fixtures:** `/dev-preview/{name}` (dev only; a production build answers 404) renders a page component from `src/dev-preview/*` with the frame's own sample copy (Build with AI: Gemini Hackathon, GDG Cloud Trivandrum, …). Figma's Poster art (44:620, Lime) is `public/dev-preview/poster-lime-45.svg` (4:5, an event's poster) and `poster-lime.svg` (stretched to the frame, as the Event Card draws it); both switch to Figma's dark art colours (#242a28 / #7fbbe8).
+- **Server clock:** the dev server starts on Figma's "now", Mon 14 Dec 2026 09:00 IST (`e2e/tools/freeze-clock.cjs`, `PX_NOW`); the browser's clock is frozen to the same instant.
+- **Run:** `e2e/tools/dev_server.sh` (port 3005, a dummy Google client id so "Sign in" shows as in the frames), then `PX_OUT=/tmp/moa-px e2e/tools/pixel_all.sh [state-regex]`. `capture.mjs` drives chrome-headless-shell (playwright-core from the clubs worktree), full page at 1x, viewport 1440×900 / 834×900 / 390×842 (842 puts the phone's fixed register bar where the frames draw it), reduced motion, `moa.theme` set before load. The Google Maps embed is served as an empty page, so the map tile shows its own fill (Figma's Map Placeholder).
+- **Compare:** the club dashboard's `pixel_compare.py`, unchanged (mean RGB diff ≤ 2.0 and no 128px tile better aligned by more than ±1px). The capture is cropped or padded (white) to the reference's size, so a page of a different height fails on the padding alone. `boxes.mjs` prints element boxes for the ±1px geometry check.
+- **References:** `e2e/figma-refs/<state>-<width>-<theme>.png`, exported at 1x from the frame ids in §1 (get_screenshot at natural size).
+- **Masks:** `e2e/tools/pixel_masks.txt`; empty — no difference has an owner-approved mask yet.
+
+### 6.2 Results
+
+| State | Built | Pixel light (1440 / 834 / 390) | Pixel dark (1440 / 834 / 390) | Mean diff L / D | Notes |
+|---|---|---|---|---|---|
+| W10.01 Event — Upcoming, free | B | fail / fail / fail | fail / fail / fail | 11.2 · 13.8 · 23.3 / 12.6 · 22.9 · 29.2 | Hero rhythm, register card, chips, avatars, speakers, venue tile, rail and footer now follow the frame (±1px on the hero column at 1440, checked with boxes.mjs). Left: D1 city crumb, D2 Verified tag (followers shown), D3 "14 from your college", G28 date format, Share/Add to calendar row (+50px, kept), card foot row (+44px each, owner decision §3.1-6), Q1–Q4 below; 834/390: posters are never cropped (contain over a blurred copy) where the frames crop the art (Q5); phone rail is cards not Figma's list (G11). |

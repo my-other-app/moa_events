@@ -80,7 +80,8 @@ describe("an event's page", () => {
     const map = screen.getByTitle("Map of Lab 3B, COEP");
     expect(map).toHaveAttribute("src", "https://www.google.com/maps?q=18.5293,73.8565&z=15&output=embed");
     expect(map).toHaveAttribute("loading", "lazy");
-    expect(screen.getByRole("link", { name: /Get directions/ })).toHaveAttribute("href", "https://maps.app.goo.gl/abc");
+    // Figma: the map tile itself is the way there.
+    expect(screen.getByRole("link", { name: "Directions to Lab 3B, COEP" })).toHaveAttribute("href", "https://maps.app.goo.gl/abc");
     expect(screen.getByRole("link", { name: "Asha Rao on LinkedIn" })).toBeInTheDocument();
     expect(within(document.getElementById("contact")).getByRole("link", { name: /hello@circuit.example.org/ })).toHaveAttribute("href", "mailto:hello@circuit.example.org");
     expect(screen.getByRole("link", { name: /\+91 98765 43210/ })).toHaveAttribute("href", "tel:+919876543210");
@@ -119,14 +120,15 @@ describe("an event's page", () => {
   it("leaves out what a sparse event doesn't have, and never says 0", () => {
     show(sparseEvent());
     expect(title("Quiet Evening")).toBeInTheDocument();
-    for (const name of ["About this event", "Prizes", "Speakers", "Agenda", "Guidelines", "Organising team", "Questions?", /More from/, "Similar events"]) {
+    for (const name of ["About", "Prizes", "Speakers", "Agenda", "Guidelines", "Organising team", "Questions?", /More from/, "Similar events"]) {
       expect(h2(name)).toBeNull();
     }
     // One section is no reason for a tab bar.
     expect(screen.queryByRole("navigation", { name: "On this page" })).toBeNull();
     expect(h2("Venue")).toBeInTheDocument();
-    expect(screen.queryByTitle(/Map of/)).toBeNull();
-    expect(screen.getByRole("link", { name: /Get directions/ })).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=Yasya%20Hall");
+    // No pin: the map finds the venue by its name, and still leads there.
+    expect(screen.getByTitle("Map of Yasya Hall")).toHaveAttribute("src", "https://www.google.com/maps?q=Yasya%20Hall&z=15&output=embed");
+    expect(screen.getByRole("link", { name: "Directions to Yasya Hall" })).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=Yasya%20Hall");
 
     // No poster: the generated cover, never a broken image.
     expect(document.querySelector(".ep-poster img")).toBeNull();
