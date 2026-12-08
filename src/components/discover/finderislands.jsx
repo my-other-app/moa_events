@@ -40,6 +40,7 @@ import { CalendarView } from "./calendarview";
 import { DatePicker, DatePopover, DateSheet } from "./datepicker";
 import { FilterSelect, FilterSheet, FinderSearch, LoadMore, SortSelect, ViewToggle } from "./finder";
 import { LocationPill } from "./locationpill";
+import { useAuth } from "@/auth/context";
 import Icon from "./icons";
 
 const RADIUS_SELECT = [["", "Any distance"], ...RADIUS_OPTIONS.map((r) => [String(r), `Within ${r} km`])];
@@ -124,7 +125,8 @@ export function FinderSearchBox({ label, placeholder }) {
  * renders the list near it), with the order by distance the address asked
  * for (`sortAsked`). `where` is the API's word for the place.
  */
-export function FinderPlace({ where, sortAsked = "" }) {
+/** `pill={false}`: only the arrival step (a kept place into the address), for a page whose pill is in its sheet. */
+export function FinderPlace({ where, sortAsked = "", pill = true }) {
   const { filters, update } = useFinder();
   const [stored] = useWhere();
   const here = nearPoint(filters.near);
@@ -148,6 +150,7 @@ export function FinderPlace({ where, sortAsked = "" }) {
     }
   };
 
+  if (!pill) return null;
   return <LocationPill where={here ? where : null} stored={stored} onChange={change} onAnywhere={here ? () => update(anywhere) : null} />;
 }
 
@@ -169,7 +172,11 @@ export function SheetButton({ children }) {
  * `topics` the Topic select's options ([[slug, name]]; none: no select)
  * and `topic` the picked one's slug.
  */
-export function EventFilters({ count = null, capped = false, dates = "", calendar = false, topics = [], topic = "" }) {
+/**
+ * `bar={false}` (Figma W2.1, owner Q14): no filter bar on the page; the controls are in the "More filters" sheet, with
+ * `sheetExtra` (the place, the calendar) above them.
+ */
+export function EventFilters({ count = null, capped = false, dates = "", calendar = false, topics = [], topic = "", bar = true, sheetExtra = null }) {
   const { filters, update, sheet, setSheet, picker, setPicker } = useFinder();
   const knowsWhere = Boolean(filters.near);
   const where = nearPoint(filters.near) || ANYWHERE;
@@ -227,20 +234,23 @@ export function EventFilters({ count = null, capped = false, dates = "", calenda
 
   return (
     <>
-      <div className="dc-filterbar" role="group" aria-label="Filters">
-        {controls(false)}
-        {active ? (
-          <button type="button" className="dc-filterbar-clear" onClick={clearAll}>
-            Clear filters
-          </button>
-        ) : null}
-      </div>
+      {bar ? (
+        <div className="dc-filterbar" role="group" aria-label="Filters">
+          {controls(false)}
+          {active ? (
+            <button type="button" className="dc-filterbar-clear" onClick={clearAll}>
+              Clear filters
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <FilterSheet
         open={sheet}
         onClose={() => setSheet(false)}
         onClear={active ? clearAll : null}
         doneLabel={count === null ? "Show results" : `Show ${formatTotal(count, capped)} ${count === 1 && !capped ? "event" : "events"}`}
       >
+        {sheetExtra}
         {controls(true)}
       </FilterSheet>
       <DateSheet open={picker === "sheet"} onClose={() => setPicker(null)}>
@@ -321,7 +331,7 @@ export function MonthCount({ month, radiusKm = null }) {
  * List or calendar, and the order. `sortOptions` are [value, label,
  * disabled?] (from eventSortOptions); `hint` explains a switched-off one.
  */
-export function EventTools({ calendar, sortOptions, hint = "" }) {
+export function EventTools({ calendar, sortOptions, hint = "", toggle = true }) {
   const { filters, path, go, update } = useFinder();
   const setView = (next) => {
     if (next === (calendar ? "calendar" : "list")) return;
@@ -329,9 +339,23 @@ export function EventTools({ calendar, sortOptions, hint = "" }) {
   };
   return (
     <div className="dc-resulttools">
-      <ViewToggle view={calendar ? "calendar" : "list"} onChange={setView} />
-      {calendar ? null : <SortSelect value={filters.sort || "date"} options={sortOptions} onChange={(v) => update({ sort: v === "date" ? "" : v })} hint={hint} />}
+      {toggle ? <ViewToggle view={calendar ? "calendar" : "list"} onChange={setView} /> : null}
+      {calendar ? null : <SortSelect value={filters.sort || "date"} options={sortOptions} onChange={(v) => update({ sort: v === "date" ? "" : v })} hint={hint} icon={toggle} />}
     </div>
+  );
+}
+
+/** List or calendar, in the "More filters" sheet (Figma W2.1 draws no toggle on the page, owner Q14). */
+export function EventViewToggle({ calendar }) {
+  const { filters, path, go } = useFinder();
+  return (
+    <ViewToggle
+      view={calendar ? "calendar" : "list"}
+      onChange={(next) => {
+        if (next === (calendar ? "calendar" : "list")) return;
+        go(hrefOf(path, { ...filters, ...(next === "calendar" ? { view: "calendar" } : {}) }));
+      }}
+    />
   );
 }
 
@@ -355,7 +379,8 @@ const keyOf = (item) => item?.id ?? item?.slug;
  * offset, never past MAX_OFFSET (the API refuses that): there the list
  * stops, and says how to see the rest.
  */
-export function MoreResults({ kind, ids, total, capped = false, first = null, noun, className = "dc-grid dc-grid--4", headingLevel = 2, children }) {
+/** `moreLabel` ("Load {n} more") / `bare`: Figma W2.1's button with no count beside it (the line over the grid has it). */
+export function MoreResults({ kind, ids, total, capped = false, first = null, noun, className = "dc-grid dc-grid--4", headingLevel = 2, moreLabel = null, bare = false, between = null, children }) {
   const finder = useFinder();
   const filters = finder?.filters || {};
   const point = nearPoint(filters.near);
@@ -416,7 +441,19 @@ export function MoreResults({ kind, ids, total, capped = false, first = null, no
           )
         )}
       </div>
-      <LoadMore shown={shown} total={s.total} capped={s.capped} stopped={s.stopped} busy={s.busy} error={s.error} onMore={loadMore} noun={noun} />
+      {between}
+      <LoadMore
+        shown={shown}
+        total={s.total}
+        capped={s.capped}
+        stopped={s.stopped}
+        busy={s.busy}
+        error={s.error}
+        onMore={loadMore}
+        noun={noun}
+        bare={bare}
+        label={moreLabel ? moreLabel.replace("{n}", String(s.total === null || s.capped ? PAGE_SIZE : Math.min(PAGE_SIZE, s.total - shown))) : undefined}
+      />
     </>
   );
 }
@@ -467,4 +504,80 @@ export function EventsCalendar({ month: monthParam = "" }) {
   };
 
   return <CalendarView filters={filters} where={where} month={month} items={state.items} status={state.status} onMonth={showMonth} onDay={showDay} onRetry={() => setAttempt((a) => a + 1)} />;
+}
+
+/* ---------- "Get these by email" (Figma W2.1, owner Q14; batch 5 POST /event-alerts, waits on deploy) ---------- */
+
+const ALERT_FILTERS = ["q", "category", "topic", "interest", "type", "price"];
+
+/**
+ * The email alert under the list: the current search's filters (and the place, when the list is about one) as an
+ * alert. Signed in, the account's address is used; signed out, the person types one and confirms it from the mail
+ * (double opt-in). An older API (404/405) says alerts aren't here yet.
+ */
+export function EventAlert({ city = null, label = "" }) {
+  const { filters } = useFinder();
+  const auth = useAuth();
+  const signedIn = auth.status === "signed-in";
+  const [email, setEmail] = useState("");
+  const [s, setS] = useState({ busy: false, done: null, error: null });
+  const point = nearPoint(filters.near);
+  const submit = (e) => {
+    e.preventDefault();
+    if (s.busy) return;
+    const f = Object.fromEntries(ALERT_FILTERS.filter((k) => filters[k]).map((k) => [k, filters[k]]));
+    if (point) Object.assign(f, { lat: point.lat, lng: point.lng, ...(filters.radius_km ? { radius_km: filters.radius_km } : {}) });
+    setS({ busy: true, done: null, error: null });
+    discoverApi.eventAlert({ kind: "search", filters: f, ...(label ? { label } : {}), ...(signedIn ? {} : { email: email.trim() }) }).then(
+      (r) => setS({ busy: false, done: r.status === "active" ? "active" : "confirm", error: null }),
+      (err) => {
+        const st = err?.response?.status;
+        const error =
+          st === 404 || st === 405
+            ? "Email alerts aren't available yet."
+            : st === 422
+              ? "Check the address, or you may have too many alerts already."
+              : st === 429
+                ? "Too many tries just now. Try again in a while."
+                : "Couldn't set up the alert just now. Try again.";
+        setS({ busy: false, done: null, error });
+      }
+    );
+  };
+  return (
+    <section className="ev-alert" aria-labelledby="ev-alert-title">
+      <div className="ev-alert-text">
+        <h2 id="ev-alert-title">Get these by email</h2>
+        <p>{`New events ${city ? `near ${city}` : "like these"}, once a week. Unsubscribe in one tap.`}</p>
+      </div>
+      {s.done ? (
+        <p className="ev-alert-done" role="status">
+          {s.done === "active" ? "Done. We'll email you new events like these." : "Check your email to confirm the alert."}
+        </p>
+      ) : (
+        <form className="ev-alert-form" onSubmit={submit}>
+          {signedIn ? null : (
+            <input
+              className="ev-alert-input"
+              type="email"
+              required
+              autoComplete="email"
+              aria-label="Your email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          )}
+          <button type="submit" className="dc-btn ev-alert-go" disabled={s.busy}>
+            {s.busy ? "Saving…" : "Alert me"}
+          </button>
+          {s.error ? (
+            <p className="ev-alert-error" role="alert">
+              {s.error}
+            </p>
+          ) : null}
+        </form>
+      )}
+    </section>
+  );
 }

@@ -175,6 +175,17 @@
 .dc-scope .dc-evcard-pills .dc-pill {
   position: static;
 }
+/* Figma's Event Card "Few spots left" (W1.1, W2.1): the lime pill, the live red dot, ink words in both themes. */
+.dc-scope .dc-evcard-pills .dc-pill--warn {
+  padding: 6px 10px;
+  background: var(--dc-accent);
+  color: #111827;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.dc-evcard-pills .dc-pill--warn::before {
+  background: var(--dc-live);
+}
 .dc-pill--quiet {
   background: rgba(255, 255, 255, 0.94);
   color: var(--dc-ink);
@@ -285,6 +296,12 @@
    the list item (Q7) shows its price and status pills there. */
 .dc-evcard:not(.dc-evcard--row) .dc-evcard-foot {
   display: none;
+}
+/* Without the foot, Figma's card ends 19px under the place line (W2.1: 106 from the poster to the card's edge). */
+@media (min-width: 768px) {
+  .dc-evcard:not(.dc-evcard--row) .dc-evcard-info {
+    padding-bottom: 5.5px;
+  }
 }
 .dc-evcard .dc-price {
   flex: 0 0 auto;

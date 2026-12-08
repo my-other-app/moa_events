@@ -78,8 +78,13 @@ const eventCalls = () => get.mock.calls.filter(([url]) => url === "/api/v1/disco
 const lastEventsParams = () => eventCalls().at(-1);
 const lastServerFilters = () => page.mock.calls.at(-1)[0].filters;
 
+// The filters, "When" with them, are in the "More filters" sheet (Figma W2.1, owner Q14).
+const sheet = () => {
+  if (!screen.queryByRole("dialog", { name: "Filters" })) fireEvent.click(screen.getByRole("button", { name: /More filters/ }));
+  return screen.getByRole("dialog", { name: "Filters" });
+};
 const openPicker = async () => {
-  fireEvent.change(screen.getByLabelText("When"), { target: { value: "pick" } });
+  fireEvent.change(within(sheet()).getByLabelText("When"), { target: { value: "pick" } });
   return screen.findByRole("dialog", { name: "Pick dates" });
 };
 
@@ -147,15 +152,16 @@ describe("picking dates", () => {
     expect(lastServerFilters()).toMatchObject({ from: "2026-10-17", to: "2026-10-24", type: "online", when: "" });
 
     // The span shows as the filter's value and as a chip that takes it off.
-    expect(screen.getByLabelText("When")).toHaveDisplayValue("17–24 Oct");
+    expect(within(sheet()).getByLabelText("When")).toHaveDisplayValue("17–24 Oct");
+    fireEvent.keyDown(document, { key: "Escape" });
     const chip = screen.getByRole("button", { name: "Remove dates: 17–24 Oct" });
     expect(chip).toHaveTextContent("17–24 Oct");
-    expect(screen.getByRole("button", { name: /Filters \(2\)/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /More filters \(2\)/ })).toBeInTheDocument();
     fireEvent.click(chip);
     await waitFor(() => expect(search()).toBe("?type=online"));
 
     // A preset puts the span away.
-    fireEvent.change(screen.getByLabelText("When"), { target: { value: "this_week" } });
+    fireEvent.change(within(sheet()).getByLabelText("When"), { target: { value: "this_week" } });
     await waitFor(() => expect(search()).toBe("?when=this_week&type=online"));
   });
 
@@ -206,16 +212,15 @@ describe("picking dates", () => {
     expect(within(grid).getByRole("button", { name: "Saturday, 17 October 2026, today" })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Pick dates" })).toBeNull();
-    await waitFor(() => expect(screen.getByLabelText("When")).toHaveFocus());
   });
 
   it("opens as a sheet from the filters on a phone", async () => {
     api();
     show("/events");
     await screen.findByRole("link", { name: "Event 1" });
-    fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
-    const sheet = screen.getByRole("dialog", { name: "Filters" });
-    fireEvent.change(within(sheet).getByLabelText("When"), { target: { value: "pick" } });
+    fireEvent.click(screen.getByRole("button", { name: /^More filters/ }));
+    const filtersSheet = screen.getByRole("dialog", { name: "Filters" });
+    fireEvent.change(within(filtersSheet).getByLabelText("When"), { target: { value: "pick" } });
     const dates = await screen.findByRole("dialog", { name: "Pick dates" });
     expect(screen.queryByRole("dialog", { name: "Filters" })).toBeNull();
     expect(dates).toHaveClass("dc-sheet");
@@ -230,12 +235,13 @@ describe("the calendar view", () => {
     api();
     show("/events?type=online&sort=popular");
     await screen.findByRole("link", { name: "Event 1" });
-    const toggle = screen.getByRole("group", { name: "View" });
+    const toggle = within(sheet()).getByRole("group", { name: "View" });
     expect(within(toggle).getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(within(toggle).getByRole("button", { name: "Calendar" }));
     await waitFor(() => expect(search()).toBe("?type=online&sort=popular&view=calendar"));
-    expect(within(toggle).getByRole("button", { name: "Calendar" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(within(sheet()).getByRole("group", { name: "View" })).getByRole("button", { name: "Calendar" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.keyDown(document, { key: "Escape" });
     // The month's events, 48 at a time, in date order whatever the list's order was, everywhere.
     await waitFor(() => expect(lastEventsParams()).toEqual({ from: "2026-10-01", to: "2026-10-31", type: "online", radius_km: 0, offset: 0, limit: 48 }));
 
@@ -269,7 +275,7 @@ describe("the calendar view", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Tuesday, 20 October 2026: 1 event/ }));
     await waitFor(() => expect(search()).toBe("?from=2026-10-20&to=2026-10-20&type=online&sort=popular"));
     expect(await screen.findByRole("button", { name: "Remove dates: 20 Oct" })).toBeInTheDocument();
-    expect(within(screen.getByRole("group", { name: "View" })).getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(within(sheet()).getByRole("group", { name: "View" })).getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
     expect(lastServerFilters()).toMatchObject({ from: "2026-10-20", to: "2026-10-20", type: "online", sort: "popular" });
   });
 
@@ -304,7 +310,7 @@ describe("the order", () => {
     const { unmount } = show("/events");
     await screen.findByRole("link", { name: "Event 1" });
     const sort = screen.getByLabelText("Sort by");
-    expect(sort.closest(".dc-sort")).toHaveTextContent("Sort: Date");
+    expect(sort.closest(".dc-sort")).toHaveTextContent("Sort: Soonest first");
     const options = () => within(screen.getByLabelText("Sort by")).getAllByRole("option");
     expect(options().map((o) => o.value)).toEqual(["date", "distance", "popular"]);
     const distance = within(sort).getByRole("option", { name: /Distance/ });

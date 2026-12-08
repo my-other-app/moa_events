@@ -7,8 +7,10 @@ import { EmptyState } from "./bits";
 import { EventCard } from "./eventcard";
 import {
   DateChip,
+  EventAlert,
   EventFilters,
   EventTools,
+  EventViewToggle,
   EventsCalendar,
   FilterLink,
   Finder,
@@ -23,31 +25,19 @@ import Icon from "./icons";
 import { Crumbs } from "./chrome";
 
 /** The category chips, as links: each a page of its own (src/seo/listings.js keeps one alone in search results). */
+/** Figma W2.1's one chip row continues with the types (Hackathons, Workshops, Meetups): no "All", no counts. */
 function CategoryChips({ categories, filters, hrefFor }) {
-  if (!categories.length) return null;
-  return (
-    <div className="dc-chiprow" role="group" aria-label="Categories">
-      <FilterLink className={`dc-chipbtn${filters.category ? "" : " is-on"}`} href={hrefFor({ category: "" })} current={!filters.category}>
-        All
+  return categories.map((c) => {
+    const on = filters.category === String(c.id);
+    return (
+      <FilterLink key={`cat-${c.id}`} className={`dc-chipbtn${on ? " is-on" : ""}`} href={hrefFor({ category: on ? "" : String(c.id) })} current={on}>
+        {on ? <Icon name="check" size={14} /> : null}
+        {c.name}
       </FilterLink>
-      {categories.map((c) => {
-        const on = filters.category === String(c.id);
-        return (
-          <FilterLink key={c.id} className={`dc-chipbtn${on ? " is-on" : ""}`} href={hrefFor({ category: on ? "" : String(c.id) })} current={on}>
-            {c.name}
-            {c.upcoming !== null ? <small>{formatCount(c.upcoming)}</small> : null}
-          </FilterLink>
-        );
-      })}
-    </div>
-  );
+    );
+  });
 }
 
-/**
- * A picked topic's interests, as links (the topic page's chips, on the
- * list): "All Design", then each interest, with how many are coming up.
- */
-/** The design's one-tap filters (W2): when, price, online. Each one turns itself on or off. */
 const QUICK = [
   ["when", "today", "Today"],
   ["when", "this_weekend", "This weekend"],
@@ -58,10 +48,10 @@ const QUICK = [
   ["type", "online", "Online"],
 ];
 
-function QuickChips({ filters, hrefFor, calendar }) {
+function QuickChips({ filters, hrefFor, calendar, children = null }) {
   const shown = calendar ? QUICK.filter(([k]) => k !== "when") : QUICK;
   return (
-    <div className="dc-chiprow dc-quick" role="group" aria-label="Quick filters">
+    <div className="dc-chiprow dc-quick ev-chips" role="group" aria-label="Quick filters">
       {shown.map(([k, v, label]) => {
         const on = filters[k] === v;
         const patch = { [k]: on ? "" : v, ...(k === "when" ? { from: "", to: "" } : {}) };
@@ -72,7 +62,41 @@ function QuickChips({ filters, hrefFor, calendar }) {
           </FilterLink>
         );
       })}
+      {children}
     </div>
+  );
+}
+
+/**
+ * Figma W2.1's numbered pager ("1 2 3 … 11"), as links (?page=N) so every page has an address; the server reads that
+ * page (batch 5 `page`, offset on an older API). `pages_capped`: the last number reads "42+".
+ */
+function Pager({ page, hrefFor }) {
+  const { page_no: at, pages, pages_capped: capped } = page;
+  if (pages <= 1) return null;
+  const nums = [...new Set([1, 2, 3, at - 1, at, at + 1, pages])].filter((x) => x >= 1 && x <= pages).sort((a, b) => a - b);
+  const out = [];
+  nums.forEach((x, i) => {
+    if (i && x - nums[i - 1] > 1) out.push(<li key={`gap-${x}`} className="ev-pager-gap" aria-hidden="true">…</li>);
+    const label = x === pages && capped ? `${x}+` : String(x);
+    out.push(
+      <li key={x}>
+        {x === at ? (
+          <span className="ev-pager-n is-on" aria-current="page">
+            {label}
+          </span>
+        ) : (
+          <Link className="ev-pager-n" to={hrefFor(x === 1 ? {} : { page: String(x) })} aria-label={`Page ${label}`}>
+            {label}
+          </Link>
+        )}
+      </li>
+    );
+  });
+  return (
+    <nav className="ev-pager" aria-label="Pages">
+      <ol>{out}</ol>
+    </nav>
   );
 }
 
@@ -115,7 +139,10 @@ export function EventsView({ state, page, heading, topics = null }) {
   const { filters, near, calendar, month } = state;
   const keep = calendar ? { view: "calendar", month } : null;
   const hrefFor = (patch) => {
-    const search = filtersToSearch({ ...filters, ...patch, ...(keep || {}) }).toString();
+    const { page: pageNo = "", ...rest } = patch;
+    const params = filtersToSearch({ ...filters, ...rest, ...(keep || {}) });
+    if (pageNo) params.set("page", pageNo);
+    const search = params.toString();
     return search ? `/events?${search}` : "/events";
   };
   const dates = filters.from ? rangeLabel(filters.from, filters.to, istDay()) : "";
@@ -124,6 +151,14 @@ export function EventsView({ state, page, heading, topics = null }) {
     filters.category && !page.categories.some((c) => String(c.id) === filters.category)
       ? [...page.categories, { id: filters.category, name: "Chosen category", upcoming: null }]
       : page.categories;
+  const region = page.where?.region || null;
+  const city = page.where?.city || null;
+  // Figma W2.1: the plain list, about the reader's area, is "Upcoming events near you".
+  const title = heading === "Upcoming events" && region ? "Upcoming events near you" : heading;
+  const lede = `${formatTotal(page.total, page.capped)} ${page.total === 1 && !page.capped ? "event" : "events"}${region ? ` in ${region} and online` : ""} · updated every hour`;
+  const from = page.offset + 1;
+  const to = Math.min(page.offset + Math.max(page.items.length, page.limit), page.total);
+  const listed = !calendar && page.items.length > 0;
 
   let results;
   if (calendar) {
@@ -147,7 +182,18 @@ export function EventsView({ state, page, heading, topics = null }) {
     );
   } else {
     results = (
-      <MoreResults key={hrefFor({})} kind="events" ids={page.items.map((e) => e.id)} total={page.total} capped={page.capped} first={{ cursored: page.cursored, cursor: page.cursor }} noun="events">
+      <MoreResults
+        key={hrefFor({})}
+        kind="events"
+        ids={page.items.map((e) => e.id)}
+        total={page.total}
+        capped={page.capped}
+        first={{ cursored: page.cursored, cursor: page.cursor }}
+        noun="events"
+        moreLabel="Load {n} more"
+        bare
+        between={<EventAlert city={city} label={title} />}
+      >
         {page.items.map((e) => (
           <EventCard key={e.id} event={e} headingLevel={2} phoneList />
         ))}
@@ -159,18 +205,28 @@ export function EventsView({ state, page, heading, topics = null }) {
     <Finder path="/events" filters={filters} keep={keep}>
       <div className="dc-wrap ev" data-dark="">
         <Crumbs trail={heading === "Upcoming events" ? [["Home", "/"], ["Events", null]] : [["Home", "/"], ["Events", "/events"], [heading, null]]} />
-        <header className="dc-findhead">
-          <h1>{heading}</h1>
-          <div className="dc-findhead-row">
-            <FinderSearchBox label="Search events" placeholder="Search events or topics" />
-            <FinderPlace where={page.where} sortAsked={state.sortAsked} />
-            <SheetButton>
-              <Icon name="sliders" size={16} /> Filters{active ? ` (${active})` : ""}
-            </SheetButton>
+        {/* Figma W2.1 (owner Q14, 9 Dec): the title, a lede, the search with "More filters", one chip row, "Showing 1–12 of
+            124" with the order, the list, the email alert, "Load 12 more" and the numbered pager. The place, the other
+            filters and the calendar are in the "More filters" sheet. */}
+        <header className="dc-findhead ev-head">
+          <h1>{title}</h1>
+          <p className="ev-lede">{lede}</p>
+          <div className="ev-searchrow">
+            <FinderSearchBox label="Search events" placeholder="Search events, clubs or topics" />
+            <SheetButton>More filters{active ? ` (${active})` : ""}</SheetButton>
           </div>
         </header>
 
+        {/* The pill is in the sheet; this one only brings a place kept in this browser into the address on arrival. */}
+        <FinderPlace where={page.where} sortAsked={state.sortAsked} pill={false} />
         <EventFilters
+          bar={false}
+          sheetExtra={
+            <div className="ev-sheet-extra">
+              <FinderPlace where={page.where} sortAsked={state.sortAsked} />
+              <EventViewToggle calendar={calendar} />
+            </div>
+          }
           count={calendar ? null : page.total}
           capped={page.capped}
           dates={dates}
@@ -179,34 +235,35 @@ export function EventsView({ state, page, heading, topics = null }) {
           topic={topics?.current?.slug || topics?.topicSlug || filters.topic}
         />
 
-        <QuickChips filters={filters} hrefFor={hrefFor} calendar={calendar} />
-
-        <CategoryChips categories={categories} filters={filters} hrefFor={hrefFor} />
+        <QuickChips filters={filters} hrefFor={hrefFor} calendar={calendar}>
+          <CategoryChips categories={categories} filters={filters} hrefFor={hrefFor} />
+        </QuickChips>
 
         <InterestChips topic={topics?.current} interest={topics?.interest} hrefFor={hrefFor} />
 
-        <div className="dc-resultline">
+        <div className="dc-resultline ev-resultline">
           <div className="dc-resultline-main">
             <span aria-live="polite">
               {calendar ? (
                 <MonthCount month={month || (filters.from || istDay()).slice(0, 7)} radiusKm={filters.radius_km} />
+              ) : page.items.length ? (
+                `Showing ${formatCount(from)}–${formatCount(to)} of ${formatTotal(page.total, page.capped)}`
               ) : (
-                <>
-                  <strong>{formatTotal(page.total, page.capped)}</strong> {page.total === 1 && !page.capped ? "event" : "events"}
-                  {filters.radius_km ? ` within ${filters.radius_km} km` : ""}
-                </>
+                "No events"
               )}
             </span>
             {dates && !calendar ? <DateChip dates={dates} /> : null}
           </div>
           <EventTools
             calendar={calendar}
+            toggle={false}
             sortOptions={eventSortOptions({ q: filters.q, knowsWhere: Boolean(near) })}
-            hint={near ? "" : "To sort by distance, set your location with “Change” next to the search."}
+            hint={near ? "" : "To sort by distance, set your location in “More filters”."}
           />
         </div>
 
         <Results>{results}</Results>
+        {listed ? <Pager page={page} hrefFor={hrefFor} /> : null}
       </div>
     </Finder>
   );

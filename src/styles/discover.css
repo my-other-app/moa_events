@@ -3162,3 +3162,181 @@ a.dc-store:active {
     margin-top: 24px;
   }
 }
+
+/* ---------- the events list's head, alert and pager (Figma W2.1, owner Q14 9 Dec) ---------- */
+.dc-findhead.ev-head {
+  padding: 7px 0 0;
+}
+.ev-head .ev-lede {
+  margin: 23px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--dc-text);
+}
+.ev-searchrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 25px;
+}
+.ev-searchrow > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dc-scope .ev-searchrow .dc-filters-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  width: 135px;
+  height: 44px;
+  padding: 0 12px;
+  font-size: 18px;
+}
+.ev-chips {
+  margin-top: 22px;
+}
+.ev-sheet-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.dc-scope .ev-resultline {
+  margin: 6px 0 14.5px;
+  font-size: 14px;
+  color: var(--dc-text);
+}
+.dc-sort.dc-sort--plain {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+}
+.ev-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--bg-primary-soft);
+}
+.ev-alert-text h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--dc-ink);
+}
+.ev-alert-text p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dc-text);
+}
+.ev-alert-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dc-scope .ev-alert-input {
+  width: 240px;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--dc-field, #9ca3af);
+  border-radius: 10px;
+  background: var(--dc-bg);
+  font-size: 16px;
+  color: var(--dc-ink);
+}
+.ev-alert-input::placeholder {
+  color: var(--dc-muted);
+}
+.dc-scope .ev-alert-go {
+  width: 107px;
+  height: 44px;
+}
+.ev-alert-error {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--dc-danger, #b91c1c);
+}
+.ev-alert-done {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dc-ink);
+}
+.ev .dc-more {
+  margin-top: 24px;
+}
+.dc-scope .ev .dc-more .dc-btn {
+  height: 36px;
+  min-height: 0;
+  padding: 0 19px;
+  font-size: 16px;
+}
+/* Figma W2.1's search: a 42-tall sunken pill; "Search" is for screen readers and Enter (as the home hero's). */
+.dc-scope .ev-searchrow .dc-field {
+  height: 42px;
+  border-color: var(--dc-field, #9ca3af);
+  border-radius: 999px;
+  background: var(--dc-sunken);
+}
+.ev-searchrow .dc-field-go:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ev-pager {
+  padding-bottom: 41px;
+}
+.ev-pager ol {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-pager-n,
+.ev-pager-gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dc-ink);
+}
+.ev-pager-n {
+  border: 1px solid var(--dc-line);
+  background: var(--dc-bg);
+}
+.ev-pager-n.is-on {
+  border-color: var(--dc-accent);
+  background: var(--dc-accent);
+  color: #111827;
+}
+a.ev-pager-n:hover {
+  border-color: var(--dc-ink);
+}
+@media (max-width: 767px) {
+  .ev-alert-form,
+  .dc-scope .ev-alert-input {
+    width: 100%;
+  }
+  .dc-scope .ev-alert-input {
+    flex: 1 1 auto;
+  }
+}

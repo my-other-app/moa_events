@@ -25,7 +25,8 @@ export const EVENTS_PAGE = {
   total: 124,
   offset: 0,
   limit: 12,
-  where: null,
+  // Figma W2.1: the reader's area from their IP ("124 events in Kerala and online", "New events near Thiruvananthapuram").
+  where: { city: "Thiruvananthapuram", region: "Kerala", lat: 8.52, lng: 76.94, source: "ip" },
   categories: [
     { id: 1, name: "Hackathons", upcoming: 38 },
     { id: 2, name: "Workshops", upcoming: 112 },

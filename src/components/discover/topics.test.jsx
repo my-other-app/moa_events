@@ -149,6 +149,12 @@ const at = (path, element) =>
     </MemoryRouter>
   );
 
+// The events list's Topic filter is in the "More filters" sheet (Figma W2.1, owner Q14).
+const eventsTopic = () => {
+  if (!screen.queryByRole("dialog", { name: "Filters" })) fireEvent.click(screen.getByRole("button", { name: /More filters/ }));
+  return within(screen.getByRole("dialog", { name: "Filters" })).getByLabelText("Topic");
+};
+
 describe("the find pages' Topic filter", () => {
   const FACET = [
     { ...DEV_REF, upcoming: 12 },
@@ -158,7 +164,7 @@ describe("the find pages' Topic filter", () => {
   it("puts a topic into the address, then its interests as chips, and clears both", async () => {
     at("/events?type=online", <EventsAt facet={FACET} />);
     expect(screen.queryByRole("group", { name: /Interests in/ })).toBeNull();
-    fireEvent.change(screen.getAllByLabelText("Topic")[0], { target: { value: "development" } });
+    fireEvent.change(eventsTopic(), { target: { value: "development" } });
     await waitFor(() => expect(search()).toBe("?type=online&topic=development"));
     expect(screen.getByRole("heading", { level: 1, name: "Online events" })).toBeInTheDocument();
 
@@ -170,17 +176,17 @@ describe("the find pages' Topic filter", () => {
     await waitFor(() => expect(search()).toBe("?type=online&topic=development&interest=3"));
 
     // Another topic starts over on its interests.
-    fireEvent.change(screen.getAllByLabelText("Topic")[0], { target: { value: "arts" } });
+    fireEvent.change(eventsTopic(), { target: { value: "arts" } });
     await waitFor(() => expect(search()).toBe("?type=online&topic=arts"));
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
+    fireEvent.click(within(eventsTopic().closest("[role=dialog]")).getAllByRole("button", { name: /Clear/ })[0]);
     await waitFor(() => expect(search()).toBe(""));
   });
 
   it("names the page by its topic and interest", async () => {
     at("/events?topic=development&interest=9", <EventsAt facet={FACET} />);
     expect(screen.getByRole("heading", { level: 1, name: "Cybersecurity events" })).toBeInTheDocument();
-    expect(screen.getAllByLabelText("Topic")[0]).toHaveValue("development");
+    expect(eventsTopic()).toHaveValue("development");
   });
 
   it("is not there when the list knows no topics", () => {

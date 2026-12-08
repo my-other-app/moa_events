@@ -83,7 +83,10 @@ export function eventsPageState(params) {
   const filters = near ? raw : { ...raw, near: "", radius_km: null, sort: raw.sort === "distance" ? "" : raw.sort };
   const calendar = params.get("view") === "calendar";
   const month = calendar && isMonth(params.get("month")) ? params.get("month") : "";
-  return { filters, near, calendar, month, sortAsked: raw.sort };
+  // ?page=N: the numbered pager (Figma W2.1; batch 5 `page`, offset on an older API), never past MAX_OFFSET.
+  const asked = Number.parseInt(params.get("page") || "", 10);
+  const page = !calendar && Number.isInteger(asked) && asked > 1 ? Math.min(asked, Math.floor(1000 / 12) + 1) : 1;
+  return { filters, near, calendar, month, sortAsked: raw.sort, page };
 }
 
 const INDEXABLE_EVENT_FILTERS = ["category", "type", "price", "when"];

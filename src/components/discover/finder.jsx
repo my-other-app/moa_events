@@ -27,7 +27,8 @@ export function FilterSelect({ label, value, options, onChange, defaultValue = "
   );
 }
 
-const SORT_WORDS = { date: "Date", distance: "Distance", popular: "Popular", relevance: "Relevance" };
+// Figma W2.1: "Sort: Soonest first ▾".
+const SORT_WORDS = { date: "Soonest first", distance: "Nearest", popular: "Popular", relevance: "Best match", newest: "Newest" };
 
 /**
  * The order of a list, as a pill that plainly opens: "Sort: Date ▾". The
@@ -35,12 +36,12 @@ const SORT_WORDS = { date: "Date", distance: "Distance", popular: "Popular", rel
  * phone's own picker and works with every keyboard and screen reader.
  * `hint` explains an option that is switched off.
  */
-export function SortSelect({ value, options, onChange, hint = "" }) {
+export function SortSelect({ value, options, onChange, hint = "", icon = true }) {
   const hintId = useId();
   const word = SORT_WORDS[value] || options.find(([v]) => v === value)?.[1] || "Date";
   return (
-    <div className="dc-sort" title={hint || undefined}>
-      <Icon name="sort" size={16} />
+    <div className={`dc-sort${icon ? "" : " dc-sort--plain"}`} title={hint || undefined}>
+      {icon ? <Icon name="sort" size={16} /> : null}
       <span className="dc-sort-text" aria-hidden="true">
         Sort: <strong>{word}</strong>
       </span>
@@ -135,7 +136,7 @@ export function FilterSheet({ open, onClose, onClear, doneLabel = "Show results"
  * `stopped`: there are more, but no further page can be asked for (an API
  * without cursors serves offsets up to 1,000 only).
  */
-export function LoadMore({ shown, total, capped = false, stopped = false, busy, error, onMore, noun, label = "Load more", className = "" }) {
+export function LoadMore({ shown, total, capped = false, stopped = false, busy, error, onMore, noun, label = "Load more", className = "", bare = false }) {
   if (!shown) return null;
   if (stopped && !error) return <p className={`dc-more ${className}`}>{`Showing the first ${WHOLE.format(shown)} ${noun}. Narrow the search or the filters to see the rest.`}</p>;
   if (total !== null && !capped && shown >= total && !error) {
@@ -148,7 +149,7 @@ export function LoadMore({ shown, total, capped = false, stopped = false, busy, 
       <button type="button" className="dc-btn dc-btn--ghost" onClick={onMore} disabled={busy}>
         {busy ? "Loading…" : error ? "Try again" : label}
       </button>
-      {where ? <span>{where}</span> : null}
+      {where && !bare ? <span>{where}</span> : null}
     </div>
   );
 }

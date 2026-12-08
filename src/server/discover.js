@@ -114,9 +114,11 @@ export const placeFor = (where, visitor) => (where ? where : forwardsVisitor(vis
  * `sort` overrides the filters' order (the feeds' "newest"). A later page
  * by `offset`, or by `after` (a page's cursor, see @/api/parse's nextPage).
  */
-export async function getEvents(filters = {}, { where = null, visitor = null, offset = 0, after = null, limit = 24, sort = null, revalidate = PAGE_REVALIDATE } = {}) {
+export async function getEvents(filters = {}, { where = null, visitor = null, offset = 0, after = null, limit = 24, sort = null, pageNo = null, revalidate = PAGE_REVALIDATE } = {}) {
   const query = eventsQuery(filters, placeFor(where, visitor), { offset, after, limit });
   if (sort) query.sort = sort;
+  // Batch 5: `page` wins over `offset` on a new API; an older one reads the offset sent with it.
+  if (pageNo && pageNo > 1 && !after) query.page = pageNo;
   const { data } = await apiGet("/api/v1/discover/events", { query, revalidate, visitor, tags: [TAGS.lists] });
   return parseEventsPage(data);
 }

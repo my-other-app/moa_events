@@ -23,7 +23,7 @@ export const listEvents = cache(async (search, ip = null) => {
   const state = eventsPageState(new URLSearchParams(search));
   // The calendar reads its month in the browser; the server needs only the categories and the place.
   const filters = state.calendar ? { ...state.filters, when: "", from: "", to: "", sort: "" } : state.filters;
-  const page = await getEvents(filters, { where: state.near || ANYWHERE, visitor: { ip }, limit: state.calendar ? 1 : PAGE_SIZE });
+  const page = await getEvents(filters, { where: state.near || ANYWHERE, visitor: { ip }, limit: state.calendar ? 1 : PAGE_SIZE, offset: (state.page - 1) * PAGE_SIZE, pageNo: state.page });
   return { state, page: stablePage(state.near ? page : placeless(page), stableCard) };
 });
 

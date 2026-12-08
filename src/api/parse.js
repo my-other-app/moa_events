@@ -649,7 +649,18 @@ const page = (d, items) => {
     limit: n(o.limit, PAGE_SIZE),
     cursored,
     cursor: cursored && typeof o.next_cursor === "string" && o.next_cursor ? o.next_cursor : null,
+    // Batch 5 (waits on deploy): the numbered pager's `page` / `pages` / `pages_capped`; worked out from `total` and
+    // `limit` (and `offset`) on an older API.
+    ...numberedPages(o, items),
   };
+};
+const numberedPages = (o, items) => {
+  const limit = Math.max(1, n(o.limit, PAGE_SIZE));
+  const total = Math.max(items.length, n(o.total, items.length));
+  const pageNo = Number.isInteger(o.page) && o.page >= 1 ? o.page : Math.floor(n(o.offset) / limit) + 1;
+  const pages = Number.isInteger(o.pages) && o.pages >= 1 ? o.pages : Math.max(1, Math.ceil(total / limit));
+  const maxPage = Number.isInteger(o.max_page) && o.max_page >= 1 ? o.max_page : Math.floor(MAX_OFFSET / limit) + 1;
+  return { page_no: pageNo, pages: Math.min(pages, maxPage), pages_capped: o.pages_capped === true || o.total_capped === true || pages > maxPage };
 };
 
 export function parseHome(d) {
