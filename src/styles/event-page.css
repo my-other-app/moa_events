@@ -898,14 +898,36 @@ a.ep-chip:hover {
   display: none;
 }
 
-/* The card's menu (owner, Q4): Share and Add to calendar behind a "⋯". A phone: beside the button in the bar. */
+/* The card's menu (owner, Q4): Share and Add to calendar behind a "⋯", in the card's corner on a tablet or desk;
+   on a phone the bar keeps Figma's layout, and the menu sits on the poster band's corner instead. */
+.ep-layout {
+  position: relative;
+}
+.ep .ep-bandmenu {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  z-index: 3;
+}
+.ep .ep-bandmenu .ep-cardmenu-list,
+.ep .ep-bandmenu .ep-toast {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+.ep .ep-cta .ep-cardmenu {
+  display: none;
+}
+@media (min-width: 768px) {
+  .ep .ep-bandmenu {
+    display: none;
+  }
+  .ep .ep-cta .ep-cardmenu {
+    display: block;
+  }
+}
 .ep .ep-cardmenu {
   position: relative;
   flex: 0 0 auto;
-  order: 1;
-}
-.ep .ep-cta-go {
-  order: 2;
 }
 .ep .ep-cardmenu-btn {
   display: inline-flex;
@@ -1895,6 +1917,39 @@ a.ep-chip:hover {
 }
 .ep .ep-railsec .dc-seeall {
   color: var(--ep-link-text);
+}
+/* A phone: Figma's list of Event List Items (owner, Q7), two of them, 10 apart. */
+@media (max-width: 767px) {
+  .ep .ep-rail {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: auto;
+    gap: 10px;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    scroll-snap-type: none;
+  }
+  .ep .ep-rail > .dc-evcard:nth-child(n + 3) {
+    display: none;
+  }
+}
+/* A tablet: two across, 20 apart (Figma W10 834). */
+@media (min-width: 768px) and (max-width: 959px) {
+  .ep .ep-rail {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    gap: 20px;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .ep .ep-rail > .dc-evcard:nth-child(n + 3) {
+    display: none;
+  }
 }
 @media (min-width: 960px) {
   .ep .ep-rail {

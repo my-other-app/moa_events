@@ -185,7 +185,7 @@ describe("an event's page", () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     // Share and Add to calendar are in the register card's menu (owner, Q4).
-    const menu = screen.getByRole("button", { name: "Share or add to calendar" });
+    const menu = screen.getAllByRole("button", { name: "Share or add to calendar" })[0];
     fireEvent.click(menu);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Share" })));
     expect(writeText).toHaveBeenCalledWith("https://myotherapp.in/events/hack-night-04");
@@ -201,7 +201,7 @@ describe("an event's page", () => {
 
   it("adds the event to a calendar: Google, or an .ics file", () => {
     show(fullEvent());
-    const toggle = screen.getByRole("button", { name: "Share or add to calendar" });
+    const toggle = screen.getAllByRole("button", { name: "Share or add to calendar" })[0];
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");

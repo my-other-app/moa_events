@@ -234,7 +234,7 @@ function Rail({ id, eyebrow, title, seeAll, events }) {
       </div>
       <div className="dc-rail ep-rail">
         {events.slice(0, 3).map((e) => (
-          <EventCard key={e.id} event={e} />
+          <EventCard key={e.id} event={e} phoneList />
         ))}
       </div>
     </section>
@@ -290,6 +290,9 @@ export function EventView({ page, shareRow = null }) {
   const cancelled = event.status === "cancelled";
   const ended = event.status === "ended";
   const regState = registerState(event);
+  const menu = (
+    <CardMenu title={event.name} text={club ? `${event.name} — ${hostNames(hosts)}` : event.name} url={url} event={cancelled ? null : calendarEvent(event)} />
+  );
   // The club's "High demand" label (no numbers), while the event is still to come or on.
   const demand = showsHighDemand(event);
 
@@ -303,6 +306,7 @@ export function EventView({ page, shareRow = null }) {
 
       <div className="dc-wrap ep-layout">
         <Poster event={event} />
+        <div className="ep-bandmenu">{menu}</div>
 
         <header className="ep-intro">
           <Crumbs topics={topics} />
@@ -312,19 +316,8 @@ export function EventView({ page, shareRow = null }) {
             {event.name}
           </h1>
           <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} />
-          {/* Share and Add to calendar sit in the register card's menu (owner, Q4 8 Dec). */}
-          <RegisterCard
-            event={event}
-            club={club}
-            menu={
-              <CardMenu
-                title={event.name}
-                text={club ? `${event.name} — ${hostNames(hosts)}` : event.name}
-                url={url}
-                event={cancelled ? null : calendarEvent(event)}
-              />
-            }
-          />
+          {/* Share and Add to calendar sit in the register card's menu (owner, Q4 8 Dec); on a phone, on the poster's corner. */}
+          <RegisterCard event={event} club={club} menu={menu} />
 
           {/* Its ticket types and waiting list, read in the browser (nothing for a single ticket with no line). */}
           <EventTickets
