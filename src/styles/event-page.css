@@ -1939,6 +1939,13 @@ a.ep-chip:hover {
     padding-bottom: 48px;
   }
 }
+/* Figma W10.01 tablet: the rails start 29px under the organiser card and end 72px over the footer. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ep .ep-more {
+    margin-top: 29px;
+    padding-bottom: 72px;
+  }
+}
 .ep-railsec {
   scroll-margin-top: calc(var(--ep-header) + 16px);
 }
@@ -2061,5 +2068,24 @@ a.ep-chip:hover {
   .ep #about.ep-section {
     gap: 5px;
     padding-bottom: 3px;
+  }
+}
+/* Figma W10.01 tablet: the type chips are 27.4 tall, 1px higher than the desk's rhythm gives. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ep .ep-chips {
+    margin-top: -1px;
+  }
+  .ep .ep-chips .ep-chip {
+    padding-top: 5.5px;
+    padding-bottom: 5.5px;
+  }
+  .ep .ep-title {
+    margin-top: 2px;
+  }
+}
+/* Figma's Display/L (36px, phone and tablet) is tracked 0.02em; the desk's Display/XL is not. */
+@media (max-width: 1023px) {
+  .ep .ep-title {
+    letter-spacing: 0.02em;
   }
 }

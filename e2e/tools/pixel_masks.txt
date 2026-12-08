@@ -16,3 +16,4 @@ W10.01-1440 both 424,991,503,1015 424,1057,503,1081 # Q13 (owner 9 Dec): keep th
 W10.01-834 both 352,1283,431,1307 352,1349,431,1373 # Q13: PARALLEL tags
 W10.01-1440 both 118,1816,420,1854 # Q13 (owner 9 Dec): keep the heading "Similar events" (Figma: "Similar events nearby")
 W10.01-834 both 46,2129,350,2167 # Q13: "Similar events" heading
+W10.01-834 both 0,2747,834,3552 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 8 (as on W1.1 834); the site keeps the 48 margin

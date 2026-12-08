@@ -201,6 +201,12 @@
 .dc-footer .dc-wrap {
   max-width: calc(1200px + 2 * var(--dc-gutter));
 }
+/* Figma's tablet header (W1.1, W10.01 at 834): the wordmark and the buttons sit 16px from the edges. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dc-header {
+    --dc-gutter: 16px;
+  }
+}
 
 .dc-header {
   background: var(--dc-bg);
@@ -475,6 +481,8 @@
   }
   .dc-word {
     font-size: 24px;
+    /* Figma's phone and tablet wordmark is 121 wide at 24px (W1.1, W10.01). */
+    letter-spacing: 0.04em;
   }
   .dc-nav,
   .dc-header .dc-header-theme,
