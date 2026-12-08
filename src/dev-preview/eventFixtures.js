@@ -1,0 +1,82 @@
+/**
+ * Figma "Website — Redesign" sample data (W10), as GET /discover/events/{ref}
+ * answers it. Copy is the frame's own: Build with AI: Gemini Hackathon,
+ * GDG Cloud Trivandrum, Sun 20 Dec 2026.
+ */
+export const POSTER = "/dev-preview/poster-lime.svg";
+
+const club = { id: 7, name: "GDG Cloud Trivandrum", slug: "gdg-cloud-trivandrum", logo: null, tagline: null, followers: 1240, location_name: "Thiruvananthapuram" };
+
+const card = (id, slug, name, starts_at, location_name, clubRef, over = {}) => ({
+  id, slug, name, poster: POSTER, starts_at, location_name, is_online: false, has_fee: false, fee: null,
+  club: clubRef, going: 0, capacity: 0, status: "upcoming", url: `https://myotherapp.in/events/${slug}`, ...over,
+});
+
+const at = (hm) => `2026-12-20T${hm}:00+05:30`;
+
+export function geminiHackathon(over = {}, pageOver = {}) {
+  return {
+    event: {
+      id: 501,
+      slug: "build-with-ai-gemini-hackathon",
+      name: "Build with AI: Gemini Hackathon",
+      about: "A day of building with Gemini and Gemma: talks in the morning, hacking from 13:00, demos and prizes at 17:00. Beginners welcome — mentors at every table.",
+      poster: POSTER,
+      poster_thumb: POSTER,
+      starts_at: at("09:00"),
+      ends_at: at("18:00"),
+      duration_hours: 9,
+      timezone: "Asia/Kolkata",
+      is_online: false,
+      location_name: "Technopark Phase 3, Thiruvananthapuram",
+      location_link: "https://maps.app.goo.gl/technopark",
+      address: "Gate 2, Technopark Phase 3, Kazhakuttam, Thiruvananthapuram 695582 · Parking inside · Wheelchair access via the main lift",
+      lat: null,
+      lng: null,
+      has_fee: false,
+      fee: 0,
+      has_prize: false,
+      prize_amount: 0,
+      capacity: 475,
+      going: 389,
+      seats_left: 86,
+      reg_opens_at: "2026-11-20T10:00:00+05:30",
+      reg_closes_at: "2026-12-19T18:00:00+05:30",
+      status: "upcoming",
+      registration_open: true,
+      category: { id: 1, name: "Hackathon" },
+      interests: ["Beginners welcome"],
+      guidelines: null,
+      contact: { name: null, email: null, phone: null },
+      url: "https://myotherapp.in/events/build-with-ai-gemini-hackathon",
+      ...over,
+    },
+    club,
+    speakers: [
+      { id: 1, name: "Dr. Lakshmi N.", designation: "AI researcher", photo: null, bio: null, link: null },
+      { id: 2, name: "Rohan P.", designation: "Android developer", photo: null, bio: null, link: null },
+      { id: 3, name: "Sara Jacob", designation: "ML engineer", photo: null, bio: null, link: null },
+      { id: 4, name: "Imran K.", designation: "Community lead", photo: null, bio: null, link: null },
+    ],
+    agenda: {
+      timezone: "Asia/Kolkata",
+      items: [
+        { id: "a", starts_at: at("09:00"), ends_at: null, title: "Doors, coffee and badges", description: null, speaker: null, location: "Foyer", parallel: false },
+        { id: "b", starts_at: at("09:30"), ends_at: null, title: "Keynote — what’s new in Gemini", description: null, speaker: "Dr. Lakshmi N.", location: "Main hall", parallel: false },
+        { id: "c", starts_at: at("10:30"), ends_at: null, title: "Workshop — Gemma on Android", description: null, speaker: "Rohan P.", location: "Room A", parallel: true },
+        { id: "d", starts_at: at("10:30"), ends_at: null, title: "Workshop — AI agents for teams", description: null, speaker: "Sara Jacob", location: "Room B", parallel: true },
+        { id: "e", starts_at: at("13:00"), ends_at: null, title: "Hacking", description: null, speaker: null, location: "Main hall", parallel: false },
+        { id: "f", starts_at: at("17:00"), ends_at: null, title: "Demos and prizes", description: null, speaker: "Imran K.", location: "Main hall", parallel: false },
+      ],
+    },
+    team: [],
+    team_source: "none",
+    more_from_club: [],
+    similar: [
+      card(601, "agents-hack-night", "Agents hack night", "2027-01-22T18:30:00+05:30", "Technopark", club),
+      card(602, "llm-evals-a-practical-meetup", "LLM evals — a practical meetup", "2027-01-07T18:00:00+05:30", "Kochi", { id: 8, name: "Kochi Devs Collective", slug: "kochi-devs-collective", logo: null }),
+      card(603, "prompting-for-product-teams", "Prompting for product teams", "2027-01-10T11:00:00+05:30", null, { id: 9, name: "Campus Coders", slug: "campus-coders", logo: null }, { is_online: true }),
+    ],
+    ...pageOver,
+  };
+}

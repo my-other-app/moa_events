@@ -1,0 +1,35 @@
+// Captures dev-preview states with chrome-headless-shell (one browser, reused).
+// Usage: node e2e/tools/capture.mjs OUTDIR name:preview:width[:theme] ...
+// theme defaults to both. Needs the dev server on PX_BASE (http://localhost:3005).
+import { createRequire } from "node:module";
+import { readdirSync } from "node:fs";
+import { homedir } from "node:os";
+const require = createRequire(process.env.PW_CORE || `${homedir()}/development/projects/moa_web_wt/clubs-redesign/node_modules/`);
+const { chromium } = require("playwright-core");
+const base = process.env.PX_BASE || "http://localhost:3005";
+const now = process.env.PX_NOW || "2026-12-14T09:00:00+05:30";
+const cache = `${homedir()}/Library/Caches/ms-playwright`;
+const shell = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")).sort().pop();
+const exe = `${cache}/${shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
+const [out, ...jobs] = process.argv.slice(2);
+const browser = await chromium.launch({ executablePath: exe, args: ["--font-render-hinting=none", "--hide-scrollbars"] });
+try {
+  for (const job of jobs) {
+    const [name, preview, width, only] = job.split(":");
+    for (const theme of only ? [only] : ["light", "dark"]) {
+      const ctx = await browser.newContext({ viewport: { width: +width, height: 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
+      const page = await ctx.newPage();
+      await page.clock.setFixedTime(new Date(now));
+      await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
+      await page.goto(`${base}/dev-preview/${preview}`, { waitUntil: "networkidle", timeout: 120000 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.addStyleTag({ content: "nextjs-portal{display:none!important} *{caret-color:transparent!important}" });
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${out}/${name}-${width}-${theme}.png`, fullPage: true });
+      await ctx.close();
+      console.log("shot", name, width, theme);
+    }
+  }
+} finally {
+  await browser.close();
+}

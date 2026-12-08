@@ -1,0 +1,4 @@
+# state  preview  width   (Figma ids: docs/WEBSITE_PIXEL.md §1)
+W10.01 w10-01 1440
+W10.01 w10-01 834
+W10.01 w10-01 390

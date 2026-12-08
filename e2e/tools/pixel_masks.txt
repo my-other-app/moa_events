@@ -1,0 +1,1 @@
+# <state>-<width> <light|dark|both> x0,y0,x1,y1 ... # reason (owner-approved differences only)
