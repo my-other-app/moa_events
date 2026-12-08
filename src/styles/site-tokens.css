@@ -17,7 +17,8 @@
   --dc-bad-text: #b91c1c; /* field errors, the live/ended red text (Figma W11 / W10) */
   --dc-display: var(--font-bebas-neue), "Bebas Neue", var(--font-dm-sans), "DM Sans", Impact, sans-serif;
   --dc-max: 1200px;
-  --dc-gutter: 16px;
+  /* Figma's page margins: 20 on a phone (390), 48 on a tablet (834), and a 1200 column on a desk (120 at 1440). */
+  --dc-gutter: 20px;
   /* Old slate, kept only for the pages not yet redrawn (old pages' panels and bars). Figma has no slate. */
   --dc-slate: #2c3440;
   --dc-slate-hover: #1e2530;
@@ -32,6 +33,11 @@
 }
 
 @media (min-width: 768px) {
+  :root {
+    --dc-gutter: 48px;
+  }
+}
+@media (min-width: 1024px) {
   :root {
     --dc-gutter: 24px;
   }

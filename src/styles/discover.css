@@ -106,7 +106,8 @@
 }
 .dc-wrap {
   width: 100%;
-  max-width: var(--dc-max);
+  /* The 1200 content column of every frame, plus the margins. */
+  max-width: calc(var(--dc-max) + 2 * var(--dc-gutter));
   margin: 0 auto;
   padding: 0 var(--dc-gutter);
 }
@@ -949,19 +950,21 @@
   scroll-snap-align: start;
   min-width: 0;
 }
+/* Figma: two cards across a tablet (20 apart; the rest scroll), three across a desk (24 apart). */
 @media (min-width: 600px) {
   .dc-rail {
-    grid-auto-columns: 44%;
+    grid-auto-columns: calc((100% - 20px) / 2);
+    gap: 20px;
   }
 }
 @media (min-width: 960px) {
   .dc-rail {
     grid-auto-flow: row;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     overflow: visible;
     margin: 0;
-    padding: 4px 0 0;
-    gap: 28px 20px;
+    padding: 0;
+    gap: 24px;
   }
 }
 
@@ -2391,6 +2394,10 @@ a.dc-store:active {
   .hm .hm-band {
     padding: 96px 0;
   }
+  /* Figma W1.1: the types row sits in a 64px band between the two grey ones. */
+  .hm .hm-band--tight {
+    padding: 64px 0;
+  }
 }
 .hm .hm-band .dc-section-head,
 .hm-head {
@@ -2910,5 +2917,231 @@ a.dc-store:active {
     left: 0;
     right: auto;
     width: 100%;
+  }
+}
+
+/* ---------- W1.1 hero, to the frame (331:3901 / 331:4593 / 331:5219) ----------
+ * One stack: eyebrow, title, lede, search, chips — 16 apart on a phone, 24 on a
+ * tablet or desk. Desk: the 780 column beside the 356 art, 64 apart, 72 above
+ * and 80 below. Title: 36/1 phone, 60/0.95 tablet, 104/88 desk, one colour in
+ * both themes. Search: a 64 pill with the field-line border and Elevation/Float;
+ * Search button Button MD in lime. Chips: Chip Button, 38 tall, 14 semibold. */
+.hm .dc-hero2 {
+  gap: 28px;
+  min-height: 0;
+  padding: 32px 0 40px;
+}
+.hm .dc-hero2-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+.hm .dc-hero2-copy > * {
+  margin: 0;
+}
+.hm .dc-hero2-copy > .hm-eyebrow {
+  margin: 0;
+}
+.hm .dc-hero2-title {
+  text-wrap: wrap;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.hm .dc-hero2-title > span {
+  display: inline;
+}
+.hm .dc-hero2-title > .dc-hl,
+:root[data-theme="dark"] .dc-page:has([data-dark]) .hm .dc-hero2-title > .dc-hl {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.hm .dc-hero2-lede {
+  max-width: none;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.hm .dc-hero2-search {
+  max-width: none;
+  border: 1px solid var(--dc-field-line);
+  box-shadow: var(--dc-elev-float);
+}
+.hm .hm-herocities ul {
+  gap: 8px;
+}
+.hm .hm-chip--sm {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (min-width: 768px) {
+  .hm .dc-hero2 {
+    padding: 72px 0 80px;
+  }
+  .hm .dc-hero2-copy {
+    gap: 24px;
+  }
+  .hm .dc-hero2-title {
+    font-size: 60px;
+    line-height: 0.95;
+  }
+  .hm .dc-hero2-lede {
+    font-size: 18px;
+  }
+}
+@media (min-width: 720px) {
+  .hm .dc-hero2-search {
+    height: 64px;
+    gap: 12px;
+    padding: 0 8px 0 20px;
+    border-radius: 999px;
+  }
+  .hm .dc-hero2-what {
+    min-height: 0;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+  }
+  .hm .dc-hero2-where {
+    min-height: 28px;
+    padding: 0 0 0 12px;
+    border-left: 1px solid var(--dc-line);
+  }
+  .hm .dc-scope .dc-hero2-go,
+  .dc-scope .hm .dc-hero2-go {
+    min-height: 48px;
+    margin: 0;
+    padding: 2px 24px 0 20px;
+    font-size: 20px;
+    letter-spacing: 0.04em;
+  }
+}
+@media (min-width: 960px) {
+  .hm .dc-hero2 {
+    grid-template-columns: minmax(0, 1fr) 356px;
+    align-items: center;
+    gap: 64px;
+  }
+  .hm .dc-hero2-title {
+    font-size: 104px;
+    line-height: 88px;
+  }
+}
+/* The fan (G57) keeps to the frame's 356 art column on a desk, as tall as the copy;
+   phone and tablet frames have no art, so it is left out there (the same events are just below). */
+@media (max-width: 959px) {
+  .hm .dc-hero2-visual {
+    display: none;
+  }
+}
+@media (min-width: 960px) {
+  .hm .dc-hero2-visual {
+    --fan-w: 176px;
+    --fan-x: 96px;
+    min-height: 453px;
+  }
+  .hm .dc-hero2-sun {
+    width: 340px;
+  }
+  .hm .dc-hero2-dots {
+    right: 0;
+  }
+}
+/* W1.1 types row: Chip Button, 38 tall, 14 apart inside, the count 12 semibold beside the name. */
+.hm .hm-chips {
+  gap: 10px;
+}
+.hm .hm-chip {
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+}
+.hm .hm-chip small {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dc-muted);
+}
+/* W1.1 "How it works": three 384 columns 24 apart; a 40px teal disc with the number in
+   Bebas 20, then the title and the line, each 12 below. */
+@media (min-width: 768px) {
+  .hm .hm-steps {
+    gap: 24px;
+  }
+}
+.hm .hm-step-n {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  font-family: var(--dc-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+.hm .hm-steps p {
+  margin-top: 12px;
+  line-height: 1.5;
+}
+/* W1.1 "For clubs" ink band: 96 top and bottom on a desk; eyebrow #d1d5db, title 36,
+   line 16 white, 12 apart; Button MD (20, 0.04em, 10/20/8, radius 4), 12 apart. */
+@media (min-width: 1024px) {
+  .hm .hm-org {
+    padding: 96px 0;
+  }
+}
+.hm .hm-org .hm-eyebrow {
+  margin-bottom: 12px;
+  color: #d1d5db;
+}
+.hm .hm-org p:not(.hm-eyebrow) {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #fff;
+}
+.hm .hm-btn {
+  padding: 10px 20px 8px;
+  border-radius: var(--dc-radius-sm);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+/* The app band: Figma's CTA Band, ink, 48 all round, radius 16, 96 above the footer. */
+.hm .dc-band {
+  margin: 0 0 96px;
+  background: #111827;
+}
+@media (min-width: 768px) {
+  .hm .dc-band-inner {
+    padding: 48px;
+  }
+}
+/* W1.1 phone: a section's head stacks (title, line, then "See all"), and the card rows
+   become a list — the week's first two events, every club — as the 390 frame draws them. */
+@media (max-width: 599px) {
+  .hm .hm-band .dc-section-head,
+  .hm .hm-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .hm .dc-rail--cards {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    gap: 16px;
+  }
+  .hm #this-week .dc-rail--cards > :nth-child(n + 3),
+  .hm #near .dc-rail--cards > :nth-child(n + 3) {
+    display: none;
   }
 }

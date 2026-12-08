@@ -80,7 +80,7 @@ export function NearEvents() {
   if (!near.near.length || !placed(near.where)) return null;
   const city = near.where.city;
   return (
-    <Section id="near" className="hm-band hm-band--subtle" eyebrow="Near you" title={`Happening near ${city || "you"}`} seeAll={`/events?sort=distance&near=${encodeURIComponent(nearParam(near.where))}`}>
+    <Section id="near" className="hm-band hm-band--subtle" eyebrow="Near you" title={`Happening near ${city || "you"}`} seeAll={`/events?sort=distance&near=${encodeURIComponent(nearParam(near.where))}`} seeAllLabel="See all events">
       <EventRail events={near.near} limit={RAIL} />
     </Section>
   );
@@ -101,7 +101,7 @@ export function NearClubs({ clubs }) {
   return (
     <>
       {shown.length ? (
-        <Section id="clubs" className="hm-band" eyebrow="Clubs" title={local.length ? `Clubs near ${where}` : "Popular clubs"} sub="Follow a club to hear about its next event first" seeAll="/clubs">
+        <Section id="clubs" className="hm-band" eyebrow="Clubs" title={local.length ? `Clubs near ${where}` : "Popular clubs"} sub="Follow a club to hear about its next event first" seeAll="/clubs" seeAllLabel="Browse clubs">
           <ClubRail clubs={shown} />
         </Section>
       ) : null}
@@ -116,7 +116,7 @@ export function NearClubs({ clubs }) {
 
 function ClubRail({ clubs }) {
   return (
-    <div className="dc-rail dc-rail--cards dc-rail--clip">
+    <div className="dc-rail dc-rail--cards dc-rail--clip dc-rail--wrap">
       {clubs.slice(0, RAIL).map((c) => (
         <ClubCard key={c.slug || c.id} club={c} />
       ))}

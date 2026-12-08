@@ -426,23 +426,20 @@
   gap: 14px;
   padding-bottom: 16px;
 }
+/* Figma (W1.1, W10 at 834): two across a tablet, 20 apart, the rest a scroll away. */
 @media (min-width: 600px) {
   .dc-scope .dc-rail--cards {
-    grid-auto-columns: 42%;
+    grid-auto-columns: calc((100% - 20px) / 2);
+    gap: 20px;
   }
 }
-@media (min-width: 768px) {
-  .dc-scope .dc-rail--cards {
-    grid-auto-columns: 31%;
-  }
-}
-/* On a desk it is a grid of four; a clipped row (the home page's) keeps to one tidy row, and "See all" has the rest. */
+/* On a desk: three across, 24 apart; a clipped row (the home page's) keeps to one row, and "See all" has the rest. */
 @media (min-width: 960px) {
   .dc-scope .dc-rail--cards {
-    gap: 28px 20px;
-    padding-bottom: 4px;
+    gap: 24px;
+    padding-bottom: 0;
   }
-  .dc-scope .dc-rail--clip > :nth-child(n + 5) {
+  .dc-scope .dc-rail--clip > :nth-child(n + 4) {
     display: none;
   }
 }
@@ -1186,4 +1183,50 @@
   margin-top: 2px;
   font-size: 13px;
   color: var(--dc-muted);
+}
+
+/* Figma Club Card (W1.1, W6.1): a 93px cover, the 56 logo 32 over its foot with a 3px
+   white ring (no shadow), the place with a 14px pin 6 before it, 24px tags, and the
+   counts on a solid line — the count 13 semibold, its word muted, no lime pill. */
+.dc-clubcard .dc-ccard-cover {
+  aspect-ratio: auto;
+  height: 93px;
+}
+.dc-clubcard .dc-ccard-cover > .dc-avatar {
+  left: 14px;
+  bottom: -25px;
+  box-shadow: 0 0 0 3px var(--dc-bg);
+}
+.dc-scope .dc-clubcard .dc-clubcard-place {
+  gap: 6px;
+}
+.dc-clubcard .dc-chip {
+  padding: 4px 10px;
+  line-height: 16px;
+}
+.dc-clubcard .dc-clubcard-stats {
+  gap: 12px;
+  border-top-style: solid;
+}
+.dc-clubcard .dc-clubcard-stats strong {
+  font-weight: 600;
+}
+.dc-clubcard .dc-clubcard-upcoming.is-on {
+  padding: 0;
+  background: none;
+  color: var(--dc-muted);
+}
+/* Figma W1.1 at 834: the clubs wrap two across (the third on the next row) instead of scrolling. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .dc-scope .dc-rail--wrap {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    gap: 24px 20px;
+  }
+  .dc-scope .dc-rail--wrap > :nth-child(n + 4) {
+    display: none;
+  }
 }

@@ -32,7 +32,7 @@ export function ClubCard({ club, headingLevel = 3 }) {
         {club.tagline ? <p className="dc-ccard-tagline">{club.tagline}</p> : null}
         {club.location_name || distance ? (
           <p className="dc-ccard-meta dc-clubcard-place">
-            <Icon name="pin" size={13} />
+            <Icon name="pin" size={14} />
             {club.location_name ? <span>{club.location_name}</span> : null}
             {distance ? <span>{club.location_name ? `· ${distance}` : distance}</span> : null}
           </p>
@@ -49,7 +49,7 @@ export function ClubCard({ club, headingLevel = 3 }) {
         ) : null}
         <p className="dc-clubcard-stats">
           <span>
-            <strong>{formatCount(club.followers)}</strong> {club.followers === 1 ? "follower" : "followers"}
+            <strong>{club.followers.toLocaleString("en-IN")}</strong> {club.followers === 1 ? "follower" : "followers"}
           </span>
           {upcoming === null || upcoming === undefined ? null : (
             <span className={upcoming > 0 ? "dc-clubcard-upcoming is-on" : "dc-clubcard-upcoming"}>

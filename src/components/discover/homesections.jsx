@@ -44,7 +44,7 @@ export function BrowseTypes({ categories }) {
   const shown = [...(categories || [])].sort((a, b) => b.upcoming - a.upcoming);
   if (!shown.length) return null;
   return (
-    <HomeBand id="by-type" label="by-type-title">
+    <HomeBand id="by-type" tone="tight" label="by-type-title">
       <HomeHead id="by-type-title" eyebrow="Browse by type" title="What do you feel like doing?" />
       <nav aria-label="Browse by category">
         <ul className="hm-chips">
@@ -122,7 +122,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <HomeBand id="how" label="how-title">
+    <HomeBand id="how" tone="subtle" label="how-title">
       <HomeHead id="how-title" eyebrow="How it works" title="From finding to showing up" />
       <ol className="hm-steps">
         {STEPS.map(([title, text], i) => (

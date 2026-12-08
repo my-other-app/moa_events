@@ -20,6 +20,8 @@ try {
       const ctx = await browser.newContext({ viewport: { width: +width, height: +width < 600 ? 842 : 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date(now));
+      // The live API is not part of a fixture: the browser's own calls (near you, suggestions…) get nothing.
+      await page.route(/api\.myotherapp\.in|\/api\/v1\//, (r) => r.abort());
       // The venue map is Figma's "Map Placeholder": serve the embed as an empty page so the frame shows its own fill.
       await page.route(/google\.com\/maps/, (r) => r.fulfill({ contentType: "text/html", body: "<html><body style='margin:0;background:transparent'></body></html>" }));
       await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);

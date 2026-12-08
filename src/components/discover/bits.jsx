@@ -32,7 +32,7 @@ export function Avatar({ name, src, size = 32, alt = "" }) {
 }
 
 /** A titled block on a page, with an optional "See all". */
-export function Section({ id, title, sub, seeAll, children, className = "", eyebrow = null }) {
+export function Section({ id, title, sub, seeAll, seeAllLabel = "See all", children, className = "", eyebrow = null }) {
   const headingId = `${id}-title`;
   return (
     <section id={id} className={`dc-section ${className}`} aria-labelledby={headingId}>
@@ -46,7 +46,7 @@ export function Section({ id, title, sub, seeAll, children, className = "", eyeb
         </div>
         {seeAll ? (
           <Link className="dc-seeall" to={seeAll} aria-label={`See all: ${title}`}>
-            See all <Icon name="arrowRight" size={16} />
+            {seeAllLabel} <Icon name="arrowRight" size={16} />
           </Link>
         ) : null}
       </div>

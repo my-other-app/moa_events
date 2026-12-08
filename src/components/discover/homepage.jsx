@@ -52,7 +52,7 @@ export function HomeView({ data, cities = [] }) {
         ) : null}
 
         {data.this_week.length ? (
-          <Section id="this-week" className="hm-band" eyebrow="This week" title="Happening this week" sub="Free and paid events in the next 7 days" seeAll="/events?when=this_week">
+          <Section id="this-week" className="hm-band hm-band--subtle" eyebrow="This week" title="Happening this week" sub="Free and paid events in the next 7 days" seeAll="/events?when=this_week" seeAllLabel="See all events">
             <EventRail events={data.this_week} />
           </Section>
         ) : null}
