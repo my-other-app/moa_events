@@ -84,13 +84,13 @@ describe("opening the link", () => {
     expect(await heading("Hi Haritha, GDG Kochi needs 2 more details")).toBeInTheDocument();
     expect(screen.getByText("We need 2 more details for your DevFest ticket.")).toBeInTheDocument();
     // The deadline, in India time.
-    expect(screen.getByText("Sat, 14 Nov · 6:00 PM IST")).toBeInTheDocument();
+    expect(screen.getByText("Sat 14 Nov · 18:00 IST")).toBeInTheDocument();
     // The event beside it: its name, its club, its date.
     const card = screen.getByRole("complementary", { name: "Your registration" });
     expect(within(card).getByText("DevFest Kochi")).toBeInTheDocument();
     expect(within(card).getByText("by GDG Kochi")).toBeInTheDocument();
     expect(within(card).getAllByText(/21 Nov/).length).toBeGreaterThan(0);
-    expect(within(card).getByText(/9:30 AM IST/)).toBeInTheDocument();
+    expect(within(card).getByText(/09:30 IST/)).toBeInTheDocument();
   });
 
   it("reads it with the link's key alone: no token goes along", async () => {
@@ -225,7 +225,7 @@ describe("answering", () => {
     choose(/^T-shirt size/, "M");
     await act(async () => fireEvent.click(save()));
     expect(await heading("This form has closed")).toBeInTheDocument();
-    expect(screen.getByText(/GDG Kochi asked for these details by Sat, 14 Nov · 6:00 PM IST\./)).toBeInTheDocument();
+    expect(screen.getByText(/GDG Kochi asked for these details by Sat 14 Nov · 18:00 IST\./)).toBeInTheDocument();
   });
 
   it("keeps the answers when the save didn't get through, and says why", async () => {

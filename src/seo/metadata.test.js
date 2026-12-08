@@ -43,14 +43,14 @@ describe("an event's head", () => {
     expect(meta.alternates.canonical).toBe("https://myotherapp.in/events/hack-night-04");
     expect(meta.openGraph).toMatchObject({ type: "website", url: "https://myotherapp.in/events/hack-night-04", title: "Hack Night 04 · MyOtherApp", locale: "en_IN", siteName: "MyOtherApp" });
     const [image] = meta.openGraph.images;
-    expect(image).toMatchObject({ width: 1200, height: 630, alt: "Hack Night 04 · Sun, 18 Oct · 6:00 PM IST · Lab 3B, COEP" });
+    expect(image).toMatchObject({ width: 1200, height: 630, alt: "Hack Night 04 · Sun 18 Oct · 18:00 IST · Lab 3B, COEP" });
     expect(image.url).toMatch(/^https:\/\/myotherapp\.in\/og\/events\/hack-night-04\?v=[a-z0-9]+$/);
     expect(meta.twitter.images).toEqual([image.url]);
   });
 
   it("describes an event without words by when, where and who", () => {
     const meta = eventMetadata(parseEventPage(sparseEvent()));
-    expect(meta.description).toBe("Thu, 22 Oct · 7:00 PM IST · Yasya Hall · Free. Hosted by Yasya on MyOtherApp.");
+    expect(meta.description).toBe("Thu 22 Oct · 19:00 IST · Yasya Hall · Free. Hosted by Yasya on MyOtherApp.");
   });
 
   it("changes its share picture's version when what the picture shows changes, and only then", () => {

@@ -86,7 +86,7 @@ describe("signed in, with a registration open", () => {
     answer({ id: "r1", status: "approved", token: TOKEN, pay: { amount: 199, pay_by: "2026-10-27T10:15:00+05:30", claim_token: CLAIM } });
     show();
     expect(await screen.findByRole("link", { name: "Pay ₹199" })).toHaveAttribute("href", `/claim/${CLAIM}`);
-    expect(screen.getByText("Your registration is confirmed. Pay ₹199 by Tue, 27 Oct · 10:15 AM IST to get your ticket.")).toBeInTheDocument();
+    expect(screen.getByText("Your registration is confirmed. Pay ₹199 by Tue 27 Oct · 10:15 IST to get your ticket.")).toBeInTheDocument();
   });
 
   it.each([

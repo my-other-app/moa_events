@@ -53,8 +53,8 @@ describe("an event's page", () => {
     expect(screen.getByText("Hackathon")).toBeInTheDocument();
     expect(within(document.querySelector(".ep-intro")).getByRole("link", { name: /Circuit Society/ })).toHaveAttribute("href", "/clubs/circuit-society");
     expect(screen.getByText("1.2k followers")).toBeInTheDocument();
-    expect(screen.getByText(/18 October/)).toBeInTheDocument();
-    expect(screen.getByText("6:00 PM – 9:00 PM IST")).toBeInTheDocument();
+    expect(screen.getByText("Sun 18 Oct 2026")).toBeInTheDocument();
+    expect(screen.getByText("18:00–21:00 IST")).toBeInTheDocument();
     expect(screen.getAllByText("Lab 3B, COEP").length).toBeGreaterThan(0);
     expect(screen.getAllByText("₹250").length).toBeGreaterThan(0);
     expect(within(document.querySelector(".ep-facts")).getByText("102 going · 18 seats left")).toBeInTheDocument();
@@ -92,9 +92,9 @@ describe("an event's page", () => {
     expect(within(more).queryByRole("link", { name: "Hack Night 04" })).toBeNull();
 
     // The one button.
-    expect(screen.getByRole("link", { name: "Register" })).toHaveAttribute("href", "/events/hack-night-04/register");
+    expect(screen.getByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toHaveAttribute("href", "/events/hack-night-04/register");
     // Figma W10: spots and the closing time on one line over the bar.
-    expect(screen.getByText(/^18 of 120 spots left · closes Sat, 17 Oct/)).toBeInTheDocument();
+    expect(screen.getByText(/^18 of 120 spots left · closes Sat 17 Oct/)).toBeInTheDocument();
   });
 
   it("points every picture at the site's stable media addresses once the server has swapped them in", () => {
@@ -138,7 +138,7 @@ describe("an event's page", () => {
     expect(text).not.toMatch(/(?<![\d:.,])0(?!\d)/);
     expect(text).not.toMatch(/followers|going|seats/);
     expect(screen.getAllByText("Free").length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: "Register" })).toHaveAttribute("href", "/events/quiet-evening/register");
+    expect(screen.getByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toHaveAttribute("href", "/events/quiet-evening/register");
   });
 
   it("a past event still shows in full, marked as ended", () => {
@@ -152,7 +152,7 @@ describe("an event's page", () => {
   describe("the register button", () => {
     const base = sparseEvent().event;
     const cases = [
-      ["open", { registration_open: true }, (s) => expect(s.getByRole("link", { name: "Register" })).toHaveAttribute("href", "/events/quiet-evening/register")],
+      ["open", { registration_open: true }, (s) => expect(s.getByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toHaveAttribute("href", "/events/quiet-evening/register")],
       [
         "not open yet",
         { registration_open: false, reg_opens_at: "2099-10-25T10:00:00+05:30" },
@@ -166,7 +166,7 @@ describe("an event's page", () => {
         (s) => {
           expect(s.getByText("Happening now")).toBeInTheDocument();
           expect(s.getByRole("link", { name: "Join the live room" })).toHaveAttribute("href", "/events/quiet-evening/live");
-          expect(s.queryByRole("link", { name: "Register" })).toBeNull();
+          expect(s.queryByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toBeNull();
         },
       ],
       ["ended", { status: "ended", registration_open: false }, (s) => expect(s.getByRole("button", { name: "This event has ended" })).toBeDisabled()],
@@ -176,7 +176,7 @@ describe("an event's page", () => {
       const card = within(screen.getByRole("region", { name: "Registration" }));
       check(card);
       // Exactly one way to register on the page.
-      expect(screen.queryAllByRole("link", { name: "Register" }).length).toBeLessThanOrEqual(1);
+      expect(screen.queryAllByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ }).length).toBeLessThanOrEqual(1);
     });
   });
 
@@ -184,12 +184,16 @@ describe("an event's page", () => {
     show(fullEvent());
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    // Share and Add to calendar are in the register card's menu (owner, Q4).
+    const menu = screen.getByRole("button", { name: "Share or add to calendar" });
+    fireEvent.click(menu);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Share" })));
     expect(writeText).toHaveBeenCalledWith("https://myotherapp.in/events/hack-night-04");
     expect(screen.getByText("Link copied")).toBeInTheDocument();
 
     const share = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    fireEvent.click(menu);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Share" })));
     expect(share).toHaveBeenCalledWith({ title: "Hack Night 04", text: "Hack Night 04 — Circuit Society", url: "https://myotherapp.in/events/hack-night-04" });
     delete navigator.share;
@@ -197,11 +201,11 @@ describe("an event's page", () => {
 
   it("adds the event to a calendar: Google, or an .ics file", () => {
     show(fullEvent());
-    const toggle = screen.getByRole("button", { name: "Add to calendar" });
+    const toggle = screen.getByRole("button", { name: "Share or add to calendar" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    const google = screen.getByRole("link", { name: "Google Calendar" });
+    const google = screen.getByRole("link", { name: "Add to Google Calendar" });
     expect(google.getAttribute("href")).toMatch(/^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=Hack\+Night\+04&dates=20261018T123000Z%2F20261018T153000Z/);
     const ics = screen.getByRole("link", { name: /\.ics/ });
     expect(ics).toHaveAttribute("download", "hack-night-04.ics");

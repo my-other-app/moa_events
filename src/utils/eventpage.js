@@ -35,7 +35,6 @@ export function eventEnd(event) {
 
 const fmt = (options) => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...options });
 const tileFmt = fmt({ month: "short", day: "numeric" });
-const longFmt = fmt({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const shortFmt = fmt({ weekday: "short", day: "numeric", month: "short" });
 const dateOnlyFmt = fmt({ day: "numeric", month: "short" });
 const dayKeyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
@@ -51,37 +50,29 @@ export function dateTile(iso) {
   return { month: part(p, "month").replace(".", "").slice(0, 3).toUpperCase(), day: part(p, "day") };
 }
 
-/** "Saturday, 18 October", with the year only when it isn't this one. */
-function longDay(d, now) {
-  const p = longFmt.formatToParts(d);
-  const year = part(p, "year");
-  const head = `${part(p, "weekday")}, ${part(p, "day")} ${part(p, "month")}`;
-  return year && year !== yearFmt.format(now) ? `${head} ${year}` : head;
-}
-
 const shortDay = (d) => {
   const p = shortFmt.formatToParts(d);
-  return `${part(p, "weekday")}, ${part(p, "day")} ${part(p, "month")}`;
+  return `${part(p, "weekday")} ${part(p, "day")} ${part(p, "month")}`;
 };
 
 /**
- * The two lines under the calendar tile:
- *   Saturday, 18 October / 6:00 PM – 9:00 PM IST
+ * The when line beside the calendar tile, in the frames' format (owner, Q8):
+ *   Sun 20 Dec 2026 · 09:00–18:00 IST
  * or, over more than a day:
- *   Sat, 18 Oct – Sun, 19 Oct / Starts 9:00 AM · ends 6:00 PM IST
+ *   Sat 18 Oct – Sun 19 Oct · Starts 09:00 · ends 18:00 IST
  */
-export function scheduleLines(event, now = new Date()) {
+export function scheduleLines(event) {
   const start = valid(event?.starts_at);
   if (!start) return null;
   const end = eventEnd(event);
   if (end && dayKeyFmt.format(end) !== dayKeyFmt.format(start)) {
     return { day: `${shortDay(start)} – ${shortDay(end)}`, time: `Starts ${formatTime(start.toISOString())} · ends ${formatTime(end.toISOString())} IST` };
   }
-  const time = end ? `${formatTime(start.toISOString())} – ${formatTime(end.toISOString())} IST` : `${formatTime(start.toISOString())} IST`;
-  return { day: longDay(start, now), time };
+  const time = end ? `${formatTime(start.toISOString())}–${formatTime(end.toISOString())} IST` : `${formatTime(start.toISOString())} IST`;
+  return { day: `${shortDay(start)} ${yearFmt.format(start)}`, time };
 }
 
-/** "Sat, 18 Oct · 6:00 PM", with the year when it isn't this one. */
+/** "Sat 18 Oct · 18:00", with the year when it isn't this one. */
 export function whenLine(iso, now = new Date()) {
   const d = valid(iso);
   if (!d) return "";

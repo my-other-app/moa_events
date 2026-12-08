@@ -69,7 +69,7 @@ describe("the home hero", () => {
     const fan = screen.getByRole("list", { name: "Coming up" });
     const tiles = within(fan).getAllByRole("link");
     expect(tiles.map((a) => a.getAttribute("href"))).toEqual(["/2", "/1", "/events/event-four"]);
-    expect(tiles[0]).toHaveAccessibleName("Event 2, Sat, 17 Oct · 6:00 PM");
+    expect(tiles[0]).toHaveAccessibleName("Event 2, Sat 17 Oct · 18:00");
     expect(within(tiles[0]).getByText("Live now")).toBeInTheDocument();
     // A poster keeps its date badge; an event without one gets a drawn cover with the date, and no second title.
     expect(tiles[0].querySelector("img")).toHaveAttribute("src", "https://cdn.example/p2.jpg");

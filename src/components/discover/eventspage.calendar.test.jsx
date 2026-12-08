@@ -248,7 +248,7 @@ describe("the calendar view", () => {
     const today = await waitFor(() => cellOf("Saturday, 17 October 2026, today: 5 events. Show this day."));
     const names = within(today).getAllByRole("link");
     // In starting order, three of them, each to its page.
-    expect(names.map((a) => a.textContent)).toEqual(["10 AMEvent 2", "6 PMEvent 1", "8 PMEvent 3"]);
+    expect(names.map((a) => a.textContent)).toEqual(["10:00Event 2", "18:00Event 1", "20:00Event 3"]);
     expect(names[0]).toHaveAttribute("href", "/events/event-2");
     // Five that day by the counts, three named.
     expect(within(today).getByRole("button", { name: "2 more on Saturday, 17 October 2026" })).toHaveTextContent("+2 more");

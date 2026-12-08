@@ -79,7 +79,7 @@ describe("the events feed", () => {
     expect(child(item, EV, "type")).toBe("Hackathon");
 
     const html = t("description").textContent;
-    expect(html).toContain("<strong>Sunday, 18 October, 6:00 PM – 9:00 PM IST</strong>");
+    expect(html).toContain("<strong>Sun 18 Oct 2026, 18:00–21:00 IST</strong>");
     expect(html).toContain("Lab 3B, COEP<br>₹250 · by Circuit Society");
     expect(html).toContain("<p>Twenty-four hours of building. Bring a laptop.</p>");
     expect(html).toContain('<a href="https://myotherapp.in/events/hack-night-04">See Hack Night 04 on MyOtherApp</a>');

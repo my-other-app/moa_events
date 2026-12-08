@@ -36,7 +36,7 @@ beforeEach(() => {
 describe("an event whose club reviews every registration", () => {
   it("says Register, and says the club reviews every registration", () => {
     show({ requires_approval: true, status: "upcoming", registration_open: true, reg_closes_at: "2099-01-01T00:00:00+05:30" });
-    expect(within(card()).getByRole("link", { name: "Register" })).toHaveAttribute("href", "/events/hack-night-04/register");
+    expect(within(card()).getByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toHaveAttribute("href", "/events/hack-night-04/register");
     expect(within(card()).getByText(/reviews every registration/)).toHaveTextContent(
       "Circuit Society reviews every registration and emails tickets to the people it confirms.",
     );
@@ -57,7 +57,7 @@ describe("an event whose club reviews every registration", () => {
 describe("an event without the setting", () => {
   it("registers, as it always did", () => {
     show({ status: "upcoming", registration_open: true });
-    expect(within(card()).getByRole("link", { name: "Register" })).toHaveAttribute("href", "/events/hack-night-04/register");
+    expect(within(card()).getByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toHaveAttribute("href", "/events/hack-night-04/register");
     expect(screen.queryByText(/reviews every registration/)).toBeNull();
   });
 });

@@ -223,13 +223,13 @@ describe("the refusals the server names by code (backend#68), and the shapes bef
       kind: "closed",
       reason: "deadline_passed",
       title: "Registration has closed",
-      message: "Registration closed on Mon, 12 Oct · 11:59 PM IST. The organisers aren't taking new registrations.",
+      message: "Registration closed on Mon 12 Oct · 23:59 IST. The organisers aren't taking new registrations.",
     });
     const early = describeRegisterError({
       status: 400,
       data: envelope("Registration has not started yet", "REGISTRATIONS_CLOSED", { closed_reason: "not_started", opens_at: "2026-10-20T04:30:00+00:00" }),
     });
-    expect(early).toEqual({ kind: "closed", reason: "not_started", title: "Registration hasn't opened yet", message: "It opens Tue, 20 Oct · 10:00 AM IST. Come back then." });
+    expect(early).toEqual({ kind: "closed", reason: "not_started", title: "Registration hasn't opened yet", message: "It opens Tue 20 Oct · 10:00 IST. Come back then." });
     const capped = describeRegisterError({ status: 409, data: envelope("This event isn't taking more registrations right now.", "REGISTRATIONS_CLOSED") });
     expect(capped).toMatchObject({ kind: "closed", reason: "paused", title: "Registration is closed for now" });
     expect(`${capped.title} ${capped.message}`).not.toMatch(/plan|upgrade|limit|subscription/i);

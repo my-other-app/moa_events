@@ -23,7 +23,7 @@ describe("the details-needed note", () => {
     expect(note).toHaveClass("cx-note", "cx-note--needed");
     expect(note.querySelector(".cx-title")).toHaveTextContent("2 details needed · Add them");
     expect(screen.getByRole("link", { name: "Add them" })).toHaveAttribute("href", HREF);
-    expect(note).toHaveTextContent("Add them by Sat, 14 Nov · 6:00 PM IST.");
+    expect(note).toHaveTextContent("Add them by Sat 14 Nov · 18:00 IST.");
     expect(note).toHaveTextContent("The organisers asked for a few more details. Your ticket stays as it is.");
   });
 

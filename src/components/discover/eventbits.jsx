@@ -12,6 +12,13 @@ import Icon from "./icons";
 
 /** Icons only this page needs, drawn like the rest (Feather-style, decorative). */
 const PATHS = {
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="19" cy="12" r="1.5" />
+    </>
+  ),
   share: (
     <>
       <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />

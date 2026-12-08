@@ -93,7 +93,7 @@ describe("an offer standing", () => {
     await act(async () => answer(offer()));
     expect(await heading("A place opened up for you")).toBeInTheDocument();
     expect(ticketingApi.offer).toHaveBeenCalledWith(TOKEN);
-    expect(screen.getByText(/the/, { selector: ".rg-lede" })).toHaveTextContent("Asha, the Early bird ticket for Hack Night 04 is yours to claim. It’s held for you until Mon, 2 Nov · 6:00 PM IST.");
+    expect(screen.getByText(/the/, { selector: ".rg-lede" })).toHaveTextContent("Asha, the Early bird ticket for Hack Night 04 is yours to claim. It’s held for you until Mon 2 Nov · 18:00 IST.");
     expect(screen.getByText("as•••@gmail.com")).toBeInTheDocument();
     expect(screen.getByLabelText(/^Full name/)).toHaveValue("Asha K");
     expect(screen.queryByLabelText(/^Email/)).toBeNull();
@@ -151,7 +151,7 @@ describe("an offer standing", () => {
     await act(async () => razorpay.modal.ondismiss());
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Payment not completed");
-    expect(alert).toHaveTextContent("Your place is held until Mon, 2 Nov · 6:00 PM IST.");
+    expect(alert).toHaveTextContent("Your place is held until Mon 2 Nov · 18:00 IST.");
     expect(screen.getByRole("button", { name: "Claim and pay ₹199" })).toBeEnabled();
   });
 
@@ -255,7 +255,7 @@ describe("a registration the club confirmed (registration approval)", () => {
     show();
     expect(await heading("Circuit Society confirmed your registration")).toBeInTheDocument();
     expect(screen.getByText(/to get your ticket/, { selector: ".rg-lede" })).toHaveTextContent(
-      "Pay ₹199 by Mon, 2 Nov · 6:00 PM IST to get your ticket for Hack Night 04. Your ticket is held for you until then.",
+      "Pay ₹199 by Mon 2 Nov · 18:00 IST to get your ticket for Hack Night 04. Your ticket is held for you until then.",
     );
     expect(screen.getByRole("form")).not.toHaveTextContent(LINE_WORDS);
     fireEvent.click(screen.getByRole("button", { name: "Pay ₹199" }));

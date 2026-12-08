@@ -16,7 +16,7 @@ const { parseQuestCard, parseClaim, parsePausedCard } = await import("@/utils/qu
 const { AuthContext } = await import("@/auth/context");
 const { TicketQuests, EventQuests, REVISIT_MS } = await import("./questcard.jsx");
 
-const NOW = new Date("2026-11-28T05:00:00Z"); // 10:30 AM IST, the quest on
+const NOW = new Date("2026-11-28T05:00:00Z"); // 10:30 IST, the quest on
 const EVENT = { id: 77, slug: "campus-devdays", name: "Campus DevDays" };
 const failure = (status, code, errors = null, extra = {}) => ({ __apiFailure: true, status, code, errors, message: null, network: false, authExpired: false, retryAfter: null, ...extra });
 const SIGNED_IN = { enabled: true, ready: true, status: "signed-in", user: { email: "meera@example.org" } };

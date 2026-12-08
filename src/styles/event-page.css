@@ -889,6 +889,95 @@ a.ep-chip:hover {
   display: none;
 }
 
+/* The card's menu (owner, Q4): Share and Add to calendar behind a "⋯". A phone: beside the button in the bar. */
+.ep .ep-cardmenu {
+  position: relative;
+  flex: 0 0 auto;
+  order: 1;
+}
+.ep .ep-cta-go {
+  order: 2;
+}
+.ep .ep-cardmenu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-sm);
+  background: var(--ep-card);
+  color: var(--dc-ink);
+}
+.ep .ep-cardmenu-btn:hover,
+.ep .ep-cardmenu-btn[aria-expanded="true"] {
+  border-color: var(--dc-ink);
+}
+.ep .ep-cardmenu-list {
+  left: auto;
+  right: 0;
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.ep .ep-cardmenu-list a,
+.ep .ep-cardmenu-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dc-ink);
+  text-align: left;
+  white-space: nowrap;
+}
+.ep .ep-cardmenu-list a:hover,
+.ep .ep-cardmenu-list button:hover {
+  background: var(--dc-sunken);
+}
+.ep .ep-cardmenu .ep-toast {
+  left: auto;
+  right: 0;
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.ep .ep-cta-more,
+.ep .ep-cta-ticket {
+  display: none;
+}
+@media (min-width: 768px) {
+  .ep .ep-cardmenu {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+  .ep .ep-cardmenu-list,
+  .ep .ep-cardmenu .ep-toast {
+    top: calc(100% + 8px);
+    bottom: auto;
+  }
+  .ep .ep-cta-more {
+    display: inline;
+    white-space: pre;
+  }
+  /* One line of words: the button's flex gap must not open between "Register" and the rest. */
+  .ep .ep-cta .ep-cta-btn.dc-btn:has(.ep-cta-more) {
+    gap: 0;
+  }
+  .ep .ep-cta-ticket {
+    display: block;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--dc-muted);
+  }
+}
+
 /* Room under the page for the bar, so it never hides the footer's last line. */
 @media (max-width: 767px) {
   .dc-page:has(.ep-cta) .dc-footer {
@@ -902,7 +991,7 @@ a.ep-chip:hover {
 /* A tablet or desk: a card in the page, under the facts. */
 @media (min-width: 768px) {
   .ep .ep-cta {
-    position: static;
+    position: relative;
     z-index: auto;
     display: flex;
     flex-direction: column;

@@ -226,7 +226,7 @@ describe("signed in, with a registration open already", () => {
     const viewer_request = { id: "r1", status: "approved", token: TOKEN, pay: { amount: 250, pay_by: "2026-10-27T10:15:00+05:30", claim_token: CLAIM } };
     show(reviewing(paid), { info: { requires_approval: true, ticketing: { types: [], viewer_request } } });
     expect(await heading("Your registration is confirmed")).toBeInTheDocument();
-    expect(screen.getByText(/to get your ticket/)).toHaveTextContent("Pay ₹250 by Tue, 27 Oct · 10:15 AM IST to get your ticket.");
+    expect(screen.getByText(/to get your ticket/)).toHaveTextContent("Pay ₹250 by Tue 27 Oct · 10:15 IST to get your ticket.");
     expect(screen.getByRole("link", { name: "Pay ₹250" })).toHaveAttribute("href", `/claim/${CLAIM}`);
   });
 

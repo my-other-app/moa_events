@@ -45,7 +45,7 @@ describe("a cancelled event's page", () => {
     expect(card).toHaveClass("ep-cta--cancelled");
     expect(within(card).getByText("Cancelled")).toBeInTheDocument();
     expect(within(card).getByRole("button", { name: "Event cancelled" })).toBeDisabled();
-    expect(within(card).queryByRole("link", { name: "Register" })).toBeNull();
+    expect(within(card).queryByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toBeNull();
     expect(within(card).getByText("Anyone who paid online is being refunded in full.")).toBeInTheDocument();
     expect(within(card).getByText("Cancelled by the organisers")).toBeInTheDocument();
     // Nothing to put in a calendar, no seats to count, and no live room to look for.

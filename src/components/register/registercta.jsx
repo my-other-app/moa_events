@@ -214,6 +214,8 @@ export function RegisterGo({ eventId, state, approval = false, eventName = null,
       {href ? (
         <Link className="dc-btn ep-cta-btn" href={href}>
           {state.label}
+          {/* Figma's card button (owner, Q2 8 Dec): "Register — takes 30 seconds"; the phone's bar says "Register". */}
+          {state.more ? <span className="ep-cta-more">{state.more}</span> : null}
         </Link>
       ) : (
         <button type="button" className="dc-btn ep-cta-btn" disabled>

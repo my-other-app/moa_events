@@ -42,7 +42,7 @@ describe("an event card", () => {
     expect(c.getByRole("link", { name: "Hack Night 04" })).toHaveAttribute("href", "/68");
     expect(c.getByText("Circuit Society")).toBeInTheDocument();
     expect(c.getByAltText("Poster for Hack Night 04")).toHaveAttribute("src", base.poster);
-    expect(c.getByText("Sat, 17 Oct · 6:00 PM")).toBeInTheDocument();
+    expect(c.getByText("Sat 17 Oct · 18:00")).toBeInTheDocument();
     expect(c.getByText("Lab 3B, COEP")).toBeInTheDocument();
     expect(c.getByText("· 2.4 km away")).toBeInTheDocument();
     expect(c.getByText("42 going")).toBeInTheDocument();
@@ -144,7 +144,7 @@ describe("an event card", () => {
     expect(c.getByRole("heading", { level: 4, name: "Hack Night 04" })).toBeInTheDocument();
     expect(c.getByRole("link", { name: "Hack Night 04" })).toHaveAttribute("href", "/events/hack-night-04");
     expect(c.getAllByText("Hack Night 04")).toHaveLength(1);
-    expect(c.getByText("Sat, 17 Oct · 6:00 PM")).toBeInTheDocument();
+    expect(c.getByText("Sat 17 Oct · 18:00")).toBeInTheDocument();
     expect(c.getByText("Closing soon")).toBeInTheDocument();
     expect(c.getByText("Free")).toBeInTheDocument(); // the price only, no chip
     expect(c.queryByText("Circuit Society")).toBeNull();

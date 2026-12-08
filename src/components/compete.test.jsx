@@ -379,7 +379,7 @@ describe("the submission", () => {
     const card = (await screen.findByRole("heading", { level: 2, name: "Your submission" })).closest("section");
     expect(card).toHaveTextContent("Still missing: Demo video");
     // The deadline in India time: 12:30 UTC is 6 PM there.
-    expect(card).toHaveTextContent("Closes Mon, 19 Oct · 6:00 PM IST.");
+    expect(card).toHaveTextContent("Closes Mon 19 Oct · 18:00 IST.");
     expect(within(card).getByRole("textbox", { name: /Code repository/ })).toHaveValue("https://github.com/circuit/blink");
     expect(within(card).getByRole("textbox", { name: "Code repository required" })).toBeInTheDocument();
     expect(within(card).getByRole("textbox", { name: "Slides optional" })).toHaveValue("");
@@ -430,12 +430,12 @@ describe("the mentors' office hours", () => {
     const card = (await screen.findByRole("heading", { level: 2, name: "Mentor office hours" })).closest("section");
     expect(card).toHaveTextContent("Dr. Meera Iyer");
     expect(card).toHaveTextContent("TinyML");
-    expect(slot("7:00 PM")).toHaveTextContent("Free");
-    expect(slot("7:00 PM")).toBeEnabled();
-    expect(slot("7:30 PM")).toHaveTextContent("Yours");
-    expect(slot("7:30 PM")).toHaveClass("is-mine");
-    expect(slot("8:00 PM")).toHaveTextContent("Taken");
-    expect(slot("8:00 PM")).toBeDisabled();
+    expect(slot("19:00")).toHaveTextContent("Free");
+    expect(slot("19:00")).toBeEnabled();
+    expect(slot("19:30")).toHaveTextContent("Yours");
+    expect(slot("19:30")).toHaveClass("is-mine");
+    expect(slot("20:00")).toHaveTextContent("Taken");
+    expect(slot("20:00")).toBeDisabled();
     expect(card).toHaveTextContent("No slots opened yet.");
   });
 
@@ -446,9 +446,9 @@ describe("the mentors' office hours", () => {
     api.book.mockResolvedValue(onTeam({ mentors: booked }));
     open();
     await screen.findByRole("heading", { level: 2, name: "Mentor office hours" });
-    fireEvent.click(slot("7:00 PM"));
+    fireEvent.click(slot("19:00"));
     await waitFor(() => expect(api.book).toHaveBeenCalledWith("68", 51));
-    await waitFor(() => expect(slot("7:00 PM")).toHaveTextContent("Yours"));
+    await waitFor(() => expect(slot("19:00")).toHaveTextContent("Yours"));
     expect(api.free).not.toHaveBeenCalled();
   });
 
@@ -459,9 +459,9 @@ describe("the mentors' office hours", () => {
     api.free.mockResolvedValue(onTeam({ mentors: freed }));
     open();
     await screen.findByRole("heading", { level: 2, name: "Mentor office hours" });
-    fireEvent.click(slot("7:30 PM"));
+    fireEvent.click(slot("19:30"));
     await waitFor(() => expect(api.free).toHaveBeenCalledWith("68", 52));
-    await waitFor(() => expect(slot("7:30 PM")).toHaveTextContent("Free"));
+    await waitFor(() => expect(slot("19:30")).toHaveTextContent("Free"));
     expect(api.book).not.toHaveBeenCalled();
   });
 
@@ -470,7 +470,7 @@ describe("the mentors' office hours", () => {
     api.book.mockRejectedValue({ response: { status: 409, data: { message: "One slot per mentor" } } });
     open();
     await screen.findByRole("heading", { level: 2, name: "Mentor office hours" });
-    fireEvent.click(slot("7:00 PM"));
+    fireEvent.click(slot("19:00"));
     expect(await screen.findByRole("status")).toHaveTextContent("One slot per mentor");
   });
 

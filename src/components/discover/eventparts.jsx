@@ -1,5 +1,5 @@
 import { Link } from "@/lib/router";
-import { formatCount, formatPrice, formatWhen, imageUrl } from "@/utils/format";
+import { formatCount, formatDay, formatPrice, formatTime, formatWhen, imageUrl } from "@/utils/format";
 import { safeHref } from "@/utils/linkify";
 import { appliedCount, peopleLine, registerState, seatsLeft } from "@/utils/eventpage";
 import { CANCELLED_TITLE, cancelledLine } from "@/utils/cancelled";
@@ -23,7 +23,7 @@ import { RegisterGo } from "../register/registercta";
  * register button (Finish payment, or the ticket, for someone signed in) is
  * the registration flow's own, in register/registercta.jsx.
  */
-export { About, CalendarButton, LiveStrips, SectionNav, ShareButton } from "./eventislands";
+export { About, CalendarButton, CardMenu, LiveStrips, SectionNav, ShareButton } from "./eventislands";
 import { CopyLinkButton } from "./eventislands";
 export { EpIcon, RichText } from "./eventbits";
 
@@ -102,7 +102,7 @@ const CARD_EYEBROW = {
  * facts on a tablet or desk; a bar fixed to the bottom of a phone (the
  * price, a line, the button).
  */
-export function RegisterCard({ event, club = null }) {
+export function RegisterCard({ event, club = null, menu = null }) {
   const state = registerState(event);
   // The club reviews every registration (registration approval): said beside the button while registration is open.
   const approval = event.requires_approval === true && (state.kind === "open" || (state.kind === "live" && Boolean(state.also)));
@@ -113,13 +113,17 @@ export function RegisterCard({ event, club = null }) {
   const cancelled = state.kind === "cancelled";
   const eyebrow = state.eyebrow || CARD_EYEBROW[state.kind] || null;
   // Figma's line over the bar while registration is open: "86 of 475 spots left · closes Sat 19 Dec" (an urgent note keeps its own line).
-  const closes = state.kind === "open" && event.reg_closes_at ? formatWhen(event.reg_closes_at) : null;
+  // The frame writes this one "Sat 19 Dec, 18:00" (a comma: the line already has a " · ").
+  const closes = state.kind === "open" && event.reg_closes_at && formatDay(event.reg_closes_at) ? `${formatDay(event.reg_closes_at)}, ${formatTime(event.reg_closes_at)}` : null;
   const spotsLine =
     // Not where the club reviews each registration, nor before anyone has registered: those keep their own words.
     showMeter && !applied && event.requires_approval !== true && peopleLine(event) && state.kind === "open" && state.tone !== "warn" && left !== null && left > 0
       ? [`${formatCount(left)} of ${formatCount(event.capacity)} ${event.capacity === 1 ? "spot" : "spots"} left`, closes && `closes ${closes}`].filter(Boolean).join(" · ")
       : null;
   const note = spotsLine ? null : state.note;
+  // Figma's open card (owner, Q2 8 Dec): "Register — takes 30 seconds" and the ticket line, where registering
+  // gives a ticket straight away (not where the club reviews each registration first).
+  const quick = state.kind === "open" && event.requires_approval !== true;
   return (
     <div className={`ep-cta ep-cta--${state.kind}`} role="region" aria-label="Registration">
       {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" ? " is-live" : ""}`}>{eyebrow}</p> : null}
@@ -148,17 +152,25 @@ export function RegisterCard({ event, club = null }) {
             </span>
           </div>
         ) : null}
+        {menu}
         <div className="ep-cta-go">
           {/* The button, the same for everyone in the HTML; signed in, it becomes Finish payment or the ticket (a client island). */}
           <RegisterGo
             eventId={String(event.id)}
-            state={{ kind: state.kind, label: state.label, href: state.href || null, also: state.also ? { label: state.also.label, href: state.also.href } : null }}
+            state={{
+              kind: state.kind,
+              label: state.label,
+              more: quick ? " — takes 30 seconds" : null,
+              href: state.href || null,
+              also: state.also ? { label: state.also.label, href: state.also.href } : null,
+            }}
             approval={event.requires_approval === true}
             eventName={event.name || null}
             clubName={club?.name || null}
           />
         </div>
       </div>
+      {quick ? <p className="ep-cta-ticket">You&rsquo;ll get a QR ticket by email and in the app.</p> : null}
       {approval ? (
         <p className="ep-cta-approval">
           <EpIcon name="check" size={14} />

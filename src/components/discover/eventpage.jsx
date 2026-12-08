@@ -14,7 +14,7 @@ import { HostFaces, HostLinks } from "./hosts";
 import {
   About,
   Backers,
-  CalendarButton,
+  CardMenu,
   CancelledNotice,
   Contact,
   EndedNotice,
@@ -27,7 +27,6 @@ import {
   RegisterCard,
   RichText,
   SectionNav,
-  ShareButton,
   ShareRow,
   Speakers,
   Team,
@@ -313,11 +312,19 @@ export function EventView({ page, shareRow = null }) {
             {event.name}
           </h1>
           <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} />
-          <div className="ep-actions">
-            <ShareButton title={event.name} text={club ? `${event.name} — ${hostNames(hosts)}` : event.name} url={url} />
-            {cancelled ? null : <CalendarButton event={calendarEvent(event)} url={url} />}
-          </div>
-          <RegisterCard event={event} club={club} />
+          {/* Share and Add to calendar sit in the register card's menu (owner, Q4 8 Dec). */}
+          <RegisterCard
+            event={event}
+            club={club}
+            menu={
+              <CardMenu
+                title={event.name}
+                text={club ? `${event.name} — ${hostNames(hosts)}` : event.name}
+                url={url}
+                event={cancelled ? null : calendarEvent(event)}
+              />
+            }
+          />
 
           {/* Its ticket types and waiting list, read in the browser (nothing for a single ticket with no line). */}
           <EventTickets

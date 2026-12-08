@@ -205,7 +205,7 @@ describe("signed in, in line", () => {
     );
     show(FULL);
     expect(await screen.findByText("A place for Student is yours to claim")).toBeInTheDocument();
-    expect(screen.getByText(/held for you until Mon, 2 Nov · 6:00 PM IST/)).toBeInTheDocument();
+    expect(screen.getByText(/held for you until Mon 2 Nov · 18:00 IST/)).toBeInTheDocument();
     expect(screen.getByText("A place is held for you: check your email.")).toBeInTheDocument();
   });
 });

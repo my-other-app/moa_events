@@ -130,8 +130,8 @@ describe("the ticket page", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Hack Night 04" })).toBeInTheDocument();
     expect(eventsApi.fetchTicketDetails).toHaveBeenCalledWith("MOA77");
     expect(field("Date")).toBe("18 Oct 2026");
-    // 12:30 UTC is 6 PM in India (and 8:30 AM on the visitor's clock): never the "12:30" cut from the text.
-    expect(field("Time")).toBe("6:00 PM IST");
+    // 12:30 UTC is 6 PM in India (and 08:30 on the visitor's clock): never the "12:30" cut from the text.
+    expect(field("Time")).toBe("18:00 IST");
     expect(field("Location")).toBe("Lab 3B, COEP");
     expect(field("Ticket ID")).toBe("MOA77");
     expect(field("Ticket Holder Name")).toBe("Asha Rao");
@@ -142,7 +142,7 @@ describe("the ticket page", () => {
     open();
     await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
     expect(field("Date")).toBe("18 Oct 2026");
-    expect(field("Time")).toBe("6:00 PM IST");
+    expect(field("Time")).toBe("18:00 IST");
   });
 
   it("puts a late-night start on India's date, not UTC's", async () => {
@@ -151,7 +151,7 @@ describe("the ticket page", () => {
     open();
     await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
     expect(field("Date")).toBe("19 Oct 2026");
-    expect(field("Time")).toBe("12:30 AM IST");
+    expect(field("Time")).toBe("00:30 IST");
   });
 
   it("leaves out a time and a name it doesn't have, and says Online for an online event", async () => {
@@ -562,7 +562,7 @@ describe("details the club asked for", () => {
     const note = (await screen.findByText(/2 details needed/)).closest(".cx-note");
     expect(note).toHaveClass("cx-note--needed", "ticket-answers");
     expect(screen.getByRole("link", { name: "Add them" })).toHaveAttribute("href", "/answers/68/0b6e1f9a-4c1d-4d7e-9a51-1f2b3c4d5e6f?k=3f2a9c0d4e5b6a7f8091a2b3c4d5e6f7");
-    expect(note).toHaveTextContent("Add them by Sat, 14 Nov · 6:00 PM IST.");
+    expect(note).toHaveTextContent("Add them by Sat 14 Nov · 18:00 IST.");
     expect(note).toHaveTextContent("Your ticket stays as it is.");
     expect(document.getElementById("ticket")).not.toContainElement(note);
     expect(screen.getByLabelText("QR code for ticket MOA77")).toBeInTheDocument();

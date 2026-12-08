@@ -74,7 +74,7 @@ describe("answers_needed: the note's flag", () => {
     expect(addThem(1)).toBe("Add it");
     expect(addThem(null)).toBe("Add them");
     // India time, whatever the visitor's clock.
-    expect(byWhen("2026-11-14T12:30:00Z")).toBe("Sat, 14 Nov · 6:00 PM IST");
+    expect(byWhen("2026-11-14T12:30:00Z")).toBe("Sat 14 Nov · 18:00 IST");
     expect(byWhen(null)).toBeNull();
   });
 });

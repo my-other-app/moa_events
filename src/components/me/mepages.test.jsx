@@ -621,7 +621,7 @@ describe("My tickets: registrations under review (registration approval)", () =>
     expect(within(rows[0]).getByRole("link", { name: "See your registration for Maker Night" })).toHaveAttribute("href", `/requests/${T1}`);
     expect(within(rows[0]).getByRole("link", { name: "See your registration for Maker Night" })).toHaveTextContent("See your registration");
 
-    expect(rows[1].querySelector(".me-pill")).toHaveTextContent("Confirmed · pay by Tue, 27 Oct · 10:15 AM IST to get your ticket");
+    expect(rows[1].querySelector(".me-pill")).toHaveTextContent("Confirmed · pay by Tue 27 Oct · 10:15 IST to get your ticket");
     expect(within(rows[1]).getByText(/confirmed your registration/)).toHaveTextContent("Circuit Society confirmed your registration. Your ticket is held for you until then.");
     expect(within(rows[1]).getByRole("link", { name: "Pay ₹199 for Solder Lab" })).toHaveTextContent("Pay ₹199");
     expect(within(rows[1]).getByRole("link", { name: "Pay ₹199 for Solder Lab" })).toHaveAttribute("href", `/claim/${CLAIM}`);
@@ -709,7 +709,7 @@ describe("My tickets: details the club asked for", () => {
     const note = await within(item).findByText(/2 details needed/);
     expect(note).toHaveTextContent("2 details needed · Add them");
     expect(within(item).getByRole("link", { name: "Add them" })).toHaveAttribute("href", PATH);
-    expect(within(item).getByText("Add them by Sat, 14 Nov · 6:00 PM IST.")).toBeInTheDocument();
+    expect(within(item).getByText("Add them by Sat 14 Nov · 18:00 IST.")).toBeInTheDocument();
     // The ticket itself works as ever.
     expect(within(item).getByRole("link", { name: "View ticket for Hack Night 04" })).toBeInTheDocument();
   });

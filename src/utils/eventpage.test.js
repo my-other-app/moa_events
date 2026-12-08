@@ -32,9 +32,9 @@ describe("the event page's arithmetic", () => {
 
   it("says when in India time, over one day or several", () => {
     const now = new Date("2026-10-16T12:00:00Z");
-    expect(scheduleLines(event({ ends_at: "2026-10-18T21:00:00+05:30" }), now)).toEqual({ day: "Sunday, 18 October", time: "6:00 PM – 9:00 PM IST" });
-    expect(scheduleLines(event({ ends_at: "2026-10-19T13:00:00+05:30" }), now)).toEqual({ day: "Sun, 18 Oct – Mon, 19 Oct", time: "Starts 6:00 PM · ends 1:00 PM IST" });
-    expect(scheduleLines(event(), new Date("2025-06-01T00:00:00Z")).day).toBe("Sunday, 18 October 2026");
+    expect(scheduleLines(event({ ends_at: "2026-10-18T21:00:00+05:30" }), now)).toEqual({ day: "Sun 18 Oct 2026", time: "18:00–21:00 IST" });
+    expect(scheduleLines(event({ ends_at: "2026-10-19T13:00:00+05:30" }), now)).toEqual({ day: "Sun 18 Oct – Mon 19 Oct", time: "Starts 18:00 · ends 13:00 IST" });
+    expect(scheduleLines(event(), new Date("2025-06-01T00:00:00Z")).day).toBe("Sun 18 Oct 2026");
     expect(scheduleLines(event({ starts_at: null }), now)).toBeNull();
   });
 
@@ -47,7 +47,7 @@ describe("the event page's arithmetic", () => {
   it("picks the register button's state from the status and whether registration is open", () => {
     const kind = (over) => registerState(event(over), NOW);
     expect(kind({})).toMatchObject({ kind: "open", label: "Register", href: "/events/hack-night-04/register" });
-    expect(kind({ status: "closing_soon", reg_closes_at: "2026-10-17T23:59:00+05:30" })).toMatchObject({ kind: "open", tone: "warn", note: "Closing soon · closes Sat, 17 Oct · 11:59 PM" });
+    expect(kind({ status: "closing_soon", reg_closes_at: "2026-10-17T23:59:00+05:30" })).toMatchObject({ kind: "open", tone: "warn", note: "Closing soon · closes Sat 17 Oct · 23:59" });
     expect(kind({ capacity: 60, seats_left: 3 })).toMatchObject({ kind: "open", note: "Only 3 seats left", tone: "warn" });
     expect(kind({ registration_open: false, reg_opens_at: "2026-10-25T10:00:00+05:30" })).toMatchObject({ kind: "soon", label: "Registration opens 25 Oct" });
     expect(kind({ registration_open: false, reg_opens_at: "2026-10-01T10:00:00+05:30" })).toMatchObject({ kind: "closed", label: "Registration closed" });

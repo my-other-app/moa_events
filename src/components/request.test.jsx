@@ -94,7 +94,7 @@ describe("a registration under review", () => {
     expect(screen.getByRole("list", { name: "Where your registration is" })).toHaveTextContent("Registration sent");
     expect(screen.getByText("Circuit Society is reviewing").closest("li")).toHaveAttribute("aria-current", "step");
     expect(screen.queryByText("Sent")).toBeNull();
-    expect(screen.getByText("Mon, 26 Oct · 10:15 AM IST")).toBeInTheDocument();
+    expect(screen.getByText("Mon 26 Oct · 10:15 IST")).toBeInTheDocument();
     expect(link("Back to the event")).toHaveAttribute("href", "/events/hack-night-04");
     // The event beside it.
     expect(screen.getByRole("complementary", { name: "Your registration" })).toHaveTextContent("by Circuit Society");
@@ -268,9 +268,9 @@ describe("a registration the club confirmed", () => {
     requestsApi.byToken.mockResolvedValue(request({ status: "approved", pay: { amount: 199, pay_by: "2026-10-27T10:15:00+05:30", claim_token: CLAIM } }));
     show();
     expect(await heading("Your registration is confirmed")).toBeInTheDocument();
-    expect(chip()).toHaveTextContent("Confirmed · pay by Tue, 27 Oct · 10:15 AM IST to get your ticket");
+    expect(chip()).toHaveTextContent("Confirmed · pay by Tue 27 Oct · 10:15 IST to get your ticket");
     expect(screen.getByText(/to get your ticket for/)).toHaveTextContent(
-      "Pay ₹199 by Tue, 27 Oct · 10:15 AM IST to get your ticket for Hack Night 04. Your ticket is held for you until then.",
+      "Pay ₹199 by Tue 27 Oct · 10:15 IST to get your ticket for Hack Night 04. Your ticket is held for you until then.",
     );
     expect(link("Pay ₹199")).toHaveAttribute("href", `/claim/${CLAIM}`);
   });

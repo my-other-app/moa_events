@@ -216,7 +216,7 @@ describe("the words people read", () => {
     expect(statusWord(r({ status: "approved", ticket_id: "MOA1" }))).toBe("Confirmed");
     expect(statusWord(r({ status: "approved" }))).toBe("Confirmed");
     expect(statusWord(r({ status: "approved", pay: { amount: 199, pay_by: "2026-10-27T10:15:00+05:30", claim_token: pay.claimToken } }))).toBe(
-      "Confirmed · pay by Tue, 27 Oct · 10:15 AM IST to get your ticket",
+      "Confirmed · pay by Tue 27 Oct · 10:15 IST to get your ticket",
     );
     expect(statusWord(r({ status: "approved", pay: { amount: 199, pay_by: null, claim_token: pay.claimToken } }))).toBe("Confirmed · pay to get your ticket");
     expect(statusWord(r({ status: "declined" }))).toBe("Not confirmed");
@@ -228,7 +228,7 @@ describe("the words people read", () => {
   });
 
   it("says what a confirmed paid ticket costs and by when", () => {
-    expect(payLine(pay)).toBe("Pay ₹199 by Tue, 27 Oct · 10:15 AM IST to get your ticket.");
+    expect(payLine(pay)).toBe("Pay ₹199 by Tue 27 Oct · 10:15 IST to get your ticket.");
     expect(payLine({ ...pay, payBy: null })).toBe("Pay ₹199 to get your ticket.");
     expect(payLine(null)).toBe("Pay to get your ticket.");
     expect(payButton(pay)).toBe("Pay ₹199");

@@ -164,6 +164,100 @@ export function CalendarButton({ event, url, links = null }) {
   );
 }
 
+/**
+ * The register card's menu (owner, Q4 8 Dec): Share and Add to calendar live
+ * behind a "⋯" in the card's corner (a desk or tablet) or beside the button
+ * in the phone's bar, so the hero reads as the frame draws it.
+ */
+export function CardMenu({ title, text, url, event = null }) {
+  const [open, setOpen] = useState(false);
+  const [said, setSaid] = useState({ line: "", on: false });
+  const box = useRef(null);
+  const button = useRef(null);
+  const timer = useRef(null);
+  const menuId = useId();
+  const cal = useMemo(() => (event ? calendarLinks(event, url) : null), [event, url]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => {
+      if (box.current && !box.current.contains(e.target)) setOpen(false);
+    };
+    const key = (e) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  const say = (line) => {
+    setSaid({ line, on: true });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setSaid((x) => ({ ...x, on: false })), 2600);
+  };
+  const share = async () => {
+    setOpen(false);
+    const data = { title, text, url };
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare(data))) {
+      try {
+        await navigator.share(data);
+        return;
+      } catch (e) {
+        if (e?.name === "AbortError") return;
+      }
+    }
+    say((await copyText(url)) ? "Link copied" : `Copy this link: ${url}`);
+  };
+  return (
+    <div className="ep-cardmenu" ref={box}>
+      <button
+        ref={button}
+        type="button"
+        className="ep-cardmenu-btn"
+        aria-label="Share or add to calendar"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <EpIcon name="more" size={18} />
+      </button>
+      <div id={menuId} className="ep-cal-menu ep-cardmenu-list" hidden={!open}>
+        <button type="button" onClick={share}>
+          <EpIcon name="share" size={16} />
+          Share
+        </button>
+        {open && cal ? (
+          <>
+            <a href={cal.google} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+              <EpIcon name="calendarPlus" size={16} />
+              Add to Google Calendar
+            </a>
+            <a href={cal.ics} download={cal.filename} onClick={() => setOpen(false)}>
+              <EpIcon name="calendarPlus" size={16} />
+              Add to Apple, Outlook and others (.ics)
+            </a>
+          </>
+        ) : null}
+      </div>
+      <span className={`ep-toast${said.on ? " is-on" : ""}`} role="status" aria-live="polite">
+        {said.line ? (
+          <>
+            <EpIcon name="check" size={14} />
+            {said.line}
+          </>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
 /* ---------- in-page navigation ---------- */
 
 /** The tab bar under the hero: one link per section that has something in it; the one in view is marked. */

@@ -12,7 +12,7 @@ import { EmptyState, ErrorState } from "./bits";
 import Icon from "./icons";
 
 const plural = (n) => `${n} ${n === 1 ? "event" : "events"}`;
-const shortTime = (iso) => formatTime(iso).replace(":00", "");
+const shortTime = (iso) => formatTime(iso);
 
 function MonthNav({ month, onMonth, headingId, level = 2 }) {
   const thisMonth = monthOf(istDay());

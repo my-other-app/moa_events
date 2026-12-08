@@ -2,7 +2,8 @@
 // Usage: node e2e/tools/capture.mjs OUTDIR name:preview:width[:theme] ...
 // theme defaults to both. Needs the dev server on PX_BASE (http://localhost:3005).
 import { createRequire } from "node:module";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+const refs = new URL("../figma-refs", import.meta.url).pathname;
 import { homedir } from "node:os";
 const require = createRequire(process.env.PW_CORE || `${homedir()}/development/projects/moa_web_wt/clubs-redesign/node_modules/`);
 const { chromium } = require("playwright-core");
@@ -33,6 +34,19 @@ try {
       await page.goto(`${base}/dev-preview/${preview}`, { waitUntil: "networkidle", timeout: 120000 });
       await page.evaluate(() => document.fonts.ready);
       await page.addStyleTag({ content: "nextjs-portal{display:none!important} *{caret-color:transparent!important}" });
+      // QUALITY_BAR_PIXEL §5: a page shorter than its frame shows page background below it, as a
+      // browser would (the frame is a full page drawn at the frame's height): pad with that colour.
+      const ref = `${refs}/${name}-${width}-${theme}.png`;
+      if (existsSync(ref)) {
+        const h = readFileSync(ref).readUInt32BE(20);
+        await page.evaluate((h) => {
+          const short = h - document.documentElement.scrollHeight;
+          if (short <= 0) return;
+          const pad = document.createElement("div");
+          pad.style.cssText = `height:${short}px;background:${getComputedStyle(document.body).backgroundColor}`;
+          document.body.appendChild(pad);
+        }, h);
+      }
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${out}/${name}-${width}-${theme}.png`, fullPage: true });
       await ctx.close();

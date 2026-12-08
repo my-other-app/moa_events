@@ -188,10 +188,10 @@ describe("choosing", () => {
     const parse = (o) => parseTicketing({ types: [type(o)] }).types[0];
     expect(typeNote(parse({ available: 3 }))).toEqual({ text: "Only 3 left", tone: "warn" });
     expect(typeNote(parse({ available: 50 }))).toBeNull();
-    expect(typeNote(parse({ available: null, sales_end: "2026-11-01T23:59:00+05:30" }))).toEqual({ text: "Sales end Sun, 1 Nov · 11:59 PM IST", tone: null });
+    expect(typeNote(parse({ available: null, sales_end: "2026-11-01T23:59:00+05:30" }))).toEqual({ text: "Sales end Sun 1 Nov · 23:59 IST", tone: null });
     expect(typeNote(parse({ status: "sold_out", available: 0 })).text).toBe("Sold out");
     expect(typeNote(parse({ status: "sold_out", available: 0, waitlist: true })).text).toBe("Sold out · waiting list open");
-    expect(typeNote(parse({ status: "not_started", sales_start: "2026-11-01T10:00:00+05:30" })).text).toBe("On sale from Sun, 1 Nov · 10:00 AM IST");
+    expect(typeNote(parse({ status: "not_started", sales_start: "2026-11-01T10:00:00+05:30" })).text).toBe("On sale from Sun 1 Nov · 10:00 IST");
     expect(typeNote(parse({ status: "not_started" })).text).toBe("Not on sale yet");
     expect(typeNote(parse({ status: "ended" })).text).toBe("Sales ended");
     expect(typeNote(parse({ status: "closed" })).text).toBe("Registration closed");
@@ -212,7 +212,7 @@ describe("a place in line, in words", () => {
     expect(entryLine({ status: "waiting", position: null }).title).toBe("You're on the waiting list");
     const held = entryLine({ status: "offered", offerExpiresAt: "2026-11-02T18:00:00+05:30", ticketTypeName: "Early bird" });
     expect(held).toMatchObject({ kind: "offered", title: "A place for Early bird is yours to claim" });
-    expect(held.text).toBe("It's held for you until Mon, 2 Nov · 6:00 PM IST. The claim link is in your email.");
+    expect(held.text).toBe("It's held for you until Mon 2 Nov · 18:00 IST. The claim link is in your email.");
     expect(entryLine({ status: "claimed" }).kind).toBe("other");
   });
 
@@ -227,7 +227,7 @@ describe("what a refusal means", () => {
     expect(ticketTypeRefusal("TICKET_TYPE_REQUIRED")).toBe("Choose a ticket.");
     expect(ticketTypeRefusal("TICKET_TYPE_NOT_FOUND")).toMatch(/isn't available any more/);
     expect(ticketTypeRefusal("TICKET_TYPE_NOT_ON_SALE", { closed_reason: "not_started", opens_at: "2026-11-01T10:00:00+05:30" })).toBe(
-      "This ticket goes on sale Sun, 1 Nov · 10:00 AM IST.",
+      "This ticket goes on sale Sun 1 Nov · 10:00 IST.",
     );
     expect(ticketTypeRefusal("TICKET_TYPE_NOT_ON_SALE", { closed_reason: "ended" })).toMatch(/ended/);
     expect(ticketTypeRefusal("TICKET_TYPE_SOLD_OUT", { waitlist: true })).toMatch(/join its waiting list/);

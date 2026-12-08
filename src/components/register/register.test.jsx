@@ -512,7 +512,7 @@ describe("the refusals the server names by code", () => {
     go();
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByText("Registration has closed")).toBeInTheDocument();
-    expect(alert).toHaveTextContent("Registration closed on Mon, 12 Oct · 11:59 PM IST.");
+    expect(alert).toHaveTextContent("Registration closed on Mon 12 Oct · 23:59 IST.");
     expect(within(alert).getByRole("link", { name: "Back to the event" })).toHaveAttribute("href", "/events/quiet-evening");
     expect(within(alert).queryByText("You're already registered")).toBeNull();
   });
@@ -525,7 +525,7 @@ describe("the refusals the server names by code", () => {
     go();
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByText("Registration hasn't opened yet")).toBeInTheDocument();
-    expect(alert).toHaveTextContent("It opens Tue, 20 Oct · 10:00 AM IST.");
+    expect(alert).toHaveTextContent("It opens Tue 20 Oct · 10:00 IST.");
   });
 
   it("a 409 REGISTRATIONS_CLOSED is closed for now, never 'already registered', and never mentions plans", async () => {

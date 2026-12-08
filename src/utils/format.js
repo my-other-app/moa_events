@@ -11,22 +11,30 @@ const valid = (iso) => {
 };
 
 const dayFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
-const timeFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true });
+// 24-hour, "09:00" (owner, Q8 8 Dec: the frames' "Sun 20 Dec · 09:00" across the site).
+const timeFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const shortDateFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "numeric", month: "short" });
 const longDateFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "numeric", month: "short", year: "numeric" });
 const yearFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric" });
 
 const part = (parts, type) => parts.find((p) => p.type === type)?.value || "";
 
-/** "Sat, 18 Oct · 6:00 PM" in IST; empty when the date is missing or broken. */
+/** "Sat 18 Oct · 18:00" in IST (Figma's format, owner Q8); empty when the date is missing or broken. */
 export function formatWhen(iso) {
   const d = valid(iso);
   if (!d) return "";
-  const p = dayFmt.formatToParts(d);
-  return `${part(p, "weekday")}, ${part(p, "day")} ${part(p, "month")} · ${timeFmt.format(d)}`;
+  return `${formatDay(iso)} · ${timeFmt.format(d)}`;
 }
 
-/** "6:00 PM" in IST, whatever the visitor's clock; empty when missing. */
+/** "Sat 18 Oct" in IST; empty when missing. */
+export function formatDay(iso) {
+  const d = valid(iso);
+  if (!d) return "";
+  const p = dayFmt.formatToParts(d);
+  return `${part(p, "weekday")} ${part(p, "day")} ${part(p, "month")}`;
+}
+
+/** "18:00" in IST, whatever the visitor's clock; empty when missing. */
 export function formatTime(iso) {
   const d = valid(iso);
   return d ? timeFmt.format(d) : "";

@@ -8,6 +8,10 @@ the reference). Reports:
   region the worst 64x64 tile's mean difference and where it is
   offset the shift (dx, dy in -3..3) that best aligns each 128x128 tile with
          content; any tile whose best shift is beyond +-1px is listed
+  edges  (--edges) ref box edges -- straight runs of >= 48px across which the
+         colour steps -- that have no capture edge within +-1px; text rarely
+         makes such runs, so this checks boxes and ignores text-width drift
+         (QUALITY_BAR_PIXEL section 5: pass = mean <= 2.0 and no unmatched edge)
 Masks cover owner-approved differences (noted in SCREENS.md) and are drawn grey
 on both images before comparing. Exit code 0 = pass, 1 = fail.
 """
@@ -24,6 +28,41 @@ def load(p, size=None):
 
 def mean(a, b):
     return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
+
+RUN, STEP = 48, 14
+
+def edge_runs(im):
+    """Horizontal and vertical edge segments: (axis, pos, a, b) where the colour steps along a straight run."""
+    import numpy as np
+    a = np.asarray(im.convert("L"), dtype=np.int16)
+    out = []
+    for axis, d in (("h", np.abs(a[1:, :] - a[:-1, :])), ("v", np.abs(a[:, 1:] - a[:, :-1]).T)):
+        on = d > STEP
+        for pos in range(on.shape[0]):
+            row = on[pos]
+            if row.sum() < RUN: continue
+            x = 0; n = row.shape[0]
+            while x < n:
+                if row[x]:
+                    y = x
+                    while y < n and row[y]: y += 1
+                    if y - x >= RUN: out.append((axis, pos + 1, x, y))
+                    x = y
+                else: x += 1
+    return out
+
+def unmatched_edges(ref, cap):
+    cr = {}
+    for ax, pos, a, b in edge_runs(cap): cr.setdefault((ax, pos), []).append((a, b))
+    miss = []
+    for ax, pos, a, b in edge_runs(ref):
+        ok = False
+        for p in (pos - 1, pos, pos + 1):
+            for c0, c1 in cr.get((ax, p), []):
+                if min(b, c1) - max(a, c0) >= 0.6 * (b - a): ok = True; break
+            if ok: break
+        if not ok: miss.append({"axis": ax, "at": pos, "from": a, "to": b})
+    return miss
 
 def main(argv):
     ref_p, cap_p = argv[0], argv[1]
@@ -49,6 +88,13 @@ def main(argv):
                         for dx in range(-3, 4) for dy in range(-3, 4) if 0 <= x + dx and 0 <= y + dy and x + dx + BOX <= W and y + dy + BOX <= H))
             if (abs(best[1]) > 1 or abs(best[2]) > 1) and best[0] < mean(r, cap.crop((x, y, x + BOX, y + BOX))) - 1:
                 offsets.append({"x": x, "y": y, "dx": best[1], "dy": best[2]})
+    if "--edges" in argv:
+        miss = unmatched_edges(ref, cap)
+        ok = m <= THRESH and not miss
+        out = {"mean": round(m, 2), "edges_unmatched": len(miss), "edges": miss[:6], "offsets": offsets[:6], "pass": ok}
+        if "--json" in argv: print(json.dumps(out))
+        else: print(f"{'PASS' if ok else 'FAIL'} mean {out['mean']} edges-off {len(miss)} {miss[:4]}")
+        return 0 if ok else 1
     ok = m <= THRESH and not offsets
     out = {"mean": round(m, 2), "worst_tile": {"mean": round(worst[0], 1), "x": worst[1], "y": worst[2]}, "offsets": offsets[:12], "pass": ok}
     if "--json" in argv: print(json.dumps(out))

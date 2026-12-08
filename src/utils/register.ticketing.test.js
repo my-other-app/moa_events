@@ -81,7 +81,7 @@ describe("what the server's refusals mean", () => {
     expect(sold).toMatchObject({ kind: "fields", ticketTypes: true, waitlist: true });
     expect(sold.fields.ticket_type).toMatch(/waiting list/);
     expect(err(409, envelope("Not yet", "TICKET_TYPE_NOT_ON_SALE", { closed_reason: "not_started", opens_at: "2026-11-01T10:00:00+05:30" })).fields.ticket_type).toBe(
-      "This ticket goes on sale Sun, 1 Nov · 10:00 AM IST.",
+      "This ticket goes on sale Sun 1 Nov · 10:00 IST.",
     );
     expect(err(409, envelope("Limit", "TICKET_TYPE_LIMIT")).fields.ticket_type).toMatch(/as many/);
   });

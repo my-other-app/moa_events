@@ -21,7 +21,7 @@ import { overviewCard, questCard, questTask } from "@/test/questFixture";
  * API's card read safely, what the card says from it, and what each refusal
  * of a code or a size means. Times are said in India time.
  */
-const NOW = Date.parse("2026-11-28T05:00:00Z"); // 10:30 AM IST, the quest on (9 AM – 6 PM)
+const NOW = Date.parse("2026-11-28T05:00:00Z"); // 10:30 IST, the quest on (9 AM – 6 PM)
 const ctx = { where: "ticket", eventId: "77", event: { id: 77, slug: "campus-devdays" }, ticketId: "MOA-DEMO-7Q2K", android: false, signedIn: false };
 const view = (card = questCard(), c = ctx, now = NOW) => questView(parseQuestCard(card), c, now);
 const task = (v, id) => v.tasks.find((t) => t.id === id);
@@ -102,7 +102,7 @@ describe("what the card says", () => {
 
   it("says each task's progress, what to do and the way to do it", () => {
     const v = view();
-    expect(task(v, "t-in")).toMatchObject({ done: true, action: null, doneLine: "Done at 9:12 AM" });
+    expect(task(v, "t-in")).toMatchObject({ done: true, action: null, doneLine: "Done at 09:12" });
     expect(task(v, "t-net")).toMatchObject({ done: false, count: { have: 2, need: 5, unit: "people" } });
     expect(task(v, "t-net").how).toMatch(/Scan the personal QR of 5 people you meet, in the MyOtherApp app/);
     // On an iPhone or a desk, the site's own page says where the scanner is.
@@ -151,13 +151,13 @@ describe("what the card says", () => {
     const card = questCard();
     card.tasks[4] = { ...card.tasks[4], starts_at: "2026-11-28T08:30:00Z", ends_at: "2026-11-28T09:30:00Z" };
     const t = task(view(card), "t-quiz");
-    expect(t.when).toBe("2:00 PM – 3:00 PM");
+    expect(t.when).toBe("14:00 – 15:00");
     expect(t.locked).toBe(true);
     expect(t.action).toBeNull();
-    expect(windowLine("2026-11-28T08:30:00Z", null, NOW)).toBe("Opens at 2:00 PM");
-    expect(windowLine(null, "2026-11-28T09:30:00Z", NOW)).toBe("Until 3:00 PM");
+    expect(windowLine("2026-11-28T08:30:00Z", null, NOW)).toBe("Opens at 14:00");
+    expect(windowLine(null, "2026-11-28T09:30:00Z", NOW)).toBe("Until 15:00");
     expect(windowLine(null, "2026-11-28T04:00:00Z", NOW)).toBe("Closed");
-    expect(atWhen("2026-11-29T04:00:00Z", NOW)).toBe("on Sun, 29 Nov at 9:30 AM");
+    expect(atWhen("2026-11-29T04:00:00Z", NOW)).toBe("on Sun 29 Nov at 09:30");
   });
 
   it("holds rewards back until the required tasks are done, and says which", () => {
@@ -187,7 +187,7 @@ describe("what the card says", () => {
   it("before the start: when it starts, no score, no bar, no code box", () => {
     const v = view(questCard({ open: false }), ctx, Date.parse("2026-11-27T12:00:00Z"));
     expect(v.status).toBe("upcoming");
-    expect(v.notes[0].line).toBe("The quest starts on Sat, 28 Nov at 9:00 AM. Tasks count from then.");
+    expect(v.notes[0].line).toBe("The quest starts on Sat 28 Nov at 09:00. Tasks count from then.");
     expect(v.score).toBeNull();
     expect(v.meter).toBeNull();
     expect(v.hasCodes).toBe(false);
@@ -199,7 +199,7 @@ describe("what the card says", () => {
   it("after the end: when it ended, what to collect still, and nothing to do", () => {
     const v = view(questCard({ open: false }), ctx, Date.parse("2026-11-28T13:00:00Z"));
     expect(v.status).toBe("ended");
-    expect(v.notes.map((n) => n.line)).toEqual(["The quest ended at 6:00 PM.", "You've unlocked Sticker pack: collect it at Swag desk."]);
+    expect(v.notes.map((n) => n.line)).toEqual(["The quest ended at 18:00.", "You've unlocked Sticker pack: collect it at Swag desk."]);
     expect(v.hasCodes).toBe(false);
     expect(v.tasks.every((t) => t.action === null && t.how === null)).toBe(true);
     // Nothing more counts: no "more to unlock", no "to go"; the leaderboard stays (the final standings).
@@ -280,9 +280,9 @@ describe("rewards", () => {
     expect(reward(claim({ status: "waitlisted", waitlist_position: 3 }))).toMatchObject({ state: "waitlist", canPickSize: false });
     expect(reward(claim({ status: "waitlisted", waitlist_position: 3 })).line).toMatch(/number 3 in line/);
     expect(reward(claim({ status: "sold_out" }))).toMatchObject({ state: "sold_out", line: "These ran out just before you unlocked it." });
-    expect(reward(claim({ status: "collected", variant_label: "M", collected_at: "2026-11-28T04:44:00Z" }))).toMatchObject({ state: "collected", line: "Collected at 10:14 AM." });
+    expect(reward(claim({ status: "collected", variant_label: "M", collected_at: "2026-11-28T04:44:00Z" }))).toMatchObject({ state: "collected", line: "Collected at 10:14." });
     // Where it was handed over, never by whom.
-    expect(reward(claim({ status: "collected", collected_at: "2026-11-28T04:44:00Z", door: "Swag desk" })).line).toBe("Collected at Swag desk at 10:14 AM.");
+    expect(reward(claim({ status: "collected", collected_at: "2026-11-28T04:44:00Z", door: "Swag desk" })).line).toBe("Collected at Swag desk at 10:14.");
     expect(reward(claim({ status: "released" })).state).toBe("locked");
   });
 
@@ -333,8 +333,8 @@ describe("codes", () => {
     // The last try with the server's wait: locked for that long, not a guess.
     expect(describeCodeRefusal(fail(404, { error_code: "QUEST_CODE_WRONG", errors: { left: 0, retry_after: 3540 } }))).toMatchObject({ lockFor: 3540 });
     expect(describeCodeRefusal(fail(429, { error_code: "QUEST_CODE_LOCKED", errors: { retry_after: 1500 } }))).toEqual({ tone: "bad", line: "Too many wrong codes. Try again in 25 minutes.", lockFor: 1500 });
-    expect(describeCodeRefusal(fail(409, { error_code: "QUEST_CODE_NOT_OPEN", errors: { opens_at: "2026-11-28T08:30:00Z" } }), NOW).line).toBe("Right code, but it counts from 2:00 PM. Enter it again then.");
-    expect(describeCodeRefusal(fail(409, { error_code: "QUEST_CODE_NOT_OPEN", errors: { closes_at: "2026-11-28T04:30:00Z" } }), NOW).line).toBe("Right code, but it stopped counting at 10:00 AM.");
+    expect(describeCodeRefusal(fail(409, { error_code: "QUEST_CODE_NOT_OPEN", errors: { opens_at: "2026-11-28T08:30:00Z" } }), NOW).line).toBe("Right code, but it counts from 14:00. Enter it again then.");
+    expect(describeCodeRefusal(fail(409, { error_code: "QUEST_CODE_NOT_OPEN", errors: { closes_at: "2026-11-28T04:30:00Z" } }), NOW).line).toBe("Right code, but it stopped counting at 10:00.");
     expect(describeCodeRefusal(fail(409, { error_code: "QUEST_CLOSED" }))).toMatchObject({ reload: true });
     expect(describeCodeRefusal(fail(403, { error_code: "QUEST_NOT_REGISTERED" })).line).toMatch(/guests with a ticket/);
     expect(describeCodeRefusal(fail(429, null, { "retry-after": "30" }))).toMatchObject({ line: "Too many tries in a row. Wait a minute, then try again.", lockFor: 30 });
@@ -366,12 +366,12 @@ describe("tidy-ups after the screenshots", () => {
   it("says a task the organisers marked done was marked by them", () => {
     const card = questCard();
     card.tasks[0].me = { count: 1, done: true, done_at: "2026-11-28T03:42:00Z", source: "grant" };
-    expect(task(view(card), "t-in").doneLine).toBe("Marked done by the organisers at 9:12 AM");
+    expect(task(view(card), "t-in").doneLine).toBe("Marked done by the organisers at 09:12");
     card.tasks[0].me = { count: 1, done: true, done_at: null, source: "grant" };
     expect(task(view(card), "t-in").doneLine).toBe("Marked done by the organisers");
     // Earned ones are as they were.
     card.tasks[0].me = { count: 1, done: true, done_at: "2026-11-28T03:42:00Z", source: "station" };
-    expect(task(view(card), "t-in").doneLine).toBe("Done at 9:12 AM");
+    expect(task(view(card), "t-in").doneLine).toBe("Done at 09:12");
   });
 
   const paused = (rewards, over = {}) => ({ enabled: false, paused: { title: "DevDays Quest", rewards, collect_at: [{ door_id: "d-9", name: "Swag desk" }], ...over } });
