@@ -38,17 +38,23 @@ try {
       await page.goto(`${base}/dev-preview/${preview}`, { waitUntil: "networkidle", timeout: 120000 });
       await page.evaluate(() => document.fonts.ready);
       await page.addStyleTag({ content: "nextjs-portal{display:none!important} *{caret-color:transparent!important}" });
-      // QUALITY_BAR_PIXEL §5: a page shorter than its frame shows page background below it, as a
-      // browser would (the frame is a full page drawn at the frame's height): pad with that colour.
+      // QUALITY_BAR_PIXEL §5: a page shorter than its frame is drawn in a window as tall as the frame, so its
+      // min-height:100vh layout puts the footer at the frame's bottom as Figma does; anything still short is padded
+      // with the page's own background.
       const ref = `${refs}/${name}-${width}-${theme}.png`;
       if (existsSync(ref)) {
         const h = readFileSync(ref).readUInt32BE(20);
+        if ((await page.evaluate(() => document.documentElement.scrollHeight)) < h) {
+          await page.setViewportSize({ width: +width, height: h });
+          await page.waitForTimeout(200);
+        }
         await page.evaluate((h) => {
           const short = h - document.documentElement.scrollHeight;
           if (short <= 0) return;
           const pad = document.createElement("div");
-          pad.style.cssText = `height:${short}px;background:${getComputedStyle(document.body).backgroundColor}`;
-          document.body.appendChild(pad);
+          const page = document.querySelector(".dc-page") || document.body;
+          pad.style.cssText = `height:${short}px;background:${getComputedStyle(page).backgroundColor}`;
+          page.appendChild(pad);
         }, h);
       }
       await page.waitForTimeout(300);
