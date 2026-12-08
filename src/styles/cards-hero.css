@@ -1230,3 +1230,106 @@
     display: none;
   }
 }
+
+/*
+ * Figma "Event List Item" (332:756; owner, Q7 8 Dec): a finder's card on a phone is a row — an 84×105 thumbnail,
+ * then the club, the name (15/700), when and where (13), and the price and status pills; padding 12, gap 14,
+ * radius 14, 10 apart. A tablet or desk keeps the card.
+ */
+.dc-evcard-clubname,
+.dc-evcard-listpill {
+  display: none;
+}
+@media (max-width: 767px) {
+  .dc-grid:has(> .dc-evcard--list) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .dc-evcard.dc-evcard--list {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    height: auto;
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .dc-evcard--list .dc-evcard-club,
+  .dc-evcard--list .dc-evcard-pills,
+  .dc-evcard--list .dc-datebadge,
+  .dc-evcard--list .dc-evcard-when svg,
+  .dc-evcard--list .dc-evcard-where svg,
+  .dc-evcard--list .dc-going,
+  .dc-evcard--list .dc-evcard-seats,
+  .dc-evcard--list .dc-evcard-bar {
+    display: none;
+  }
+  .dc-evcard--list .dc-evcard-media {
+    width: 84px;
+    height: 105px;
+    border-radius: 0;
+  }
+  .dc-evcard--list .dc-evcard-body {
+    padding: 0;
+    gap: 4px;
+  }
+  .dc-evcard--list .dc-evcard-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+  }
+  .dc-evcard--list .dc-evcard-clubname {
+    display: block;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--dc-muted);
+  }
+  .dc-evcard--list .dc-evcard-title {
+    font-family: var(--dc-font);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .dc-evcard--list .dc-evcard-when,
+  .dc-evcard--list .dc-evcard-where {
+    margin: 0;
+    color: var(--dc-text);
+  }
+  .dc-evcard--list .dc-evcard-where span {
+    white-space: normal;
+  }
+  .dc-evcard--list .dc-evcard-foot {
+    gap: 6px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+  .dc-evcard--list .dc-price,
+  .dc-evcard--list .dc-evcard-listpill {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .dc-evcard--list .dc-price {
+    background: var(--dc-sunken);
+    color: var(--dc-ink);
+  }
+  .dc-evcard--list .dc-evcard-listpill--warn {
+    background: var(--vf-warn-bg, #fffbeb);
+    color: var(--vf-warn-ink, #92400e);
+  }
+  .dc-evcard--list .dc-evcard-listpill--live {
+    background: var(--dc-live-bg, #fef2f2);
+    color: var(--dc-live);
+  }
+  .dc-evcard--list .dc-evcard-listpill--muted,
+  .dc-evcard--list .dc-evcard-listpill--cancelled {
+    background: var(--dc-sunken);
+    color: var(--dc-muted);
+  }
+}

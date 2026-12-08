@@ -57,7 +57,8 @@ describe("the home page's sections (W1.1)", () => {
       </>
     );
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
-    expect(screen.queryByText(/offline/i)).toBeNull();
+    // Figma's words, word for word (owner, Q9 8 Dec).
+    expect(screen.getByText("Your ticket works offline. Your certificate arrives after.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Start a club" }).getAttribute("href")).toMatch(/^https:\/\/club-dashboard\.myotherapp\.in\//);
     expect(screen.getByRole("link", { name: "See pricing" })).toHaveAttribute("href", "/pricing");
     const qs = container.querySelectorAll(".hm-faq details");

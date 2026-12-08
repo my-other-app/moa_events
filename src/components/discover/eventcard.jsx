@@ -21,9 +21,15 @@ import Icon from "./icons";
  * The pills for the poster: what is most pressing, the club's "High demand"
  * label when it has it on.
  */
-function Pills({ event }) {
+/** What is pressing about it right now: its status, or "Few spots left" while it fills (Figma's Event Card and list row). */
+function pressing(event) {
   const status = statusPill(event);
-  const pill = status && status.tone !== "free" ? status : null;
+  if (status && status.tone !== "free") return status;
+  return seatsInfo(event)?.kind === "few" ? { label: "Few spots left", tone: "warn" } : null;
+}
+
+function Pills({ event }) {
+  const pill = pressing(event);
   const demand = showsHighDemand(event);
   // Figma's Event Card shows a status only when it is pressing ("Few spots left", "Live now"); "Free" is in the foot.
   if (!pill && !demand) return null;
@@ -83,7 +89,7 @@ const ROW_POSTER_W = 104;
  * A and B" under where it is, so a club's page never passes an event it
  * co-hosts off as its own, and its posters stay in line.
  */
-export function EventCard({ event, headingLevel = 3, variant = "card", showClub = true }) {
+export function EventCard({ event, headingLevel = 3, variant = "card", showClub = true, phoneList = false }) {
   const Heading = `h${headingLevel}`;
   const row = variant === "row";
   const ended = event.status === "ended";
@@ -101,7 +107,9 @@ export function EventCard({ event, headingLevel = 3, variant = "card", showClub 
   const people = peopleLine(event);
 
   return (
-    <article className={`dc-evcard${row ? " dc-evcard--row" : ""}${ended ? " is-ended" : ""}`}>
+    // phoneList: on a phone the card is Figma's Event List Item (owner, Q7 8 Dec): a thumbnail beside the club, name,
+    // when, where and the price and status pills (styles/cards-hero.css, .dc-evcard--list).
+    <article className={`dc-evcard${row ? " dc-evcard--row" : ""}${phoneList && !row ? " dc-evcard--list" : ""}${ended ? " is-ended" : ""}`}>
       {clubRow ? (
         <p className={`dc-evcard-club${cohosted ? " dc-evcard-club--hosts" : ""}`}>
           {cohosted ? <HostFaces hosts={hosts} size={24} more={false} /> : <Avatar name={club.name} src={club.logo} size={24} />}
@@ -125,6 +133,7 @@ export function EventCard({ event, headingLevel = 3, variant = "card", showClub 
               <time dateTime={event.starts_at}>{when}</time>
             </p>
           ) : null}
+          {phoneList && clubRow ? <p className="dc-evcard-clubname">{cohosted ? <HostsShort hosts={hosts} /> : club.name}</p> : null}
           <Heading className="dc-evcard-title">
             <Link className="dc-evcard-link" to={eventHref(event)}>
               {event.name}
@@ -166,6 +175,9 @@ export function EventCard({ event, headingLevel = 3, variant = "card", showClub 
           ) : (
             <Seats seats={seats} />
           )}
+          {phoneList && !row && pressing(event) ? (
+            <span className={`dc-evcard-listpill dc-evcard-listpill--${pressing(event).tone}`}>{pressing(event).label}</span>
+          ) : null}
         </div>
       </div>
     </article>

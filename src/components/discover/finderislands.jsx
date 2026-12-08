@@ -412,7 +412,7 @@ export function MoreResults({ kind, ids, total, capped = false, first = null, no
           ) : kind === "clubs" ? (
             <ClubCard key={keyOf(item)} club={item} headingLevel={headingLevel} />
           ) : (
-            <EventCard key={keyOf(item)} event={item} headingLevel={headingLevel} />
+            <EventCard key={keyOf(item)} event={item} headingLevel={headingLevel} phoneList />
           )
         )}
       </div>
