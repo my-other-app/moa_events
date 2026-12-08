@@ -19,14 +19,14 @@ import Icon from "./icons";
 
 /**
  * The pills for the poster: what is most pressing, the club's "High demand"
- * label when it has it on, and a quiet "Free" beside them while there are places.
+ * label when it has it on.
  */
 function Pills({ event }) {
   const status = statusPill(event);
   const pill = status && status.tone !== "free" ? status : null;
   const demand = showsHighDemand(event);
-  const free = !event.has_fee && event.status !== "ended" && event.status !== "full";
-  if (!pill && !demand && !free) return null;
+  // Figma's Event Card shows a status only when it is pressing ("Few spots left", "Live now"); "Free" is in the foot.
+  if (!pill && !demand) return null;
   return (
     <span className="dc-evcard-pills">
       {pill ? <span className={`dc-pill dc-pill--${pill.tone}`}>{pill.label}</span> : null}
@@ -36,7 +36,6 @@ function Pills({ event }) {
           High demand
         </span>
       ) : null}
-      {free ? <span className="dc-pill dc-pill--quiet">Free</span> : null}
     </span>
   );
 }

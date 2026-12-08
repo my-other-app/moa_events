@@ -978,14 +978,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Figma's grids (W2.1, W3.3, W6.1): three across a desk, 24 apart; two across a tablet, 20 apart. */
+@media (min-width: 600px) {
+  .dc-grid {
+    gap: 24px 20px;
+  }
+}
 @media (min-width: 960px) {
   .dc-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1140px) {
-  .dc-grid--4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
   }
 }
 
@@ -3143,5 +3145,20 @@ a.dc-store:active {
   .hm #this-week .dc-rail--cards > :nth-child(n + 3),
   .hm #near .dc-rail--cards > :nth-child(n + 3) {
     display: none;
+  }
+}
+/* W2.1 head (334:6862): crumbs 48 under the header, then a 24px stack; title Display/XL 60/0.95 on a desk. */
+@media (min-width: 1024px) {
+  .ev .dc-crumbs {
+    margin-top: 48px;
+  }
+  .ev .dc-findhead {
+    padding-top: 24px;
+  }
+  .ev .dc-findhead h1 {
+    font-size: 60px;
+  }
+  .ev .dc-findhead-row {
+    margin-top: 24px;
   }
 }

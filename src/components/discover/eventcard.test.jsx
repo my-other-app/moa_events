@@ -81,7 +81,7 @@ describe("an event card", () => {
 
   it("marks a free event Free, and a paid one with its price and no Free chip", () => {
     let { c } = show();
-    expect(c.getAllByText("Free")).toHaveLength(2); // the quiet chip and the price
+    expect(c.getAllByText("Free")).toHaveLength(1); // the price (Figma's card has no Free chip)
     ({ c } = show({ id: 69, has_fee: true, fee: 199 }));
     expect(c.getByText("₹199")).toBeInTheDocument();
     expect(c.queryByText("Free")).toBeNull();
@@ -91,7 +91,7 @@ describe("an event card", () => {
     expect(show({ id: 1, status: "live", has_fee: true, fee: 50 }).c.getByText("Live now")).toBeInTheDocument();
     const closing = show({ id: 2, status: "closing_soon" }).c;
     expect(closing.getByText("Closing soon")).toBeInTheDocument();
-    expect(closing.getAllByText("Free")).toHaveLength(2);
+    expect(closing.getAllByText("Free")).toHaveLength(1);
     // Full or over: no point saying it is free.
     const full = show({ id: 3, status: "full" }).c;
     expect(full.getByText("Full")).toBeInTheDocument();
@@ -171,7 +171,7 @@ describe("the High demand pill", () => {
     const { c, article } = show({ high_demand: true, status: "closing_soon" });
     const pill = c.getByText("High demand");
     expect(pill).toHaveClass("dc-pill", "dc-pill--demand");
-    expect(article.querySelector(".dc-evcard-pills")).toHaveTextContent("Closing soonHigh demandFree");
+    expect(article.querySelector(".dc-evcard-pills")).toHaveTextContent("Closing soonHigh demand");
   });
 
   it("isn't there without the label, from an API that doesn't send it, or once it has ended", () => {
