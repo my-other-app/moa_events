@@ -1,0 +1,10 @@
+{
+  "w11-2": [
+    { "match": "/api/v1/events/info/501", "json": { "id": 501, "name": "Build with AI: Gemini Hackathon", "has_fee": false, "fee": 0, "additional_details": [
+      { "key": "first_hackathon", "label": "Have you been to a hackathon before?", "field_type": "select", "required": true, "options": ["No — this is my first", "Yes, once or twice", "Yes, many times"] },
+      { "key": "build", "label": "What would you like to build?", "field_type": "textarea", "required": false }
+    ] } },
+    { "match": "/api/v1/events/501/store/catalog", "json": { "items": [] } },
+    { "match": "/ticket", "json": { "types": [] } }
+  ]
+}

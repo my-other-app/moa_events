@@ -7,6 +7,8 @@ import { EventView } from "@/components/discover/eventpage";
 import { geminiHackathon } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
+import Register from "@/components/register/register";
+import { registerClub, registerEvent } from "@/server/eventscoped";
 
 /** name → the page it renders (dev only; see app/dev-preview). */
 const eventPage = (raw) => () => (
@@ -28,6 +30,10 @@ export const PREVIEWS = {
         <EventsView state={state} page={parseEventsPage(EVENTS_PAGE)} heading={eventsHead(state, {}).heading} />
       </SitePage>
     );
+  },
+  "w11-2": () => {
+    const page = parseEventPage(geminiHackathon());
+    return <Register event={registerEvent(page.event)} club={registerClub(page.club)} />;
   },
   "w10-01": eventPage(geminiHackathon()),
 };

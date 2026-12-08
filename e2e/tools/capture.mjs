@@ -2,7 +2,7 @@
 // Usage: node e2e/tools/capture.mjs OUTDIR name:preview:width[:theme] ...
 // theme defaults to both. Needs the dev server on PX_BASE (http://localhost:3005).
 import { createRequire } from "node:module";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 const require = createRequire(process.env.PW_CORE || `${homedir()}/development/projects/moa_web_wt/clubs-redesign/node_modules/`);
 const { chromium } = require("playwright-core");
@@ -12,6 +12,8 @@ const cache = `${homedir()}/Library/Caches/ms-playwright`;
 const shell = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")).sort().pop();
 const exe = `${cache}/${shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
 const [out, ...jobs] = process.argv.slice(2);
+// What the browser's own API calls get, per preview (e2e/tools/api-stubs.json); anything else is cut off.
+const stubs = JSON.parse(readFileSync(new URL("./api-stubs.json", import.meta.url), "utf8"));
 const browser = await chromium.launch({ executablePath: exe, args: ["--font-render-hinting=none", "--hide-scrollbars"] });
 try {
   for (const job of jobs) {
@@ -21,7 +23,10 @@ try {
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date(now));
       // The live API is not part of a fixture: the browser's own calls (near you, suggestions…) get nothing.
-      await page.route(/api\.myotherapp\.in|\/api\/v1\//, (r) => r.abort());
+      await page.route(/api\.myotherapp\.in|\/api\/v1\//, (r) => {
+        const hit = (stubs[preview] || []).find((x) => r.request().url().includes(x.match));
+        return hit ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(hit.json) }) : r.abort();
+      });
       // The venue map is Figma's "Map Placeholder": serve the embed as an empty page so the frame shows its own fill.
       await page.route(/google\.com\/maps/, (r) => r.fulfill({ contentType: "text/html", body: "<html><body style='margin:0;background:transparent'></body></html>" }));
       await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
