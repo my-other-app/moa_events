@@ -4,3 +4,7 @@ W10.01-834 both 68,793,766,804 # Q3 (owner 8 Dec): the seats bar fills by seats 
 W10.01-1440 both 1270,415,1308,453 # Q4 (owner 8 Dec): Share / Add to calendar in the register card's menu ("⋯"), not in the frame
 W10.01-834 both 736,683,774,721 # Q4 (owner 8 Dec): the register card's menu ("⋯")
 W10.01-390 both 325,80,363,118 # Q4 (owner 8 Dec): the card menu ("⋯") on the poster band's corner (the phone bar keeps Figma's layout)
+W1.1-834 both 0,2963,834,3402 # Q6 (owner 8 Dec): Figma slip — "How it works" drawn at x 60; the site keeps the 48 margin
+W1.1-834 both 48,4172,786,4436 # Q6: Figma slip — the app band's title is clipped ("IN YOUR POCKE")
+W1.1-834 both 0,4509,834,5314 # Q6: Figma slip — the tablet footer is drawn at x 8; the site keeps the 48 margin
+W1.1-390 both 20,5077,370,5342 # Q6: Figma slip — the phone app band is drawn empty; the site shows its copy and store buttons
