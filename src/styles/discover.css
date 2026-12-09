@@ -201,8 +201,8 @@
 .dc-footer .dc-wrap {
   max-width: calc(1200px + 2 * var(--dc-gutter));
 }
-/* Figma's tablet header (W1.1, W10.01 at 834): the wordmark and the buttons sit 16px from the edges. */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* Figma's tablet and phone header (W1.1, W10.01 at 834 and 390): the wordmark and the buttons sit 16px from the edges. */
+@media (max-width: 1023px) {
   .dc-header {
     --dc-gutter: 16px;
   }
@@ -474,7 +474,8 @@
   .dc-header-row {
     flex-wrap: wrap;
     gap: 0 4px;
-    min-height: 56px;
+    /* Figma's phone/tablet Site Header is 56 tall with its 1px rule inside (the rule on row 55). */
+    min-height: 55px;
   }
   .dc-brand {
     margin-right: auto;
@@ -3346,5 +3347,33 @@ a.ev-pager-n:hover {
   }
   .dc-scope .ev-alert-input {
     flex: 1 1 auto;
+  }
+}
+
+/* Figma's phone Site Footer (W10.01 390, 342:40220): 16 from the edges, 40 on top; the blurb across the width;
+   the link columns 28 apart (32 under the brand); the legal lines 20 and 18 tall. */
+@media (max-width: 767px) {
+  .dc-footer {
+    --dc-gutter: 16px;
+    padding-top: 40px;
+  }
+  .dc-brand--foot {
+    min-height: 27px;
+  }
+  .dc-footer-brand p:not(.dc-brand) {
+    max-width: none;
+  }
+  .dc-footer-grid {
+    row-gap: 28px;
+  }
+  .dc-footer-brand {
+    margin-bottom: 4px;
+  }
+  .dc-footer-legal {
+    line-height: 20px;
+  }
+  .dc-footer .dc-footer-social,
+  .dc-footer .dc-footer-social a {
+    line-height: 18px;
   }
 }

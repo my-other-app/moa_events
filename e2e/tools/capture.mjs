@@ -59,6 +59,18 @@ try {
       }
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${out}/${name}-${width}-${theme}.png`, fullPage: true });
+      // A second shot with whatever is fixed to the window hidden (the phone's register bar): pixel_compare cuts rows
+      // out of this one, then lays the bar back from the first (keep: in pixel_masks.txt), so nothing under it is lost.
+      const fixed = await page.evaluate(() => {
+        const els = [...document.querySelectorAll("body *")].filter((e) => getComputedStyle(e).position === "fixed" && e.getBoundingClientRect().height > 0);
+        els.forEach((e) => e.setAttribute("data-px-fixed", ""));
+        return els.length;
+      });
+      if (fixed) {
+        await page.addStyleTag({ content: "[data-px-fixed]{visibility:hidden!important;box-shadow:none!important}" });
+        await page.waitForTimeout(100);
+        await page.screenshot({ path: `${out}/${name}-${width}-${theme}.nofixed.png`, fullPage: true });
+      }
       await ctx.close();
       console.log("shot", name, width, theme);
     }

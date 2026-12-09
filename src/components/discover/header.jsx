@@ -413,7 +413,7 @@ function FullHeader() {
           aria-controls={sheetId}
           onClick={() => setSheet((o) => !o)}
         >
-          <Icon name={sheet ? "close" : "menu"} size={22} />
+          <Icon name={sheet ? "close" : "menu"} size={20} />
         </button>
       </div>
       <div ref={sheetBox}>

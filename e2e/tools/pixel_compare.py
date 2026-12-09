@@ -75,13 +75,29 @@ def main(argv):
     keeps = [tuple(int(v) for v in argv[i + 1].split(",")) for i, a in enumerate(argv) if a == "--keep"]
     if cuts:
         im = Image.open(cap_p).convert("RGB")
-        fixed = [(y0, im.crop((0, y0, im.width, y1))) for y0, y1 in keeps]
+        # keep:y0,y1,y2: rows y1..y2 are the fixed thing's shadow: laid over the moved rows with the darkening the shadow
+        # gives the page's margin (column 2) in the uncut capture.
+        fixed = [(k[0], im.crop((0, k[0], im.width, k[1]))) for k in keeps]
+        shades = []
+        for k in keeps:
+            if len(k) > 2:
+                bg = im.getpixel((2, k[2] + 4))
+                shades.append((k[1], [tuple(min(1.0, (im.getpixel((2, y))[c] + 0.5) / (bg[c] + 0.5)) for c in range(3)) for y in range(k[1], k[2])]))
+        # capture.mjs's second shot without the fixed bar: the rows under it are cut from that one.
+        bare = cap_p[:-4] + ".nofixed.png"
+        if keeps and os.path.exists(bare): im = Image.open(bare).convert("RGB")
         for y0, y1 in cuts:
             keep = Image.new("RGB", (im.width, im.height - (y1 - y0)))
             keep.paste(im.crop((0, 0, im.width, y0)), (0, 0)); keep.paste(im.crop((0, y1, im.width, im.height)), (0, y0))
             im = keep
         for y0, band in fixed: im.paste(band, (0, y0))
-        import tempfile, os
+        for y0, rows in shades:
+            px = im.load()
+            for i, f in enumerate(rows):
+                for x in range(im.width):
+                    r, g, b = px[x, y0 + i]
+                    px[x, y0 + i] = (round(r * f[0]), round(g * f[1]), round(b * f[2]))
+        import tempfile
         fd, cap_p = tempfile.mkstemp(suffix=".png"); os.close(fd); im.save(cap_p)
     ref = load(ref_p); cap = load(cap_p, ref.size)
     for im in (ref, cap):

@@ -1401,6 +1401,21 @@ a.ep-chip:hover {
   vertical-align: 1px;
   color: var(--dc-text);
 }
+.ep .ep-agenda-parallel--phone {
+  display: none;
+  padding-block: 0;
+  font-size: 10px;
+  line-height: 14px;
+  vertical-align: 0;
+}
+@media (max-width: 767px) {
+  .ep .ep-agenda-parallel--wide {
+    display: none;
+  }
+  .ep .ep-agenda-parallel--phone {
+    display: inline-block;
+  }
+}
 .ep .ep-agenda-meta {
   font-size: 13px;
   line-height: 1.5;
@@ -2126,5 +2141,110 @@ a.ep-chip:hover {
   }
   .ep .ep-cta-line {
     font-size: 13px;
+  }
+}
+
+/* Figma W10.01 phone rhythm (measured 9 Dec): tabs 10 under the facts, sections 24 apart, a section's words 8 under
+   its 16px label. */
+@media (max-width: 767px) {
+  .ep .ep-tabs {
+    margin-top: 10px;
+  }
+  .ep .ep-body {
+    gap: 24px;
+  }
+  .ep .ep-section {
+    gap: 8px;
+  }
+  .ep .ep-h2 {
+    line-height: 16px;
+  }
+}
+@media (max-width: 767px) {
+  /* Figma's Mobile CTA Bar is 92 tall (its rule on row 750 of an 842 window). */
+  .ep .ep-cta {
+    padding-top: 13px;
+  }
+}
+@media (max-width: 767px) {
+  /* Figma W10.01 phone: the agenda's first row starts right under its label. */
+  .ep #agenda.ep-section {
+    gap: 0;
+  }
+}
+@media (max-width: 767px) {
+  /* Figma's phone Organiser Card (391:98669): 124 tall, 16 inside its rule, the buttons 14 under the face,
+     the words 10 beside it. */
+  .ep .ep-org {
+    gap: 14px 10px;
+    padding: 16px;
+  }
+  /* Figma's phone Section Head (387:96159): eyebrow 17, title 27 at 23, "See all" 20 tall at 60; the list 24 under,
+     and the rails 24 under the organiser card. */
+  .ep .ep-more {
+    margin-top: 24px;
+  }
+  .ep-railsec-head {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .ep-railsec-title {
+    line-height: 27px;
+  }
+  .ep .ep-railsec-head .dc-seeall {
+    line-height: 20px;
+  }
+}
+@media (max-width: 767px) {
+  /* Figma W10.01 phone speakers (342:40113): 26 under the label, 12 apart both ways, name and role 20 a line. */
+  .ep #speakers.ep-section,
+  .ep #venue.ep-section {
+    gap: 10px;
+  }
+  .ep .ep-speakers {
+    gap: 12px;
+  }
+  .ep .ep-speaker-name,
+  .ep .ep-speaker-role {
+    line-height: 20px;
+  }
+}
+@media (max-width: 767px) {
+  /* Figma W10.01 phone (342:40037, 342:40044): type pills 28 tall, Free 26 (no rule, centred in the row);
+     the club's name 20 a line, Verified 26 tall. */
+  .ep .ep-chips .ep-chip {
+    padding-top: 5.8px;
+    padding-bottom: 5.8px;
+  }
+  .ep .ep-chips .ep-chip--free {
+    padding-top: 5.8px;
+    padding-bottom: 5.8px;
+    border-color: transparent;
+    margin-block: 1px;
+    padding-block: 4.8px;
+  }
+  .ep .ep-club-name {
+    line-height: 20px;
+  }
+  .ep .ep-verified {
+    line-height: 16px;
+  }
+}
+@media (max-width: 767px) {
+  /* Figma's phone sets these lines' glyphs 1px lower in their line boxes than the browser does (W10.01 390,
+     measured 9 Dec): nudged without moving any box. */
+  .ep .ep-title,
+  .ep .ep-agenda-time,
+  .ep .ep-agenda-body,
+  .ep .ep-org-text,
+  .ep .ep-rail .dc-evcard--list .dc-evcard-body {
+    position: relative;
+    top: 1px;
+  }
+}
+/* Figma's Verified tag is 26 tall on a tablet too (W10.01 834). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ep .ep-verified {
+    line-height: 16px;
   }
 }

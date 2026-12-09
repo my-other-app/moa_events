@@ -33,9 +33,19 @@ export function Agenda({ agenda, id = "agenda", title = "Agenda" }) {
                   <div className="ep-agenda-body">
                     <p className="ep-agenda-title">
                       {i.title}
-                      {i.parallel && <span className="ep-agenda-parallel">Parallel</span>}
+                      {i.parallel && <span className={`ep-agenda-parallel${i.speaker || i.location ? " ep-agenda-parallel--wide" : ""}`}>Parallel</span>}
                     </p>
-                    {(i.speaker || i.location) && <p className="ep-agenda-meta">{[i.speaker, i.location].filter(Boolean).join(" · ")}</p>}
+                    {(i.speaker || i.location) && (
+                      <p className="ep-agenda-meta">
+                        <span>{[i.speaker, i.location].filter(Boolean).join(" · ")}</span>
+                        {/* On a phone the tag follows the shorter meta line, so the row keeps Figma's height (Q13). */}
+                        {i.parallel && (
+                          <span className="ep-agenda-parallel ep-agenda-parallel--phone" aria-hidden="true">
+                            Parallel
+                          </span>
+                        )}
+                      </p>
+                    )}
                     {i.description && <p className="ep-agenda-desc">{i.description}</p>}
                   </div>
                 </li>

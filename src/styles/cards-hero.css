@@ -1304,19 +1304,21 @@
     display: block;
     margin: 0;
     font-size: 13px;
-    line-height: 1.5;
+    /* Figma's Event List Item (332:757…): club 20, name 19 a line, when 20, where 20, pills 24, 4 apart. */
+    line-height: 20px;
     color: var(--dc-muted);
   }
   .dc-evcard--list .dc-evcard-title {
     font-family: var(--dc-font);
     font-size: 15px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 19px;
     letter-spacing: 0;
   }
   .dc-evcard--list .dc-evcard-when,
   .dc-evcard--list .dc-evcard-where {
     margin: 0;
+    line-height: 20px;
     color: var(--dc-text);
   }
   .dc-evcard--list .dc-evcard-where span {
@@ -1336,7 +1338,7 @@
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 16px;
   }
   .dc-evcard--list .dc-price {
     background: var(--dc-sunken);

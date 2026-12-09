@@ -19,7 +19,8 @@ describe("the agenda on the event page", () => {
         expect(screen.getByText("09:00")).toBeInTheDocument();
         expect(screen.getByText("– 09:30")).toBeInTheDocument();
         expect(screen.getByText("Ananya Iyer · Main hall")).toBeInTheDocument();
-        expect(screen.getByText("Parallel")).toBeInTheDocument();
+        // Beside the title, and (shown on a phone instead) after the speaker · room line.
+        expect(screen.getAllByText("Parallel").length).toBeGreaterThan(0);
         expect(screen.getByText("Friday 20 November")).toBeInTheDocument();
         expect(screen.getByText("Saturday 21 November")).toBeInTheDocument();
     });
