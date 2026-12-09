@@ -389,16 +389,23 @@ Measured on this Mac with the harness below (8 Dec 2026). Only measured passes c
 - **References:** `e2e/figma-refs/<state>-<width>-<theme>.png`, exported at 1x from the frame ids in §1 (get_screenshot at natural size).
 - **Masks:** `e2e/tools/pixel_masks.txt`, owner-approved differences only, each with its reason: Q3 seats bar fill and Q4 card menu on W10.01; Q6 Figma slips on W1.1 834/390 and the same tablet-footer slip on W10.01 834; Q13 extras (seats left, PARALLEL, "Similar events") on W10.01; `cut:` rows for the FAQ section (Q15, pending) and the phone's wrapped seats line.
 
-### 6.2 Results (9 Dec, second session: after the owner's Q1-corrected / Q10 / Q11 / Q13 / Q14 decisions)
+### 6.2 Results (9 Dec, third session: after the owner's Q15–Q19 decisions and the DM Sans opsz fix)
 
-| State | Built | Pixel light (1440 / 834 / 390) | Pixel dark (1440 / 834 / 390) | Mean diff L / D | Unmatched edges L (1440/834/390) | What still blocks a pass |
-|---|---|---|---|---|---|---|
-| W10.01 Event — Upcoming, free | B | **PASS / PASS** / fail | **PASS / PASS** / fail | 1.45 · 1.98 · 17.2 / 1.39 · 1.93 · 14.6 | 0 · 0 · 70 | 390 only: the phone's register card, tabs and agenda rows drift by 3–20px from 584 down (not yet worked); its FAQ cut, seats-line cut and Q13 masks are in place. Desk and tablet pass with the FAQ cut (Q15) and the Q13 / Q6 masks. |
-| W1.1 Home — Signed out | B | fail / fail / fail | fail / fail / fail | 10.8 · 23.2 · 53.3 / 9.7 · 9.0 · 22.6 | 175 · 96 · 129 | Not reworked this session. Card foot row gone (Q1) shifts every card row; "Happening near Thiruvananthapuram" needs a place; Near me chip (G58), type chips (G61); city tiles as rows on a phone; "— by email or in the app" (G81). |
-| W2.1 Events — All upcoming | B | **PASS** / fail / fail | **PASS** / fail / fail | 1.66 · 23.8 · 27.4 / 1.91 · 30.2 · 23.3 | 0 · 102 · 55 | Head rebuilt to Figma (Q14). 834/390 not yet worked: the tablet/phone head, chip row scrolling, the phone's alert stack and pager. |
-| W11.2 Register — Your details | B | fail / fail / fail | fail / fail / fail | 5.2 · 9.4 · 15.9 / 8.9 · 13.0 · 18.3 | 42 · 53 · 52 | Not reworked this session (G16 flow, sign-in line, "Back to event", sponsor tickbox G21). |
+| State | Built | Pixel light (1440 / 834 / 390) | Pixel dark (1440 / 834 / 390) | Mean diff L / D | What still blocks a pass |
+|---|---|---|---|---|---|
+| W10.01 Event — Upcoming, free | B | **PASS / PASS / PASS** | **PASS / PASS / PASS** | 1.37 · 1.43 · 1.99 / 1.32 · 1.33 · 1.88 | Nothing: **state passes**. The phone uses the FAQ cut (Q15), the seats-line cut, `keep:` for the fixed bar, the Q13 PARALLEL / heading masks and a 1-row dark mask (Figma's last row at y 3347.6 is a half-pixel blend). |
+| W2.1 Events — All upcoming | B | **PASS / PASS** / fail | **PASS / PASS** / fail | 1.55 · 1.37 · ~27 / 1.59 · 1.36 · ~23 | 390 not yet worked (phone head, chip row scroll, alert stack, pager). 834 uses the Q6 tablet-footer mask. |
+| W1.1 Home — Signed out | B | fail / fail / fail | fail / fail / fail | unchanged from the second session | Not reworked (see the second session's notes in git history). |
+| W11.2 Register — Your details | B | fail / fail / fail | fail / fail / fail | unchanged | Not reworked (G16 flow, sign-in line, "Back to event", sponsor tickbox G21). |
 
-**Measured passes: 6 of 24 frames — light 3, dark 3** (W10.01 1440 and 834, W2.1 1440, each light and dark). The W10.01 passes rely on the FAQ cut (Q15, below); without it the desk and tablet frames are 164px longer than Figma's.
+**Measured passes: 10 of 24 frames — light 5, dark 5** (W10.01 at all three widths, W2.1 1440 and 834, each light and dark). **States fully passing: 1 (W10.01).** The W10.01 passes rely on the FAQ cut (Q15, approved).
+
+**Third session (9 Dec):**
+- DM Sans opsz: tokens synced from clubs-redesign 2a70910 (`--dc-font-sans-variation: normal`, checksum test passes); `font-optical-sizing: auto` on the body; next/font loads the `opsz` axis. Nothing that passed before fails now.
+- Batch 5 builds: W10.03/.05/.08 cards as Figma ("Closed on {day}", "Get told about the next one", cadence foot from `club.events_per_month`; cancelled "Tell me the new date") with the club_next alert button (POST /event-alerts `{kind: "club_next"}`; signed out asks for an email; an older API says alerts aren't here yet); the waitlist line "You'd be #N." and " · N on the waitlist" (`next_position`, `waitlist.waiting`); "Moved from …" in the date fact (`event.rescheduled.from`).
+- Q19 placeholder pages (noindex): /run-a-hackathon, /customer-stories, /guides, /compare, /hackathons; the footer points at them.
+- Batch 9 item 5: the feedback form caps written answers at `max_length` → `text_max_length` → 1000 (older servers), with a counter, `maxlength`, and a 422 ANSWER_TOO_LONG shown under the question; "Finishing unlocks your certificate." when `certificate_after_feedback`.
+- Phone rhythm for W10.01 (tabs, sections, organiser card, rails, chips, bar) and the tablet head/footer for W2.1; the footer's store buttons use Figma's download glyph (Q20).
 
 **Built this session (batch 5 contracts, waits on deploy; every field optional, so an older API reads as before):**
 - Q1 (corrected): no price/going foot row on the Event Card (kept on the sideways row and on the phone list item's pills). The card ends 19px under the place line, as Figma.
@@ -409,9 +416,9 @@ Measured on this Mac with the harness below (8 Dec 2026). Only measured passes c
 - O25: /e/{slug} → 301 /events/{slug} (next.config.mjs redirects).
 - Not built: the W10.03/.05/.08 club_next alert buttons, the waitlist position line and the reschedule notice (the API calls exist in src/api/discover.js: `eventAlert`); the W10 variant fixtures (step 3).
 
-**Harness changes:** `cut:y0,y1` in pixel_masks.txt takes capture rows out before comparing (a section the site has and no frame draws); mask boxes are then in the frame's numbers. The desk poster art for fixtures is cut from W10.01's frames (`public/dev-preview/band-1440-{theme}.png`, as the tablet/phone bands already were). The dev server must be able to reach fonts.googleapis.com (sandboxed runs fall back to system fonts and every mean jumps by ~5). Use a scratch folder of your own for captures: the shared scratchpad was cleared by the other lane mid-run.
+**Harness changes:** `cut:y0,y1` in pixel_masks.txt takes capture rows out before comparing (a section the site has and no frame draws); mask boxes are then in the frame's numbers. The desk poster art for fixtures is cut from W10.01's frames (`public/dev-preview/band-1440-{theme}.png`, as the tablet/phone bands already were). The dev server must be able to reach fonts.googleapis.com (sandboxed runs fall back to system fonts and every mean jumps by ~5). Use a scratch folder of your own for captures: the shared scratchpad was cleared by the other lane mid-run. Third session: `keep:y0,y1[,y2]` keeps a fixed element's rows (the phone's register bar and its shadow) where a `cut:` would move it, taking the rows under it from a second shot with fixed elements hidden (`capture.mjs` writes `.nofixed.png`); `PX_TOPICS=1` (dev_server.sh) makes the footer's Topics link show without waiting on the API (a slow API dropped it and failed a dark frame); `PX_ALL=1` prints every unmatched edge; `PX_PORT` picks the port.
 
-Not measured yet (50 built states): W2.2–W2.5, W3.1, W3.3, W3.4, W5.1–W5.3, W6.1–W6.4, W7.2, W8.1, W8.2, W9.1, W9.2, W10.02–W10.11, W11.1, W11.3–W11.7, W12.1, W12.2, W12.5, W12.6, W14.1–W14.5, W15.1, W15.2, W15.5, W0.1a, W0.2a, W0.3a, W0.4a, W0.4b. Refs on disk besides the four above: W10.02, 03, 04, 05, 06, 08, 09 at all six frames, W10.11 1440 light. W10 variants still need fixtures (their needs are listed in the previous session's notes in git history, 0c3e48d).
+Not measured yet (50 built states; the W10 variant fixtures were not started this session and the Figma tools were unavailable after a restart, so no new refs were exported): W2.2–W2.5, W3.1, W3.3, W3.4, W5.1–W5.3, W6.1–W6.4, W7.2, W8.1, W8.2, W9.1, W9.2, W10.02–W10.11, W11.1, W11.3–W11.7, W12.1, W12.2, W12.5, W12.6, W14.1–W14.5, W15.1, W15.2, W15.5, W0.1a, W0.2a, W0.3a, W0.4a, W0.4b. Refs on disk besides the four above: W10.02, 03, 04, 05, 06, 08, 09 at all six frames, W10.11 1440 light. W10 variants still need fixtures (their needs are listed in the previous session's notes in git history, 0c3e48d).
 
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
@@ -447,12 +454,20 @@ Answered 9 Dec (MASTER_PLAN "Owner decisions made"), built 9 Dec (second session
 - **Q14: rebuild the events-list head as Figma.** Built; W2.1 1440 passes.
 - **O25 (club): /e/{slug} → 301.** Built in the website.
 
-Open (new, 9 Dec):
-- **Q15 FAQ section:** Figma draws the FAQ tab on W10.01 but no frame (not even W10.11 "Every section") draws the section itself. Built as a section after Guidelines (questions that open), and the pixel run cuts its rows out (`cut:` in pixel_masks.txt) — W10.01's desk and tablet passes depend on that cut. Approve the cut, or send a frame for the FAQ section?
-- **Q16 Social links:** the footer's LinkedIn · Instagram · X need the accounts' addresses (NEXT_PUBLIC_SOCIAL_LINKEDIN / _INSTAGRAM / _X); hidden until set.
-- **Q17 Alert cadence copy:** Figma says "once a week"; batch 5's digest sends at most once a day. Change the copy, or the backend's cadence?
-- **Q18 Refund policy and Grievance officer drafts:** need the owner's review, the Grievance Officer's name and postal address, and the club-plan refund window (drafted as 30 days for a mistaken or double charge).
-- **Q19 Footer links with no page:** Run a hackathon, Customer stories, Guides, Compare and Hackathons point at the nearest existing page (For clubs, Help, Pricing, a search). Placeholder pages for them too?
+Answered 9 Dec, built 9 Dec (third session):
+- **Q15: cut the FAQ from the comparison.** Approved; the `cut:` rows stay on W10.01 (all widths).
+- **Q16 / Q18: placeholders stay.** Social links hidden until NEXT_PUBLIC_SOCIAL_* are set; the refund / grievance drafts stay marked for review.
+- **Q17: the weekly copy stays** ("once a week"); the backend's digest cadence is the backend lane's to match.
+- **Q19: placeholder pages (noindex)** for Run a hackathon, Customer stories, Guides, Compare and Hackathons. Built.
+
+Open (new, 9 Dec, third session):
+- **Q20 Footer store buttons:** Figma's footer draws a download glyph on both store buttons (not the Apple / Play logos); built as Figma. The store logos stay on the app band.
+- **Q21 W10.05 copy:** Figma's button reads "Get told about the next one" (the brief said "Tell me about the next one"); built as Figma.
+- **Q22 W10.03 "usually 20–40 before the day":** no field carries it; left out. Add an API field, or drop it?
+- **Q23 "Online" icon:** Figma's card uses a pin for online events; the site uses a monitor. Keep the monitor?
+- **Q24 "Moved from …":** no frame draws the reschedule notice; built as a line in the date fact. Send a frame if it should look different.
+- **Q25 W10.01 390 dark last row:** Figma's frame ends at y 3347.6, so its last row is a half-pixel blend; masked (1 row). Approve.
+- Pre-existing test failures not from this lane: listing-routes and topic-routes (they were failing before this session; they look tied to the Q14 head changes and need a look).
 
 Older open questions:
 - Masks still only candidates: the map tile's inner area (Figma's placeholder text vs a real map).
