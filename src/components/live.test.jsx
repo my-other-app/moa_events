@@ -229,6 +229,32 @@ describe("the survey", () => {
     await waitFor(() => expect(liveApi.submitSurvey).toHaveBeenCalledWith("68", "reg-1", "tok", { overall: 5, recommend: 9, change: "More time for hacking" }));
     expect(await screen.findByText("Thank you, Sneha.")).toBeInTheDocument();
   });
+
+  it("caps a written answer at the form's limit, counts it, and says a 422 ANSWER_TOO_LONG under the field (batch 9)", async () => {
+    liveApi.fetchSurvey.mockResolvedValue({
+      event_name: "Hack Night 04", club_name: "Circuit Society", first_name: "Sneha", submitted: false, text_max_length: 300, certificate_after_feedback: true,
+      questions: [{ key: "change", kind: "text", label: "What should we change?", max_length: 300 }],
+    });
+    liveApi.submitSurvey.mockRejectedValueOnce({ response: { status: 422, data: { error_code: "ANSWER_TOO_LONG", message: "Keep each written answer to 300 characters.", errors: { change: "At most 300 characters." } } } });
+    at("/feedback/68/reg-1?k=tok", <Feedback eventId="68" registrationId="reg-1" k="tok" />, "/feedback/:eventId/:registrationId");
+    const box = await screen.findByLabelText("What should we change?");
+    expect(box).toHaveAttribute("maxLength", "300");
+    expect(screen.getByText("Finishing unlocks your certificate.")).toBeInTheDocument();
+    fireEvent.change(box, { target: { value: "More time" } });
+    expect(screen.getByText("9 / 300")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Send feedback" }));
+    expect(await screen.findByText("At most 300 characters.")).toBeInTheDocument();
+    expect(box).toHaveAttribute("aria-invalid", "true");
+    liveApi.submitSurvey.mockResolvedValueOnce({ submitted: true, certificate_unlocked: true });
+    fireEvent.click(screen.getByRole("button", { name: "Send feedback" }));
+    expect(await screen.findByText(/Your certificate is unlocked/)).toBeInTheDocument();
+  });
+
+  it("an older server's form keeps its 1000 limit", async () => {
+    liveApi.fetchSurvey.mockResolvedValue({ event_name: "Hack Night 04", submitted: false, questions: [{ key: "change", kind: "text", label: "What should we change?" }] });
+    at("/feedback/68/reg-1?k=tok", <Feedback eventId="68" registrationId="reg-1" k="tok" />, "/feedback/:eventId/:registrationId");
+    expect(await screen.findByLabelText("What should we change?")).toHaveAttribute("maxLength", "1000");
+  });
 });
 
 describe("questions from the room", () => {

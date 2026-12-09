@@ -1207,3 +1207,13 @@ a.live-state:hover {
 :root[data-theme="dark"] .fb .fb-error {
   color: #f08b7d;
 }
+
+/* Batch 9: a written answer's count under its box (300 at most). */
+.fb-count {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+  color: var(--dc-muted, #6b7280);
+  font-variant-numeric: tabular-nums;
+}
