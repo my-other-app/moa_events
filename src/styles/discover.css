@@ -3390,3 +3390,63 @@ a.ev-pager-n:hover {
     stroke-width: 2.4;
   }
 }
+
+/* W2.1 tablet head (334:7318, measured 9 Dec): crumbs 47 under the header, the title Display/L 36, "Filters" 93 wide,
+   the chips wrapping onto rows 38 tall and 8 apart. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ev .dc-crumbs {
+    margin-top: 47px;
+  }
+  .ev .dc-findhead h1 {
+    font-size: 36px;
+    letter-spacing: 0.02em;
+  }
+  .dc-findhead.ev-head {
+    padding-top: 9px;
+  }
+  .ev-head .ev-lede {
+    margin-top: 24px;
+  }
+  .ev-more-word {
+    display: none;
+  }
+  .dc-scope .ev-searchrow .dc-filters-toggle {
+    width: 93px;
+  }
+  .ev .ev-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    row-gap: 8px;
+  }
+  /* The email alert stays one row: its words wrap beside the field and "Alert me". */
+  .ev-alert {
+    flex-wrap: nowrap;
+  }
+  .ev-alert-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .ev-alert-form {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+  .ev-alert-text h2 {
+    line-height: 21px;
+  }
+  .ev-alert-text p {
+    line-height: 20px;
+  }
+  /* "Load 12 more" in Bebas 18, 116 wide. */
+  .dc-scope .ev .dc-more .dc-btn {
+    padding: 0 14.4px;
+    font-size: 18px;
+  }
+  /* The footer 24 closer under the pager. */
+  .ev-pager {
+    padding-bottom: 17px;
+  }
+  /* The cards 20 apart both ways. */
+  .ev .dc-grid {
+    row-gap: 20px;
+  }
+}

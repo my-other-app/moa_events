@@ -22,3 +22,4 @@ W10.01-390 both 292,536,370,560 # Q13: the "·" before "86 seats left" at the en
 W10.01-390 both 212,1021,286,1042 228,1088,302,1109 # Q13: PARALLEL tags (on a phone after the speaker · room line, so the rows keep their height)
 W10.01-390 both 18,1872,330,1902 # Q13: "Similar events" heading (Figma: "Similar events nearby")
 W10.01-390 dark 0,3347,390,3348 # not a design difference: Figma's frame is 3347.6 tall, so its last row is a half-blended row
+W2.1-834 both 0,2262,834,3067 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 17 (as on W1.1 and W10.01 834); the site keeps the 48 margin

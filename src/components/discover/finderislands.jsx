@@ -568,7 +568,7 @@ export function EventAlert({ city = null, label = "" }) {
               onChange={(e) => setEmail(e.target.value)}
             />
           )}
-          <button type="submit" className="dc-btn ev-alert-go" disabled={s.busy}>
+          <button type="submit" className="dc-btn dc-btn--accent ev-alert-go" disabled={s.busy}>
             {s.busy ? "Saving…" : "Alert me"}
           </button>
           {s.error ? (
