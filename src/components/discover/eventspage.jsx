@@ -215,7 +215,7 @@ export function EventsView({ state, page, heading, topics = null }) {
             <FinderSearchBox label="Search events" placeholder="Search events, clubs or topics" />
             <SheetButton>
               {/* Figma: "More filters" on a desk, "Filters" on a tablet. */}
-              <span className="ev-more-word">More </span>filters{active ? ` (${active})` : ""}
+              <span className="ev-more-word">More</span> filters{active ? ` (${active})` : ""}
             </SheetButton>
           </div>
         </header>
