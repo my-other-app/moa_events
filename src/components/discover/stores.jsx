@@ -1,4 +1,5 @@
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/config";
+import Icon from "./icons";
 
 /** The stores' marks, drawn once in one colour so the two badges match. */
 export function AppleGlyph() {
@@ -28,13 +29,18 @@ export function PlayGlyph() {
  * rather than pasted in as images. The Play one always links; the App
  * Store one links once NEXT_PUBLIC_APP_STORE_URL is set and until then says it is
  * coming soon, as plain text. `tone="light"` is for a dark background.
+ * `glyph="download"`: Figma's footer Store Button draws a download arrow on both, not the stores' marks.
  */
-export function StoreButtons({ tone = "dark", size = "md", appStoreUrl = APP_STORE_URL, playStoreUrl = PLAY_STORE_URL }) {
+const DownloadGlyph = () => <Icon name="download" size={19.2} className="dc-store-glyph" />;
+
+export function StoreButtons({ tone = "dark", size = "md", glyph = "store", appStoreUrl = APP_STORE_URL, playStoreUrl = PLAY_STORE_URL }) {
   const cls = `dc-store dc-store--${size}${tone === "light" ? " dc-store--on-dark" : ""}`;
+  const Play = glyph === "download" ? DownloadGlyph : PlayGlyph;
+  const Apple = glyph === "download" ? DownloadGlyph : AppleGlyph;
   return (
     <div className="dc-stores">
       <a className={cls} href={playStoreUrl} target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play">
-        <PlayGlyph />
+        <Play />
         <span className="dc-store-text" aria-hidden="true">
           <small>Get it on</small>
           <strong>Google Play</strong>
@@ -42,7 +48,7 @@ export function StoreButtons({ tone = "dark", size = "md", appStoreUrl = APP_STO
       </a>
       {appStoreUrl ? (
         <a className={cls} href={appStoreUrl} target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
-          <AppleGlyph />
+          <Apple />
           <span className="dc-store-text" aria-hidden="true">
             <small>Download on the</small>
             <strong>App Store</strong>
@@ -50,7 +56,7 @@ export function StoreButtons({ tone = "dark", size = "md", appStoreUrl = APP_STO
         </a>
       ) : (
         <span className={`${cls} is-soon`}>
-          <AppleGlyph />
+          <Apple />
           <span className="dc-store-text">
             <small>Coming soon on the</small> <strong>App Store</strong>
           </span>

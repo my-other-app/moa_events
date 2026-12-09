@@ -88,7 +88,10 @@ export const getTopicsOrNull = cache(() => readTopics().catch(() => null));
  * throws and never waits long: a slow or failing API just leaves the link
  * out until the next look.
  */
-export const hasTopics = cache(() => readTopics({ timeoutMs: 2500 }).then(Boolean, () => false));
+// PX_TOPICS=1 (the pixel dev server only, e2e/tools/dev_server.sh): Figma's footer has "Topics", whatever the API answers.
+export const hasTopics = cache(() =>
+  process.env.PX_TOPICS === "1" ? Promise.resolve(true) : readTopics({ timeoutMs: 2500 }).then(Boolean, () => false)
+);
 
 /**
  * One topic by slug (or id): {topic, counted}; null when there is no such

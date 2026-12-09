@@ -2217,11 +2217,9 @@ a.ep-chip:hover {
     padding-bottom: 5.8px;
   }
   .ep .ep-chips .ep-chip--free {
-    padding-top: 5.8px;
-    padding-bottom: 5.8px;
-    border-color: transparent;
+    border-width: 0;
     margin-block: 1px;
-    padding-block: 4.8px;
+    padding-block: 5.8px;
   }
   .ep .ep-club-name {
     line-height: 20px;
@@ -2236,15 +2234,44 @@ a.ep-chip:hover {
   .ep .ep-title,
   .ep .ep-agenda-time,
   .ep .ep-agenda-body,
-  .ep .ep-org-text,
   .ep .ep-rail .dc-evcard--list .dc-evcard-body {
     position: relative;
     top: 1px;
   }
+
 }
 /* Figma's Verified tag is 26 tall on a tablet too (W10.01 834). */
 @media (min-width: 768px) and (max-width: 1023px) {
   .ep .ep-verified {
     line-height: 16px;
+  }
+}
+@media (max-width: 767px) {
+  /* Figma W10.01 phone tabs: the words sit 3px lower in the 46px tab (18 from its top). */
+  .ep .ep-tabs a {
+    padding-top: 6px;
+  }
+}
+@media (max-width: 767px) {
+  .ep .ep-tabs a.is-on {
+    padding-top: 2px;
+  }
+  /* Figma's phone tabs are 2px wider than ours draw their words (Agenda 84, Speakers 95, Venue 74). */
+  .ep .ep-tabs a:not(.is-on) {
+    padding-inline: 15px;
+  }
+  .ep .ep-tabs a[href="#faq"]:not(.is-on) {
+    padding-inline: 14.4px;
+  }
+  /* Figma's Organiser Card buttons are 77 and 146 wide (Bebas runs 1px narrower here). */
+  .ep .ep-org .ep-org-btn {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}
+@media (max-width: 767px) {
+  /* Figma's 24px club Avatar sets its initials at 12px. */
+  .ep .ep-club .dc-avatar {
+    font-size: 12px !important;
   }
 }

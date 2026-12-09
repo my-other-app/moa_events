@@ -35,7 +35,7 @@ export function SiteFooter() {
             </p>
             <p>Events and clubs near you — hackathons, workshops, meetups and more, run by the clubs on MyOtherApp.</p>
             <nav aria-label="Get the app" className="dc-footer-apps">
-              <StoreButtons size="sm" />
+              <StoreButtons size="sm" glyph="download" />
             </nav>
           </div>
           <nav aria-label="Discover more">

@@ -481,9 +481,9 @@
     margin-right: auto;
   }
   .dc-word {
-    font-size: 24px;
-    /* Figma's phone and tablet wordmark is 121 wide at 24px (W1.1, W10.01). */
-    letter-spacing: 0.04em;
+    /* Figma's phone and tablet wordmark: letters 18 tall, M to P 105 across (W1.1, W10.01; measured 9 Dec). */
+    font-size: 25px;
+    letter-spacing: 0.03em;
   }
   .dc-nav,
   .dc-header .dc-header-theme,
@@ -3375,5 +3375,18 @@ a.ev-pager-n:hover {
   .dc-footer .dc-footer-social,
   .dc-footer .dc-footer-social a {
     line-height: 18px;
+  }
+}
+/* Figma's phone header icons (W10.01 390): search 17 across at x 309, menu lines 16 across, both drawn 2px thick. */
+@media (max-width: 767px) {
+  .dc-header-searchtoggle svg {
+    position: relative;
+    left: 3px;
+    width: 21px;
+    height: 21px;
+    stroke-width: 2.3;
+  }
+  .dc-header-menu svg {
+    stroke-width: 2.4;
   }
 }
