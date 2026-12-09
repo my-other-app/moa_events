@@ -52,8 +52,9 @@ import "@/styles/motion.css";
  * nothing moves when it arrives. Only Latin is preloaded; the other subsets
  * (Latin Extended has the ₹) are declared and load when a page uses them.
  * No italics: the site sets none (every <em> is upright). The stylesheets
- * name them through these variables (--dc-font, --dc-display and friends). DM Sans is pinned to
- * optical size 14 as Figma sets it (index.css, --dc-font-sans-variation).
+ * name them through these variables (--dc-font, --dc-display and friends). DM Sans loads its
+ * variable optical-size axis (axes: ["opsz"]) and follows the font size
+ * (font-optical-sizing: auto in index.css; opsz = px, as Figma renders it).
  */
 const dmSans = DM_Sans({ subsets: ["latin"], style: ["normal"], axes: ["opsz"], display: "swap", variable: "--font-dm-sans" });
 /* App/Mono (IBM Plex Mono 500): agenda times, codes, certificate and ticket numbers, on every page. */

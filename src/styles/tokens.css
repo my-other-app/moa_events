@@ -3,7 +3,7 @@
  * The redesign's design tokens (Figma "Club Dashboard — Redesign", variable
  * collection Light / Dark), framework-free: copy this file anywhere and put
  * class "dc" on the element that should use them.
- * sha256(body): 33d27effd0b1354542b1a8c17fd9569572b12ccf310715487cf12ba4ac9d582f
+ * sha256(body): cb8fc4c5705fbe135ad897514ceb4376e8d2de3c54838fed3ccae02b98b2c45b
  */
 
 /* Size, type and motion: the same in light and dark, so on :root too (menus and dialogs portal outside .dc). */
@@ -36,8 +36,8 @@
 
   --dc-font-sans: var(--font-dm-sans, "DM Sans"), ui-sans-serif, system-ui, sans-serif;
   --dc-font-mono: var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, monospace;
-  /* Figma pins DM Sans to optical size 14 on every style. */
-  --dc-font-sans-variation: "opsz" 14;
+  /* DM Sans optical size follows the font size (opsz = px), as Figma renders it: no axis pinned. */
+  --dc-font-sans-variation: normal;
   --dc-type-title-xl-font: var(--dc-font-sans);
   --dc-type-title-xl-size: 30px;
   --dc-type-title-xl-line: 36px;

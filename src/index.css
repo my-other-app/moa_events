@@ -2,7 +2,9 @@
 body {
   margin: 0;
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
-  /* Figma sets DM Sans at optical size 14 on every style, whatever the size. */
+  /* Figma renders DM Sans at an optical size equal to the font size (opsz = px):
+     optical sizing on auto, no axis pinned (--dc-font-sans-variation is "normal"). */
+  font-optical-sizing: auto;
   font-variation-settings: var(--dc-font-sans-variation);
   line-height: 1.5;
   color: #333;
