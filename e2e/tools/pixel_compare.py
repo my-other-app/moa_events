@@ -15,7 +15,7 @@ the reference). Reports:
 Masks cover owner-approved differences (noted in SCREENS.md) and are drawn grey
 on both images before comparing. Exit code 0 = pass, 1 = fail.
 """
-import json, sys
+import json, os, sys
 from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 THRESH, TILE, BOX = 2.0, 64, 128
@@ -70,12 +70,17 @@ def main(argv):
     # --cut y0,y1: rows of the capture taken out before comparing: a section the site has and no frame draws (each one
     # listed with its reason in pixel_masks.txt as "cut:y0,y1"). Applied bottom-up so the numbers are the capture's own.
     cuts = sorted((tuple(int(v) for v in argv[i + 1].split(",")) for i, a in enumerate(argv) if a == "--cut"), reverse=True)
+    # --keep y0,y1: capture rows that stay where they are through the cuts: something fixed to the window (the phone's
+    # register bar), which a cut above it must not move.
+    keeps = [tuple(int(v) for v in argv[i + 1].split(",")) for i, a in enumerate(argv) if a == "--keep"]
     if cuts:
         im = Image.open(cap_p).convert("RGB")
+        fixed = [(y0, im.crop((0, y0, im.width, y1))) for y0, y1 in keeps]
         for y0, y1 in cuts:
             keep = Image.new("RGB", (im.width, im.height - (y1 - y0)))
             keep.paste(im.crop((0, 0, im.width, y0)), (0, 0)); keep.paste(im.crop((0, y1, im.width, im.height)), (0, y0))
             im = keep
+        for y0, band in fixed: im.paste(band, (0, y0))
         import tempfile, os
         fd, cap_p = tempfile.mkstemp(suffix=".png"); os.close(fd); im.save(cap_p)
     ref = load(ref_p); cap = load(cap_p, ref.size)
@@ -104,7 +109,7 @@ def main(argv):
         ok = m <= THRESH and not miss
         out = {"mean": round(m, 2), "edges_unmatched": len(miss), "edges": miss[:6], "offsets": offsets[:6], "pass": ok}
         if "--json" in argv: print(json.dumps(out))
-        else: print(f"{'PASS' if ok else 'FAIL'} mean {out['mean']} edges-off {len(miss)} {miss[:4]}")
+        else: print(f"{'PASS' if ok else 'FAIL'} mean {out['mean']} edges-off {len(miss)} {miss if os.environ.get('PX_ALL') else miss[:4]}")
         return 0 if ok else 1
     ok = m <= THRESH and not offsets
     out = {"mean": round(m, 2), "worst_tile": {"mean": round(worst[0], 1), "x": worst[1], "y": worst[2]}, "offsets": offsets[:12], "pass": ok}
