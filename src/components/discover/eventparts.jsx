@@ -103,7 +103,16 @@ const CARD_EYEBROW = {
  * {title, line, foot, next}. `next`: the "tell me" button (POST /event-alerts kind club_next, batch 5 10b).
  * The sold-out card's title, "#N" and hold time come from the event's tickets, read in the browser.
  */
-function panelOf(kind, event) {
+/** "about one event a month" from the organiser card's `events_per_month` (batch 5, item 6); null under one every two months. */
+export function cadencePhrase(perMonth) {
+  if (!(perMonth > 0)) return null;
+  if (perMonth >= 1.5) return `about ${Math.round(perMonth)} events a month`;
+  if (perMonth >= 0.75) return "about one event a month";
+  if (perMonth >= 0.5) return "about one event every two months";
+  return null;
+}
+
+function panelOf(kind, event, club = null) {
   const id = String(event.id);
   if (kind === "full") {
     return {
@@ -118,6 +127,7 @@ function panelOf(kind, event) {
       title: day ? `Closed on ${day}` : "Registration closed",
       line: "Already registered? Your ticket is in your email and under My tickets.",
       next: { label: "Get told about the next one", done: "We'll email you when the club posts its next event." },
+      foot: club?.name && cadencePhrase(club.events_per_month) ? <p className="ep-cta-foot">{`${club.name} runs ${cadencePhrase(club.events_per_month)}.`}</p> : null,
     };
   }
   if (kind === "cancelled") {
@@ -159,7 +169,7 @@ export function RegisterCard({ event, club = null, menu = null }) {
   const quick = state.kind === "open" && event.requires_approval !== true;
   // Figma W10.03 / .05 / .08: a sold-out, closed or cancelled event's card says what to do next (a title, a line,
   // one button, a foot line) instead of the price.
-  const panel = panelOf(state.kind, event);
+  const panel = panelOf(state.kind, event, club);
   return (
     <div className={`ep-cta ep-cta--${state.kind}`} role="region" aria-label="Registration">
       {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" ? " is-live" : ""}`}>{eyebrow}</p> : null}
