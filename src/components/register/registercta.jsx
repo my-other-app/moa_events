@@ -6,7 +6,8 @@ import { eventsApi } from "@/api/events";
 import { useAuth } from "@/auth/context";
 import { myRegistration } from "@/utils/register";
 import { lastRequestNote, payButton, payLine, statusWord } from "@/utils/requests";
-import { liveEntries, waitlistTypes } from "@/utils/ticketing";
+import { liveEntries, waitlistNumbers, waitlistTypes } from "@/utils/ticketing";
+import { discoverApi } from "@/api/discover";
 import { askToJoin } from "./eventtickets";
 import { FinishPaymentButton } from "./finishpayment";
 import { ticketQuery, useEventTicketing, useTicketLink } from "./tickets";
@@ -192,9 +193,8 @@ export function RegisterGo({ eventId, state, approval = false, eventName = null,
               askToJoin(eventId);
             }}
           >
-            Join the waiting list
+            Join the waitlist
           </a>
-          <p className="ep-cta-mine">Sold out: get a link if a place opens up.</p>
         </>
       );
     }
@@ -211,7 +211,9 @@ export function RegisterGo({ eventId, state, approval = false, eventName = null,
   const href = state.href && linked && state.kind === "open" ? `${state.href}?${ticketQuery(linked, { linked, key: linkedKey })}` : state.href;
   return (
     <>
-      {href ? (
+      {!href && state.next ? (
+        <ClubNext eventId={eventId} next={state.next} />
+      ) : href ? (
         <Link className="dc-btn ep-cta-btn" href={href}>
           {state.label}
           {/* Figma's card button (owner, Q2 8 Dec): "Register — takes 30 seconds"; the phone's bar says "Register". */}
@@ -234,5 +236,106 @@ export function RegisterGo({ eventId, state, approval = false, eventName = null,
         </p>
       ) : null}
     </>
+  );
+}
+
+/* ---------- the sold-out card (Figma W10.03; batch 5 10a) ---------- */
+
+/** The event's waiting list as the card shows it: null until the tickets are read, or when there is none to join. */
+function useWaitlist(eventId, approval) {
+  const { ticketing } = useEventTicketing(eventId, { enabled: true });
+  if (!ticketing || approval || !waitlistTypes(ticketing).length) return { ready: Boolean(ticketing), open: null };
+  return { ready: true, open: { ...waitlistNumbers(ticketing), hours: ticketing.waitlist.offerHours } };
+}
+
+export function WaitlistTitle({ eventId, approval = false }) {
+  const { ready, open } = useWaitlist(eventId, approval);
+  return ready && !open ? "Every seat is taken" : "Join the waitlist";
+}
+
+export function WaitlistLine({ eventId, approval = false }) {
+  const { ready, open } = useWaitlist(eventId, approval);
+  if (ready && !open) return "Registration is full.";
+  return `Spots open up when people cancel.${open?.next ? ` You’d be #${open.next}.` : ""}`;
+}
+
+export function WaitlistFoot({ eventId, approval = false }) {
+  const { open } = useWaitlist(eventId, approval);
+  return open ? <p className="ep-cta-foot">{`If a spot opens, we email you and hold it for ${open.hours} hours.`}</p> : null;
+}
+
+/** The hero's " · 38 on the waitlist", once the tickets say how many are in line. */
+export function WaitlistCount({ eventId, approval = false }) {
+  const { open } = useWaitlist(eventId, approval);
+  return open?.waiting ? <span className="ep-fact-waiting">{` · ${open.waiting} on the waitlist`}</span> : null;
+}
+
+/* ---------- "Get told about the next one" / "Tell me the new date" (Figma W10.05 / W10.08; batch 5 10b) ---------- */
+
+/**
+ * One mail when the club publishes its next event: POST /event-alerts {kind: "club_next", event_id}. Signed in, the
+ * account's address; signed out, the button opens a field for one, confirmed from the mail (double opt-in).
+ */
+export function ClubNext({ eventId, next }) {
+  const auth = useAuth();
+  const signedIn = auth.ready && auth.status === "signed-in";
+  const [asking, setAsking] = useState(false);
+  const [email, setEmail] = useState("");
+  const [s, setS] = useState({ busy: false, done: null, error: null });
+  const send = (e) => {
+    e?.preventDefault();
+    if (s.busy) return;
+    if (!signedIn && !asking) {
+      setAsking(true);
+      return;
+    }
+    setS({ busy: true, done: null, error: null });
+    discoverApi.eventAlert({ kind: "club_next", event_id: Number(eventId) || eventId, ...(signedIn ? {} : { email: email.trim() }) }).then(
+      (r) => setS({ busy: false, done: r.status === "active" ? "active" : "confirm", error: null }),
+      (err) => {
+        const st = err?.response?.status;
+        const error =
+          st === 404 || st === 405
+            ? "Alerts aren't available yet."
+            : st === 422
+              ? "Check the address, or you may have too many alerts already."
+              : st === 429
+                ? "Too many tries just now. Try again in a while."
+                : "Couldn't set that up just now. Try again.";
+        setS({ busy: false, done: null, error });
+      }
+    );
+  };
+  if (s.done) {
+    return (
+      <p className="ep-cta-mine ep-cta-done" role="status">
+        {s.done === "active" ? next.done : "Check your email to confirm."}
+      </p>
+    );
+  }
+  return (
+    <form className="ep-next" onSubmit={send}>
+      {asking && !signedIn ? (
+        <input
+          className="dc-input ep-next-input"
+          type="email"
+          required
+          autoFocus
+          autoComplete="email"
+          aria-label="Your email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      ) : null}
+      <button type="submit" className="dc-btn dc-btn--ghost ep-cta-btn" disabled={s.busy}>
+        {s.busy ? "Saving…" : next.label}
+      </button>
+      {s.error ? (
+        <p className="ep-cta-mine ep-next-error" role="alert">
+          {s.error}
+        </p>
+      ) : null}
+    </form>
   );
 }

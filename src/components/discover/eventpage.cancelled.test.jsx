@@ -44,10 +44,11 @@ describe("a cancelled event's page", () => {
     const card = screen.getByRole("region", { name: "Registration" });
     expect(card).toHaveClass("ep-cta--cancelled");
     expect(within(card).getByText("Cancelled")).toBeInTheDocument();
-    expect(within(card).getByRole("button", { name: "Event cancelled" })).toBeDisabled();
+    // Figma W10.08: "Want the new date?" and one button for the club's next date (batch 5 club_next alert).
+    expect(within(card).getByText("Want the new date?")).toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: "Tell me the new date" })).toBeEnabled();
     expect(within(card).queryByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toBeNull();
-    expect(within(card).getByText("Anyone who paid online is being refunded in full.")).toBeInTheDocument();
-    expect(within(card).getByText("Cancelled by the organisers")).toBeInTheDocument();
+    expect(within(card).getByText("We’ll email you when the club reschedules.")).toBeInTheDocument();
     // Nothing to put in a calendar, no seats to count, and no live room to look for.
     expect(screen.queryByRole("button", { name: /Add to calendar/ })).toBeNull();
     expect(screen.queryByText(/seats left/)).toBeNull();

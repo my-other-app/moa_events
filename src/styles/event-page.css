@@ -2089,3 +2089,42 @@ a.ep-chip:hover {
     letter-spacing: 0.02em;
   }
 }
+
+/* ---------- Figma W10.03 / .05 / .08: the card of an event that can't be registered for now ---------- */
+.ep .ep-cta-title {
+  text-transform: none;
+}
+.ep .ep-cta-line {
+  white-space: normal;
+}
+.ep .ep-cta-foot {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dc-muted);
+}
+.ep .ep-next {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+.ep .ep-next-input {
+  width: 100%;
+  min-height: 44px;
+}
+@media (max-width: 767px) {
+  .ep .ep-cta-line,
+  .ep .ep-cta-foot {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .ep .ep-cta-title {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .ep .ep-cta-line {
+    font-size: 13px;
+  }
+}

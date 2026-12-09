@@ -9,8 +9,8 @@
  * Figma's columns link for link (owner Q11, 9 Dec): Refund policy and
  * Grievance officer are real pages; Partners (For sponsors, For colleges),
  * Careers, Press and Changelog are placeholders for the owner to fill. Run a
- * hackathon and Customer stories go to For clubs, Guides to the Help centre,
- * Compare to Pricing (no pages of their own yet).
+ * hackathon, Customer stories, Guides, Compare and Hackathons are
+ * placeholders too (owner Q19, 9 Dec), noindex until written.
  */
 import { Link } from "@/lib/router";
 import { FOOTER_SOCIALS } from "@/config";
@@ -51,7 +51,7 @@ export function SiteFooter() {
                 <Link to="/events/in">Events by city</Link>
               </li>
               <li>
-                <Link to="/events?q=hackathon">Hackathons</Link>
+                <Link to="/hackathons">Hackathons</Link>
               </li>
               {topics ? (
                 <li>
@@ -76,16 +76,16 @@ export function SiteFooter() {
                 <Link to="/pricing">Pricing</Link>
               </li>
               <li>
-                <Link to="/for-clubs">Run a hackathon</Link>
+                <Link to="/run-a-hackathon">Run a hackathon</Link>
               </li>
               <li>
-                <Link to="/for-clubs">Customer stories</Link>
+                <Link to="/customer-stories">Customer stories</Link>
               </li>
               <li>
-                <Link to="/help">Guides</Link>
+                <Link to="/guides">Guides</Link>
               </li>
               <li>
-                <Link to="/pricing">Compare</Link>
+                <Link to="/compare">Compare</Link>
               </li>
             </ul>
           </nav>

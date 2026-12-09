@@ -68,7 +68,7 @@ describe("parseTicketing", () => {
     expect(t.requiresChoice).toBe(true);
     expect(t.available).toBe(40);
     expect(t.soldOut).toBe(false);
-    expect(t.waitlist).toEqual({ enabled: true, offerHours: 24 });
+    expect(t.waitlist).toEqual({ enabled: true, offerHours: 24, waiting: null });
     expect(t.types).toHaveLength(2);
     expect(t.types[0]).toMatchObject({ id: 12, name: "Early bird", price: 199, isFree: false, available: 23, status: "on_sale", perPersonLimit: 1 });
     expect(t.types[1]).toMatchObject({ id: 13, isFree: true, available: null });
@@ -80,7 +80,7 @@ describe("parseTicketing", () => {
   it("takes an unknown status as on sale and a missing offer time as a day", () => {
     const t = parseTicketing({ types: [type({ status: "who-knows" })], waitlist: null });
     expect(t.types[0].status).toBe("on_sale");
-    expect(t.waitlist).toEqual({ enabled: false, offerHours: 24 });
+    expect(t.waitlist).toEqual({ enabled: false, offerHours: 24, waiting: null });
     expect(t.requiresChoice).toBe(false);
   });
 
@@ -367,7 +367,7 @@ describe("an event whose club confirms each place: no waiting list", () => {
 
   it("withoutWaitlist turns the list off for a form that knows the event confirms each place", () => {
     const t = withoutWaitlist(parseTicketing(sold));
-    expect(t.waitlist).toEqual({ enabled: false, offerHours: 24 });
+    expect(t.waitlist).toEqual({ enabled: false, offerHours: 24, waiting: null });
     expect(t.types.map((x) => x.waitlist)).toEqual([false, false]);
     expect(t.requiresApproval).toBe(true);
     expect(waitlistTypes(t)).toEqual([]);
@@ -378,5 +378,24 @@ describe("an event whose club confirms each place: no waiting list", () => {
     const p = describeWaitlistError(failure(409, { message: "Waitlist is off on approval events", error_code: "WAITLIST_OFF_ON_APPROVAL_EVENTS" }));
     expect(p).toEqual({ kind: "approval", message: WAITLIST_OFF_ON_APPROVAL });
     expect(p.message).toBe("This event has no waiting list: the club reviews every registration. Register instead, and they'll get back to you.");
+  });
+});
+
+describe("waitlistNumbers (batch 5, 10a)", () => {
+  it("reads who is in line and the place a newcomer would take", async () => {
+    const { parseTicketing, waitlistNumbers } = await import("./ticketing");
+    const t = parseTicketing({
+      types: [{ id: 1, name: "General", price: 0, status: "sold_out", waitlist: true, waiting: 38, next_position: 39 }],
+      waitlist: { enabled: true, offer_hours: 12, waiting: 38 },
+    });
+    expect(waitlistNumbers(t)).toEqual({ waiting: 38, next: 39 });
+    expect(t.waitlist.offerHours).toBe(12);
+  });
+  it("knows nothing on an older API, and nothing when no list can be joined", async () => {
+    const { parseTicketing, waitlistNumbers } = await import("./ticketing");
+    const old = parseTicketing({ types: [{ id: 1, name: "General", price: 0, status: "sold_out", waitlist: true }], waitlist: { enabled: true } });
+    expect(waitlistNumbers(old)).toEqual({ waiting: null, next: null });
+    const off = parseTicketing({ types: [{ id: 1, name: "General", price: 0, status: "sold_out", waitlist: false, waiting: 3 }], waitlist: { enabled: false } });
+    expect(waitlistNumbers(off)).toEqual({ waiting: null, next: null });
   });
 });

@@ -1,9 +1,10 @@
 import { Link } from "@/lib/router";
 import { eventUrl, peopleLine, registerState, scheduleLines, seatsLeft, summary } from "@/utils/eventpage";
 import { EventTickets } from "../register/eventtickets";
+import { WaitlistCount } from "../register/registercta";
 import { EventQuests } from "../quests/questcard";
 import PlayEntry from "../games/entry";
-import { formatCount, formatDate, formatPrice, plural, showsHighDemand, statusPill } from "@/utils/format";
+import { formatCount, formatDate, formatPrice, formatWhen, plural, showsHighDemand, statusPill } from "@/utils/format";
 import { hostNames, hostsOf } from "@/utils/hosts";
 import { confirmsEachPlace } from "@/utils/requests";
 import { topicPagePath } from "@/seo/urls";
@@ -157,6 +158,13 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
           </time>
           <Dot />
           <span className="ep-fact-sub">{lines.time}</span>
+          {/* Batch 5 (10c): a published event moved by the club keeps its first date, said beside the new one. */}
+          {event.rescheduled?.from && !cancelled ? (
+            <>
+              <Dot />
+              <span className="ep-fact-sub ep-fact-moved">{`Moved from ${formatWhen(event.rescheduled.from)}`}</span>
+            </>
+          ) : null}
         </li>
       ) : null}
       <li className="ep-fact">
@@ -182,6 +190,7 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
             {people ? ` · ${people}` : ""}
             {cancelled ? null : <FromYourCollege eventRef={event.slug || String(event.id)} preview={viewerPreview} />}
             {seats ? <span className="ep-fact-seats">{` · ${seats}`}</span> : null}
+            {registerState(event).kind === "full" ? <WaitlistCount eventId={String(event.id)} approval={event.requires_approval === true} /> : null}
           </span>
         ) : null}
       </li>

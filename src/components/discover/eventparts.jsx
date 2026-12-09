@@ -12,7 +12,7 @@ import { Avatar } from "./bits";
 import { EventCover } from "./cover";
 import Icon from "./icons";
 import { EpIcon, RichText } from "./eventbits";
-import { RegisterGo } from "../register/registercta";
+import { RegisterGo, WaitlistFoot, WaitlistLine, WaitlistTitle } from "../register/registercta";
 
 /*
  * The event page's parts. What is defined here has no state and renders on
@@ -94,8 +94,41 @@ const CARD_EYEBROW = {
   soon: "Registration opens soon",
   full: "Sold out",
   closed: "Registration closed",
+  cancelled: "Cancelled",
   ended: "Event over",
 };
+
+/**
+ * Figma's cards for an event that can't be registered for now (W10.03 sold out, W10.05 closed, W10.08 cancelled):
+ * {title, line, foot, next}. `next`: the "tell me" button (POST /event-alerts kind club_next, batch 5 10b).
+ * The sold-out card's title, "#N" and hold time come from the event's tickets, read in the browser.
+ */
+function panelOf(kind, event) {
+  const id = String(event.id);
+  if (kind === "full") {
+    return {
+      title: <WaitlistTitle eventId={id} approval={event.requires_approval === true} />,
+      line: <WaitlistLine eventId={id} approval={event.requires_approval === true} />,
+      foot: <WaitlistFoot eventId={id} approval={event.requires_approval === true} />,
+    };
+  }
+  if (kind === "closed") {
+    const day = formatDay(event.reg_closes_at);
+    return {
+      title: day ? `Closed on ${day}` : "Registration closed",
+      line: "Already registered? Your ticket is in your email and under My tickets.",
+      next: { label: "Get told about the next one", done: "We'll email you when the club posts its next event." },
+    };
+  }
+  if (kind === "cancelled") {
+    return {
+      title: "Want the new date?",
+      line: "We’ll email you when the club reschedules.",
+      next: { label: "Tell me the new date", done: "We'll email you when the club sets a new date." },
+    };
+  }
+  return null;
+}
 
 /**
  * The price and the one button, from the event's state: a card under the
@@ -124,17 +157,29 @@ export function RegisterCard({ event, club = null, menu = null }) {
   // Figma's open card (owner, Q2 8 Dec): "Register — takes 30 seconds" and the ticket line, where registering
   // gives a ticket straight away (not where the club reviews each registration first).
   const quick = state.kind === "open" && event.requires_approval !== true;
+  // Figma W10.03 / .05 / .08: a sold-out, closed or cancelled event's card says what to do next (a title, a line,
+  // one button, a foot line) instead of the price.
+  const panel = panelOf(state.kind, event);
   return (
     <div className={`ep-cta ep-cta--${state.kind}`} role="region" aria-label="Registration">
       {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" ? " is-live" : ""}`}>{eyebrow}</p> : null}
       <div className="ep-cta-row">
         <div className="ep-cta-info">
-          <p className="ep-cta-price">{cancelled ? "Cancelled" : formatPrice(event.has_fee, event.fee)}</p>
-          {note ? <p className={`ep-cta-note${state.tone === "warn" ? " is-warn" : ""}`}>{note}</p> : null}
+          {panel ? (
+            <>
+              <p className="ep-cta-price ep-cta-title">{panel.title}</p>
+              <p className="ep-cta-note ep-cta-line">{panel.line}</p>
+            </>
+          ) : (
+            <>
+              <p className="ep-cta-price">{cancelled ? "Cancelled" : formatPrice(event.has_fee, event.fee)}</p>
+              {note ? <p className={`ep-cta-note${state.tone === "warn" ? " is-warn" : ""}`}>{note}</p> : null}
+            </>
+          )}
           {/* The phone's bar has no meter: Figma's short line under the price instead. */}
           {spotsLine ? <p className="ep-cta-note ep-cta-note--bar">{`${formatCount(left)} ${left === 1 ? "spot" : "spots"} left`}</p> : null}
         </div>
-        {showMeter ? (
+        {showMeter && !panel ? (
           <div className={`ep-meter${applied ? " ep-meter--applied" : ""}`}>
             {/* Where the club reviews registrations it decides who gets in: how many applied, and no bar of seats. */}
             {applied ? null : (
@@ -163,6 +208,7 @@ export function RegisterCard({ event, club = null, menu = null }) {
               more: quick ? " — takes 30 seconds" : null,
               href: state.href || null,
               also: state.also ? { label: state.also.label, href: state.also.href } : null,
+              next: panel?.next || null,
             }}
             approval={event.requires_approval === true}
             eventName={event.name || null}
@@ -177,7 +223,8 @@ export function RegisterCard({ event, club = null, menu = null }) {
           <span>{approvalNote(club)}</span>
         </p>
       ) : null}
-      {cancelled ? <p className="ep-cta-refund">Anyone who paid online is being refunded in full.</p> : null}
+      {panel?.foot || null}
+      {cancelled && !panel ? <p className="ep-cta-refund">Anyone who paid online is being refunded in full.</p> : null}
     </div>
   );
 }

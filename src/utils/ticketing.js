@@ -61,6 +61,9 @@ function parseType(t) {
     perPersonLimit: count(o.per_person_limit),
     isHidden: o.is_hidden === true,
     waitlist: o.waitlist === true,
+    // Batch 5 (10a): how many are in this type's line now, and the place a newcomer would take ("You'd be #39"; null unless joinable).
+    waiting: count(o.waiting),
+    nextPosition: count(o.next_position),
   };
 }
 
@@ -84,7 +87,7 @@ export function parseWaitlistEntry(e) {
  * The event's `ticketing` (GET /events/info/{id}, or GET
  * /events/{id}/ticket-types):
  *
- *   {types, requiresChoice, available, soldOut, waitlist: {enabled, offerHours}, viewerWaitlist,
+ *   {types, requiresChoice, available, soldOut, waitlist: {enabled, offerHours, waiting}, viewerWaitlist,
  *    requiresApproval, viewerRequest, viewerLastRequest}
  *
  * `viewerRequest` (signed in, an event that reviews registrations): the
@@ -111,7 +114,7 @@ export function parseTicketing(raw) {
     requiresChoice: o.requires_choice === true,
     available: count(o.available),
     soldOut: o.sold_out === true,
-    waitlist: { enabled: wl.enabled === true, offerHours: hours && hours > 0 ? hours : 24 },
+    waitlist: { enabled: wl.enabled === true, offerHours: hours && hours > 0 ? hours : 24, waiting: count(wl.waiting) },
     viewerWaitlist: Array.isArray(o.viewer_waitlist) ? o.viewer_waitlist.map(parseWaitlistEntry).filter(Boolean) : [],
     // The club reviews every registration (registration approval): the form's goes in under review.
     requiresApproval: o.requires_approval === true,
@@ -230,6 +233,20 @@ export function typeNote(type) {
 
 /** Whether a ticket can be chosen on the form now. */
 export const onSale = (type) => Boolean(type) && type.status === "on_sale" && (type.available === null || type.available > 0);
+
+/**
+ * The waiting list in numbers (batch 5, 10a): {waiting, next} — everyone in line
+ * (the list's total, else the joinable types' sum) and the place a newcomer would
+ * take (the first joinable type's next_position). Either is null when unknown.
+ */
+export function waitlistNumbers(ticketing) {
+  const open = waitlistTypes(ticketing);
+  if (!open.length) return { waiting: null, next: null };
+  const sum = open.every((t) => t.waiting === null) ? null : open.reduce((n, t) => n + (t.waiting || 0), 0);
+  const total = ticketing.waitlist.waiting ?? sum;
+  const next = open.map((t) => t.nextPosition).find((n) => n !== null) ?? null;
+  return { waiting: total, next };
+}
 
 /** The types whose waiting list can be joined now (sold out, the list on); none when the club reviews every registration. */
 export const waitlistTypes = (ticketing) =>

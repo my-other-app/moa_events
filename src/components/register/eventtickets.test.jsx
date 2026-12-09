@@ -152,12 +152,11 @@ describe("the event's tickets", () => {
 });
 
 describe("sold out, with a waiting list", () => {
-  it("the card's button becomes Join the waiting list, and opens the form on the page", async () => {
+  it("the card's button becomes Join the waitlist (Figma W10.03), and opens the form on the page", async () => {
     ticketingApi.types.mockResolvedValue(ticketing({ sold_out: true, types: [TT({ status: "sold_out", available: 0, waitlist: true })], requires_choice: false }));
     ticketingApi.joinWaitlist.mockResolvedValue({ id: "w1", ticketTypeId: 12, ticketTypeName: "Early bird", status: "waiting", position: 1, created: true });
     show(FULL);
-    const join = await screen.findByRole("link", { name: "Join the waiting list" });
-    expect(screen.getByText("Sold out: get a link if a place opens up.")).toBeInTheDocument();
+    const join = await screen.findByRole("link", { name: "Join the waitlist" });
     fireEvent.click(join);
     const form = await screen.findByRole("group", { name: "Join the waiting list" });
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
@@ -255,7 +254,7 @@ describe("an event whose club confirms each place", () => {
     await waitFor(() => expect(ticketingApi.types).toHaveBeenCalled());
     const section = await screen.findByRole("region", { name: "Tickets" });
     expect(screen.getByRole("button", { name: "Event full" })).toBeDisabled();
-    expect(screen.queryByRole("link", { name: "Join the waiting list" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join the waitlist" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Join the waiting list/ })).toBeNull();
     expect(within(section).queryByText(/waiting list/)).toBeNull();
     expect(within(section).getAllByText("Sold out")).toHaveLength(2);
@@ -273,7 +272,7 @@ describe("an event whose club confirms each place", () => {
     showApproval(FULL);
     await waitFor(() => expect(ticketingApi.types).toHaveBeenCalled());
     await screen.findByRole("region", { name: "Tickets" });
-    expect(screen.queryByRole("link", { name: "Join the waiting list" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join the waitlist" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Join the waiting list/ })).toBeNull();
     expect(screen.queryByText(/waiting list open/)).toBeNull();
   });
@@ -281,7 +280,7 @@ describe("an event whose club confirms each place", () => {
   it("the same tickets on an event without the setting still offer the list", async () => {
     ticketingApi.types.mockResolvedValue(stillOn());
     showApproval(FULL, { approval: false });
-    expect(await screen.findByRole("link", { name: "Join the waiting list" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Join the waitlist" })).toBeInTheDocument();
   });
 });
 
