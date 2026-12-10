@@ -446,6 +446,28 @@ Not done: W10.02, .04, .06, .08, .09 fixtures (W10.06 reuses the Gemini poster a
 New owner question:
 - **Q26 "From ₹299"** (W2.1 phone, the Flutter Forward row): the list API has one `fee` per event, so the site writes "₹299". Add a lowest-price / several-prices field (e.g. `fee_from: true`) so the row can say "From ₹299", or approve "₹299" (mask)?
 
+### 6.2c Results (10 Dec, fifth session)
+
+| State | 1440 L / D | 834 L / D | 390 L / D | Notes |
+|---|---|---|---|---|
+| W2.1 All upcoming | 1.53 / 1.49 | 1.34 / 1.34 | 1.69 / 1.54 | **passes**: Q26 built, cards say "From ₹299" when `has_multiple_prices` (batch 13 `fee_from`, waits on deploy) |
+| W10.06 Live now | 1.36 / 1.25 | 1.34 / 1.25 | 1.95 / 1.72 | **passes**; W10.01/.03/.05 re-measured after it, unchanged |
+
+**States fully passing: 5 (W10.01, W10.03, W10.05, W10.06, W2.1). Frames passing: 30 of 42 measured.**
+
+Built: the live band (agenda's current row + the room's banner + "Open live room", shown whenever `status` is live),
+the agenda's lime "Now" row (LiveAgenda), "Today · …" in the hero, "288 checked in" (`checked_in`, **new field, waits on
+backend**), the card "You're here? / Live room" with "Not registered? Walk-ins welcome at the desk until {reg_closes_at}"
+(in-person events only; the online "Register" link stays for online events), phone bar "Live now / Hacking until 17:00 /
+Live room". Harness: per-preview browser clock in capture.mjs (`clocks`), per-state poster art
+`public/dev-preview/band-<state>-<width>-<theme>.png` (W10.06 cut; .02/.04/.08/.09 still to cut), `PX_SAVE` in
+pixel_compare.py. Masks (reasons in pixel_masks.txt): Q4, Q13 heading, Q15 FAQ cut, Q25 last row, map inside, and a
+Figma slip — the W10.06 390 frame draws no second tab row (FAQ · Organiser) that W10.01/.03/.05 390 draw.
+
+Stopped early: `df -h /` showed 0.6–0.8 GB free (rule: stop under 5 GB). Not done: W10.02/.04/.08/.09, W1.1, W11.2,
+the W11.1 sign-in card ("Continue as guest") and the W12.3 transfer UI. Pre-existing test failure, not this lane:
+src/components/me/mepages.test.jsx expects "1.2K" (formatCount gives "1.2k").
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
