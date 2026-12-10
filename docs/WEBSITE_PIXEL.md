@@ -532,7 +532,7 @@ Owner decisions this session (coordinator, 10 Dec):
   tablet and phone too, wrapping as drawn. Built; W10.08 passes all 6.
 - **Q32 (cancelled page sections): exactly as Figma.** Keep the tab bar, leave the sections out. Already so.
 
-#### Resume here (end of seventh session)
+#### Resume notes (end of seventh session; superseded by 6.2f)
 - Done: W10.02 and W10.08 (all 6 each). Refs for W10.07, W10.11, W11.1, W11.3, W12.x on disk.
 - Machine rule now (owner, 10 Dec): three slots `scratchpad/visual.slot{1,2,3}` replace visual.lock; take one with mkdir,
   hold it for the batch, check memory ≥ 20% / disk ≥ 8 GB / swap used < 16 GB every ~10 min; one dev server, one browser.
@@ -552,6 +552,64 @@ Owner decisions this session (coordinator, 10 Dec):
   instead of day headings. Speakers Imran K. (Judge), Dr. Lakshmi N. (Mentor); venue "Kerala Startup Mission,
   Kalamassery, Kochi 683503 · Overnight stay allowed on campus". Needs Q34.
 - Open questions: Q33, Q34 below.
+
+### 6.2f Results (10 Dec, eighth session)
+
+| State | 1440 L / D | 834 L / D | 390 L / D | Notes |
+|---|---|---|---|---|
+| W10.04 Needs approval | 1.15 / 1.06 | 1.66 / 1.60 | 1.90 / 1.64 | **passes** |
+| W10.09 Online | 1.45 / 1.25 | 1.12 / 1.05 | **2.08 fail** / 1.80 | 5 of 6; no edges off anywhere |
+| W10.01 / .02 / .03 / .05 / .06 / .08, W2.1 | re-measured | after the phone chrome nudges | all still pass | phones improved (W10.01 390 L 1.99 → 1.93) |
+
+**States fully passing: 8** (W10.01, .02, .03, .04, .05, .06, .08, W2.1). **Frames passing: 53 of 66 measured**
+(W1.1 and W11.2 not reworked, 12 frames; W10.09 390 light).
+
+Built for W10.04 (Q33/Q34 owner decisions, 10 Dec):
+- `approvalPanel` (eventparts.jsx): while open + `requires_approval`, the card is "Applications open / Apply to join /
+  The club picks {capacity} people from applications. You’ll hear by {decide_by}." with the bullets "• {n} short
+  questions — about {ceil(n/2)} minutes" and "• Apply alone or as a team of up to {team_max}" (each only when its Q34
+  field is sent), the button "Apply", foot "Applications close {Fri 22 Jan}, {23:59}." Phone bar: price / "Apply by 22
+  Jan" / "Apply". The old "reviews every registration" note under the button stays only for a live event's link.
+- parse.js reads `decide_by` (iso), `team_max` (int > 1), `questions_count` (int > 0); all optional.
+- Facts: "Free · applications reviewed by the club" ("108 applied · …" when `applied_count` is sent); no seats left
+  while applications are open.
+- Multi-day date line: "Sat 30 Jan – Sun 31 Jan 2027 · starts 09:00 IST"; an overnight event under 24 hours keeps
+  "starts 22:30 · ends 01:30 IST".
+- "48 hours" pill for an event over more than one day (`duration_hours` when sent, else the span).
+- Agenda over 2–3 days: one list, the day word over each row's time ("Sat / 09:00"); longer runs keep day headings.
+  A row with no meta line is 61 tall; on the desk an open event with a panel card has its Agenda label 2 higher.
+- TicketChoice does not replace the approval card (an approval event with several tickets keeps "Apply to join").
+
+Built for W10.09:
+- Online card panel: "Online / {price} / The join link is sent in your ticket and shown here 15 minutes before it
+  starts. / Register / Times shown in India Standard Time. We’ll remind you 1 hour before." Phone bar: price /
+  "Online · 17:30" / "Register". No "takes 30 seconds" or QR line on any panel card.
+- Facts: "Online · {platform} link in your ticket" from `online_platform` (Q36, new) or the public link's host (Meet,
+  Zoom, Teams, YouTube); "Join link in your ticket" otherwise. "(your time)" after the time for a reader in India; in
+  another zone, " · 13:00–14:30 your time" (YourTime island, browser only).
+- Crumb "Events › Online › This event" (to /events?type=online). The tab reads "Venue" for online events too, and
+  lands on the organiser card (no Online section is drawn, as Figma). "Speakers" is always plural (Figma W10.09 with one).
+
+Phone chrome (every W10 phone frame measured): the wordmark (header and footer) 1px lower, the footer store buttons'
+glyph and words 1px lower, the bar's line under the price 1px higher, the organiser name 1.5px lower.
+
+Harness: capture.mjs and boxes.mjs run in Asia/Kolkata (for "(your time)"). Masks for W10.04/.09 as the other W10
+states (Q4 menu, Q15 FAQ cut, map inside on W10.04, Q13 heading, Q6 tablet footer, the phone tab bar's second row,
+Q25 last row). FAQ cuts are capture rows `faq.top → organiser.top` (boxes.mjs), adjusted by a row where the
+following content lands half a pixel off.
+
+W10.09 390 light (2.08): everything is within a pixel, no edges off; the footer starts at y .8 in our layout
+(fractional line heights above it), so its text rounds a pixel differently from Figma's whole-pixel frame, and the
+footer alone is 0.9 of the 2.08. Not fixed: a per-state nudge would not be real. A later pass could make the
+section heads' heights whole pixels (the rail eyebrow is 16.9, Figma 17).
+
+#### Resume here (end of eighth session)
+- Done: W10.04 (6/6), W10.09 (5/6). Every previously passing state re-measured after the phone nudges.
+- Next, in order: W1.1, W11.1 (step-1 card with "Continue as guest"; ref on disk), W11.2, W11.3; then the W12 ticket
+  pages and the batch 14 transfer page (/tickets/transfer?t=…; spec moa_be_wt/scale-clubs-v2/docs/scale/BATCH14.md;
+  owner rules: once only, by email, club can switch off, cutoff final, no speaker/staff tickets, a transferred paid
+  ticket can't be self-cancelled — 409 `transferred_paid` → say the organiser can cancel it). W10.09 390 light last.
+- Open questions: Q35–Q37 below.
 
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
@@ -616,3 +674,23 @@ Open (new, 10 Dec, seventh session):
   ("3 short questions — about 2 minutes"). Recommendation: backend adds `decide_by` (date) and `team_max` (int) to the
   event, and `questions_count` (the registration questions shown to applicants); the site shows each line only when its
   field is there (as batch 5), and the fixture carries Figma's values. Alternative: drop those lines (mask them).
+
+Answered 10 Dec (coordinator), built 10 Dec (eighth session):
+- **Q33a keep "Price includes taxes."** (backend confirming nothing is added at checkout). **Q33b "N left" at 20 or
+  fewer.** Both already built.
+- **Q34:** `decide_by`, `team_max`, `questions_count` read from the event (backend building them); each line only
+  when present; the fixture carries Figma's values. Built.
+
+Open (new, 10 Dec, eighth session):
+- **Q35 W10.09 tabs on an online event:** Figma draws a "Venue" tab but no venue section. Built as drawn: the tab
+  lands on the organiser card. Recommendation: keep (it matches the frames); or hide the tab for online events
+  (frames change).
+- **Q36 online platform:** "Google Meet link in your ticket" needs the platform's name without its link. Built from a
+  new optional `online_platform` (backend) or the public link's host; else "Join link in your ticket".
+  Recommendation: backend adds `online_platform` derived from the meeting link's host at save time.
+- **Q37 W10.09 card promises:** "shown here 15 minutes before it starts" and "We’ll remind you 1 hour before" are
+  Figma's words. The page does not yet show the join link to ticket holders, and the reminder timing is the
+  backend's. Recommendation: keep the copy and have the backend lane confirm a 1-hour reminder for online events;
+  the site shows the link on the page for signed-in ticket holders from 15 minutes before (a follow-up), or change
+  the line to "The join link is sent in your ticket."
+
