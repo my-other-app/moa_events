@@ -750,3 +750,141 @@ a.tk-row:hover {
 .dc-page:has(.tk) .dc-footer {
   margin-top: 0;
 }
+
+/* ---------- W12.3 · Give your ticket to someone (Figma 345:56872…) ---------- */
+/* The column's parts are --tk-gap apart (20; 14 on a phone): the title, the lede, each field, the note, the button. */
+.tf-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-gap);
+}
+.tf-flow:focus {
+  outline: none;
+}
+.tf .tf-h1 {
+  margin: 0;
+  font-family: var(--dc-display);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 30px;
+  letter-spacing: 0.01em;
+  color: var(--dc-ink);
+}
+/* Figma W12.3: Display/M 30 on a phone and a tablet, Display/L 36 on a desk. */
+@media (min-width: 1024px) {
+  .tf .tf-h1 {
+    font-size: 36px;
+    line-height: 36px;
+    letter-spacing: 0.02em;
+  }
+}
+.tf .tf-lede {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--dc-text);
+}
+.tf .tf-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-gap);
+}
+.tf .tf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tf .tf-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dc-ink);
+}
+.dc-scope .tf .tf-input {
+  height: 52px;
+  min-height: 0;
+  padding: 0 14px;
+  border: 1px solid #878e99;
+  border-radius: 8px;
+  background: var(--dc-bg);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--dc-ink);
+}
+.dc-scope .tf .tf-input::placeholder {
+  color: var(--tk-quiet);
+  opacity: 1;
+}
+.dc-scope .tf .tf-input:focus,
+.dc-scope .tf .tf-input:focus-visible {
+  outline: none;
+  border-color: var(--dc-ink);
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
+}
+.dc-scope .tf .tf-field.is-invalid .tf-input {
+  border-color: var(--tk-danger);
+}
+.tf .tf-error,
+.tf .tf-problem {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19.5px;
+  color: var(--tk-danger);
+}
+.tf .tf-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #e5f5fd;
+  color: #111827;
+}
+.tf .tf-alert-icon {
+  flex: 0 0 auto;
+  color: #0c7360;
+}
+.tf .tf-alert p {
+  margin: 0;
+  font-size: 14px;
+}
+.tf .tf-alert-title {
+  font-weight: 600;
+  line-height: 20px;
+}
+.tf .tf-alert-text {
+  margin-top: 2px !important;
+  line-height: 21px;
+}
+.tf .tf-wide {
+  width: 100%;
+}
+.tf .tf-back {
+  align-self: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dc-link-text);
+}
+.tf .tf-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.tf .tf-skel-title {
+  width: 70%;
+  height: 36px;
+}
+.tf .tf-skel-line {
+  width: 90%;
+  height: 24px;
+}
+:root[data-theme="dark"] .tf .tf-alert {
+  background: #11253a;
+  color: #eef1ee;
+}
+:root[data-theme="dark"] .tf .tf-alert-icon {
+  color: #4fcdb0;
+}
+:root[data-theme="dark"] .dc-scope .tf .tf-input {
+  border-color: #565d65;
+}

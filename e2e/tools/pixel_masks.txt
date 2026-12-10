@@ -148,3 +148,8 @@ W12.1-390 both 115,279,275,439 # Q47 (pending): the ticket's own QR in place of 
 W12.1-1440 both 1293,22,1315,41 # owner rule (11 Dec): the avatar shows the reader's own initials (Meera Iyer "MI"); Figma's sample says "AR"
 W12.1-834 both 0,963,834,1768 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
 W12.1-390 dark 0,1941,390,1942 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1941.6)
+W12.3-1440 both 440,206,1000,230 # Q49 (pending): "Yours stops working once they accept." — batch 14 moves the ticket on accept; Figma's "straight away" is not what happens
+W12.3-834 both 137,192,697,216 # Q49 (pending): the lede says the ticket stops working once they accept
+W12.3-390 both 20,152,370,200 # Q49 (pending): the lede says the ticket stops working once they accept
+W12.3-834 both 0,647,834,1452 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W12.3-390 dark 0,1613,390,1614 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1613.6)

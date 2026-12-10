@@ -12,7 +12,7 @@ const now = process.env.PX_NOW || "2026-12-14T09:00:00+05:30";
 // A frame drawn at another time of Figma's day: the browser's clock for that preview (the server's stays on PX_NOW).
 const clocks = { "w10-06": "2026-12-14T15:00:00+05:30" };
 // A field the frame draws focused (its dark border and halo).
-const focus = { "w11-2": "#rg-f-q_build" };
+const focus = { "w11-2": "#rg-f-q_build", "w12-3": ".tf-field:nth-child(2) input" };
 // A state whose page settles after a timed check (W11.3: the link's discount code is checked 0.9 s in).
 const settle = { "w11-3": 1500 };
 const cache = `${homedir()}/Library/Caches/ms-playwright`;

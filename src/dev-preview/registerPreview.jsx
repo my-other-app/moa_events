@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AuthContext } from "@/auth/context";
 import Register from "@/components/register/register";
 import Ticket from "@/components/ticket";
+import TicketTransfer from "@/components/tickettransfer";
 import { SitePage } from "@/components/discover/chrome";
 
 const noop = () => {};
@@ -72,6 +73,15 @@ export function TicketPreview({ ticketid }) {
       <SitePage>
         <Ticket ticketid={ticketid} />
       </SitePage>
+    </AuthContext.Provider>
+  );
+}
+
+/** W12.3: the holder's transfer form, Meera signed in. */
+export function TransferPreview({ ticketid }) {
+  return (
+    <AuthContext.Provider value={fakeAuth(true)}>
+      <TicketTransfer ticketid={ticketid} />
     </AuthContext.Provider>
   );
 }
