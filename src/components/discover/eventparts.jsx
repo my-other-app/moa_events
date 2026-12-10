@@ -12,7 +12,7 @@ import { Avatar } from "./bits";
 import { EventCover } from "./cover";
 import Icon from "./icons";
 import { EpIcon, RichText } from "./eventbits";
-import { RegisterGo, WaitlistFoot, WaitlistLine, WaitlistTitle } from "../register/registercta";
+import { RegisterGo, WaitlistBarLine, WaitlistFoot, WaitlistLine, WaitlistTitle } from "../register/registercta";
 
 /*
  * The event page's parts. What is defined here has no state and renders on
@@ -120,6 +120,7 @@ function panelOf(kind, event, club = null, clubNextAt = null) {
   if (kind === "full") {
     return {
       title: <WaitlistTitle eventId={id} approval={event.requires_approval === true} />,
+      bar: { title: "Sold out", line: <WaitlistBarLine eventId={id} approval={event.requires_approval === true} />, own: true },
       line: <WaitlistLine eventId={id} approval={event.requires_approval === true} />,
       foot: <WaitlistFoot eventId={id} approval={event.requires_approval === true} />,
     };
@@ -195,7 +196,7 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
                 )}
               </p>
               <p className="ep-cta-note ep-cta-line">{panel.line}</p>
-              {panel.bar?.line ? <p className="ep-cta-note ep-cta-note--bar">{panel.bar.line}</p> : null}
+              {panel.bar?.own ? panel.bar.line : panel.bar?.line ? <p className="ep-cta-note ep-cta-note--bar">{panel.bar.line}</p> : null}
             </>
           ) : (
             <>

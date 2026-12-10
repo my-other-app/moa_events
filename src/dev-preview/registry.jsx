@@ -47,6 +47,8 @@ export const PREVIEWS = {
     return <Register event={registerEvent(page.event)} club={registerClub(page.club)} />;
   },
   "w10-01": eventPage(geminiHackathon()),
+  // W10.03 Sold out: every seat taken, 38 in line (the waitlist numbers come from the tickets, read in the browser).
+  "w10-03": eventPage(geminiHackathon({ going: 475, seats_left: 0, interests: [] }), null),
   // W10.05 Registration closed (334:5530…): closed on Sat 19 Dec, 475 going, no reader line.
   "w10-05": eventPage(geminiHackathon({ registration_open: false, going: 475, seats_left: null, interests: [] }), null),
 };

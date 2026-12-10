@@ -50,15 +50,19 @@ export function EventTickets({ eventId, kind, registerHref = null, approval = fa
     const onAsk = (e) => {
       if (String(e.detail?.eventId) !== String(eventId)) return;
       setOpen({ typeId: e.detail?.typeId ?? null });
-      try {
-        box.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-      } catch {
-        /* not in a browser */
-      }
     };
     window.addEventListener(JOIN_EVENT, onAsk);
     return () => window.removeEventListener(JOIN_EVENT, onAsk);
   }, [eventId]);
+  // Once asked, bring the list into view (it may only now be drawn: see below).
+  useEffect(() => {
+    if (!open) return;
+    try {
+      box.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    } catch {
+      /* not in a browser */
+    }
+  }, [open]);
 
   if (!ticketing) return null;
   const several = ticketing.types.length > 1;
@@ -67,6 +71,9 @@ export function EventTickets({ eventId, kind, registerHref = null, approval = fa
   const inLine = liveEntries(ticketing.viewerWaitlist);
   const gone = linked !== null && !ticketing.types.some((t) => t.id === linked);
   if (!several && !joinable.length && !inLine.length && !gone) return null;
+  // One ticket, sold out: the register card already says "Join the waitlist" (Figma W10.03 draws no Tickets section),
+  // so the list's own section shows once its button is pressed, or for someone already in line.
+  if (!several && !inLine.length && !gone && open === null) return null;
   const choose = (t) =>
     registerHref && onSale(t) && (kind === "open" || kind === "live") ? `${registerHref}?${ticketQuery(t.id, { linked, key: linkedKey })}` : null;
 

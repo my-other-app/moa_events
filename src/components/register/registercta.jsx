@@ -193,7 +193,8 @@ export function RegisterGo({ eventId, state, approval = false, eventName = null,
               askToJoin(eventId);
             }}
           >
-            Join the waitlist
+            <span className="ep-cta-long">Join the waitlist</span>
+            <span className="ep-cta-short">Join waitlist</span>
           </a>
         </>
       );
@@ -262,6 +263,12 @@ export function WaitlistLine({ eventId, approval = false }) {
 export function WaitlistFoot({ eventId, approval = false }) {
   const { open } = useWaitlist(eventId, approval);
   return open ? <p className="ep-cta-foot">{`If a spot opens, we email you and hold it for ${open.hours} hours.`}</p> : null;
+}
+
+/** The phone bar's "38 on the waitlist" under "Sold out" (Figma W10.03 390). */
+export function WaitlistBarLine({ eventId, approval = false }) {
+  const { open } = useWaitlist(eventId, approval);
+  return open?.waiting ? <p className="ep-cta-note ep-cta-note--bar">{`${open.waiting} on the waitlist`}</p> : null;
 }
 
 /** The hero's " · 38 on the waitlist", once the tickets say how many are in line. */

@@ -156,7 +156,7 @@ describe("sold out, with a waiting list", () => {
     ticketingApi.types.mockResolvedValue(ticketing({ sold_out: true, types: [TT({ status: "sold_out", available: 0, waitlist: true })], requires_choice: false }));
     ticketingApi.joinWaitlist.mockResolvedValue({ id: "w1", ticketTypeId: 12, ticketTypeName: "Early bird", status: "waiting", position: 1, created: true });
     show(FULL);
-    const join = await screen.findByRole("link", { name: "Join the waitlist" });
+    const join = await screen.findByRole("link", { name: /^Join the waitlist/ });
     fireEvent.click(join);
     const form = await screen.findByRole("group", { name: "Join the waiting list" });
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
@@ -280,7 +280,7 @@ describe("an event whose club confirms each place", () => {
   it("the same tickets on an event without the setting still offer the list", async () => {
     ticketingApi.types.mockResolvedValue(stillOn());
     showApproval(FULL, { approval: false });
-    expect(await screen.findByRole("link", { name: "Join the waitlist" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /^Join the waitlist/ })).toBeInTheDocument();
   });
 });
 
