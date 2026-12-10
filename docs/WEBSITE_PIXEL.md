@@ -649,7 +649,8 @@ Harness:
   owner rules: once only, by email, club can switch off, cutoff final, no speaker/staff tickets, a transferred paid
   ticket can't be self-cancelled — 409 `transferred_paid` → say the organiser can cancel it); then the Q37 join link
   (BATCH17.md). W10.09 390 light last (try the whole-pixel section heads).
-- Open questions: Q38–Q40 below.
+- W11.1 is blocked on Q41 (no passwordless sign-in in the API); W11.2 can go first.
+- Open questions: Q38–Q41 below.
 
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
@@ -744,3 +745,10 @@ Open (new, 10 Dec, eighth session):
   the chip shows without a count until then) — backend to add it. The app band draws download glyphs, as the frame
   does, though Figma's own note asks for the official store badges. Recommendation: backend adds the count; swap to
   the official badges in the frames and on the site together.
+- **Q41 W11.1 "Sign in to register — No password, we email you a code":** the API has no passwordless sign-in: /auth
+  offers Google, Apple and email + password; /auth/email/send-code and /email/verify only verify a signed-in
+  account's address. Building the frame as drawn needs a login code (send a code to any address, sign in or create
+  the account with it). Recommendation: the backend adds `POST /auth/email/login-code` and `POST /auth/email/login`
+  (reusing the verification-code machinery: 6 digits, 10 minutes, once a minute, ten a day); the site then builds
+  W11.1 with "Continue as guest" under the card (G16 keeps sign-in optional; that line is masked with its reason).
+  Until then W11.1 stays unbuilt and the register page keeps its quiet sign-in line.
