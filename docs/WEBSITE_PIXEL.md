@@ -491,6 +491,52 @@ Owner questions:
   those sections. Built as drawn (sections hidden, tabs kept), so the tabs point at nothing. Hide the tabs too (frames
   change), or keep the sections?
 
+### 6.2e Results (10 Dec, seventh session)
+
+| State | 1440 L / D | 834 L / D | 390 L / D | Notes |
+|---|---|---|---|---|
+| W10.02 Paid, ticket types | 1.08 / 1.01 | 1.48 / 1.38 | 1.91 / 1.64 | **passes** |
+| W10.01 / .03 / .05 / .06 | unchanged | 1.53 / 1.42 · 1.45 / 1.34 · 1.46 / 1.35 · 1.43 / 1.33 | unchanged | still pass after the tablet About change |
+
+**States fully passing: 6** (W10.01, W10.02, W10.03, W10.05, W10.06, W2.1). **Frames passing: 38 of 54 measured**
+(W10.08 desk 2 more; W10.08 tablet/phone, W1.1, W11.2 fail).
+
+Built for W10.02: the register card chooses one of several tickets (Register Card kind Tickets, Radio Card 46:298;
+`src/components/register/ticketchoice.jsx`): "TICKETS / From ₹299", a radio card per ticket ("Student · ₹299",
+description · "12 left" when 20 or fewer), "Have a code? Add it at checkout" (the form with that ticket), "Get tickets —
+₹299" (RegisterGo, so a signed-in reader still gets their own button; `state.typeId` carries the choice), and the foot
+"Price includes taxes. Pay by UPI or card through Razorpay. Free cancellation until 2 Jan — refund policy." from
+`paid_self_cancel` / `paid_self_cancel_until` (already on the backend's event schema; now parsed). Read in the browser
+from /ticket-types; the server's card stays until then, for one ticket, or when none is on sale. Phone bar: "From ₹299 /
+12 student tickets left / Get tickets". The facts line uses formatCardPrice ("From ₹299"). The "Tickets" list under the
+card is not repeated while the card chooses (eventtickets.test.jsx rewritten for it).
+
+Rhythm: Figma's tablet frames disagree by ~1.6px on About's words (24 under the label in W10.02, 25.6 in W10.01/.06);
+`#about` gap 9 on a tablet puts all of them within a pixel, and the tablet FAQ cuts were shortened by 1 row. The W10.06
+tablet "Now" pill sits 1px lower (top: 1px). Masks for W10.02 as the other W10 states (Q4, Q13, Q15, Q25, map inside,
+tablet footer Q6) plus the W10.06 phone slip: Figma draws the phone tab bar without its second row.
+
+Harness: refs exported this session (all 1x, light + dark): W10.07, W10.11 (390 light, 1440/390 dark), W11.1, W11.3,
+W12.1–W12.6. Poster art cut for W10.02/.04/.09 (`public/dev-preview/band-<state>-*`). `boxes.mjs` now serves the
+api-stubs, so client islands (tickets, live) draw as in the capture. Note: boxes.mjs runs at 09:00 (capture's
+per-preview clock is not applied there).
+
+Owner decisions this session (coordinator, 10 Dec):
+- **Q31 (W10.08 tablet/phone band): copy Figma exactly.** The band's words sit in the narrow column at x 120 on the
+  tablet and phone too, wrapping as drawn. Not built yet (next).
+- **Q32 (cancelled page sections): exactly as Figma.** Keep the tab bar, leave the sections out. Already so.
+
+#### Resume here (end of seventh session)
+- Done: W10.02 (all 6). Refs for W10.07, W10.11, W11.1, W11.3, W12.x on disk.
+- Next, in order: W10.08 tablet/phone per Q31 (band text column at x 120); W10.04 Needs approval (fixture: Civic Tech
+  Hackathon, Kochi Devs, Sat 30 Jan – Sun 31 Jan 2027 · starts 09:00, Kerala Startup Mission Kalamassery, "Free ·
+  applications reviewed by the club", pills HACKATHON / 🔥 APPLY / 48 HOURS, card "APPLICATIONS OPEN / Apply to join /
+  The club picks 120 people from applications. You'll hear by Mon 25 Jan. / • 3 short questions — about 2 minutes /
+  • Apply alone or as a team of up to 4 / Apply / Applications close Fri 22 Jan, 23:59.", agenda rows with the day
+  over the time); W10.09 Online; then W1.1, W11.1 (sign-in optional: step-1 card with "Continue as guest"), W11.2,
+  W11.3, the W12 pages and the batch 14 transfer page.
+- Open questions: Q33 below.
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
@@ -542,3 +588,10 @@ Open (new, 9 Dec, third session):
 
 Older open questions:
 - Masks still only candidates: the map tile's inner area (Figma's placeholder text vs a real map).
+
+Open (new, 10 Dec, seventh session):
+- **Q33 W10.02 card copy:** (a) "Price includes taxes." is Figma's words on every paid event; it is only true if clubs'
+  prices are tax-inclusive (GST). Keep it for every paid event, or only when the club says so? Recommendation: keep it
+  (prices are shown as charged) and have the backend lane confirm no tax is added at checkout. (b) A ticket's "N left"
+  shows when 20 or fewer are left (Figma's "12 left"); the phone bar says "12 student tickets left" for the chosen
+  ticket. Recommendation: keep 20.
