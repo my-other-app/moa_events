@@ -67,6 +67,16 @@ export function formatPrice(hasFee, fee) {
   return Number.isFinite(n) && n > 0 ? `₹${rupees.format(n)}` : "Paid";
 }
 
+/**
+ * A list card's price: "From ₹299" when the event sells more than one price (backend batch 13,
+ * `has_multiple_prices` + `fee_from`, the lowest; waits on deploy — an older API sends neither and reads as before).
+ */
+export function formatCardPrice(event) {
+  if (!event) return "Free";
+  const label = formatPrice(event.has_fee, event.has_multiple_prices && event.fee_from != null ? event.fee_from : event.fee);
+  return event.has_fee && event.has_multiple_prices && label.startsWith("₹") ? `From ${label}` : label;
+}
+
 /** 950, 1.2k, 3.4M. */
 export function formatCount(n) {
   const v = Number(n) || 0;

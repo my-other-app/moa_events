@@ -18,7 +18,7 @@ export const EVENTS_PAGE = {
     card(502, "intro-to-rust-hands-on-workshop", "Intro to Rust — hands-on workshop", "2026-12-16T17:30:00+05:30", null, CC, { is_online: true }),
     card(501, "build-with-ai-gemini-hackathon", "Build with AI: Gemini Hackathon", "2026-12-20T09:00:00+05:30", "Technopark Phase 3, Thiruvananthapuram", GDG, { capacity: 475, going: 467, seats_left: 8 }),
     card(504, "design-systems-meetup", "Design systems meetup", "2026-12-22T18:30:00+05:30", "Infopark, Kochi", KDC),
-    card(503, "flutter-forward-kochi", "Flutter Forward Kochi", "2027-01-09T10:00:00+05:30", "Infopark, Kochi", KDC, { has_fee: true, fee: 299 }),
+    card(503, "flutter-forward-kochi", "Flutter Forward Kochi", "2027-01-09T10:00:00+05:30", "Infopark, Kochi", KDC, { has_fee: true, fee: 299, fee_from: 299, has_multiple_prices: true }),
     card(505, "women-in-cloud-study-jam", "Women in Cloud — study jam", "2027-01-16T10:00:00+05:30", "Technopark, Thiruvananthapuram", GDG),
     card(506, "agents-hack-night", "Agents hack night", "2027-01-22T18:30:00+05:30", "Technopark, Thiruvananthapuram", GDG),
   ],

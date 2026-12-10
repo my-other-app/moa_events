@@ -520,6 +520,9 @@ export function parseEvent(e) {
     distance_km: nOrNull(o.distance_km),
     has_fee: Boolean(o.has_fee),
     fee: nOrNull(o.fee),
+    // Backend batch 13 (waits on deploy): the lowest price when the event sells several ("From ₹299").
+    fee_from: nOrNull(o.fee_from),
+    has_multiple_prices: o.has_multiple_prices === true,
     category: category && idOf(category.id) !== null ? { id: category.id, name: str(category.name) || "" } : null,
     club,
     going: Math.max(0, n(o.going)),
@@ -793,6 +796,9 @@ export function parseEventDetail(e) {
     lng: placed ? lng : null,
     has_fee: Boolean(o.has_fee),
     fee: positive(o.fee),
+    // Backend batch 13 (waits on deploy): the lowest price when the event sells several ("From ₹299").
+    fee_from: positive(o.fee_from),
+    has_multiple_prices: o.has_multiple_prices === true,
     has_prize: Boolean(o.has_prize),
     prize_amount: positive(o.prize_amount),
     capacity,

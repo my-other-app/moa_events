@@ -8,7 +8,7 @@
  */
 import { Link } from "@/lib/router";
 import { peopleLine } from "@/utils/eventpage";
-import { formatCount, formatDistance, formatPrice, formatWhen, imageUrl, showsHighDemand, statusPill } from "@/utils/format";
+import { formatCount, formatDistance, formatCardPrice, formatWhen, imageUrl, showsHighDemand, statusPill } from "@/utils/format";
 import { coverFields, eventHref, seatsInfo } from "@/utils/cover";
 import { eventHosts } from "@/utils/hosts";
 import { sizeFor } from "@/utils/pictures";
@@ -161,7 +161,7 @@ export function EventCard({ event, headingLevel = 3, variant = "card", showClub 
         </div>
         <div className={`dc-evcard-foot${filling ? " has-bar" : ""}`}>
           <FillBar seats={seats} />
-          <span className="dc-price">{formatPrice(event.has_fee, event.fee)}</span>
+          <span className="dc-price">{formatCardPrice(event)}</span>
           {people ? (
             <span className="dc-going">
               <Icon name="users" size={14} />

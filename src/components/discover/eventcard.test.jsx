@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { parseEvent } from "@/api/discover";
-import { formatPrice, formatWhen, timeAgo } from "@/utils/format";
+import { formatCardPrice, formatPrice, formatWhen, timeAgo } from "@/utils/format";
 import { EventCard } from "./eventcard";
 
 const base = {
@@ -158,6 +158,11 @@ describe("the formats", () => {
     expect(formatPrice(false, 100)).toBe("Free");
     expect(formatPrice(true, 1499)).toBe("₹1,499");
     expect(formatPrice(true, null)).toBe("Paid");
+    // Backend batch 13 (Q26): several prices read "From ₹…"; an older API sends neither field.
+    expect(formatCardPrice({ has_fee: true, fee: 499, fee_from: 299, has_multiple_prices: true })).toBe("From ₹299");
+    expect(formatCardPrice({ has_fee: true, fee: 299, has_multiple_prices: false })).toBe("₹299");
+    expect(formatCardPrice({ has_fee: true, fee: 299 })).toBe("₹299");
+    expect(formatCardPrice({ has_fee: false, has_multiple_prices: true })).toBe("Free");
     expect(formatWhen("garbage")).toBe("");
     const now = Date.parse("2026-10-16T12:00:00Z");
     expect(timeAgo("2026-10-16T11:59:30Z", now)).toBe("just now");
