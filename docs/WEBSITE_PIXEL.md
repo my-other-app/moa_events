@@ -72,8 +72,8 @@ So **55 states / 328 frames are built** (B + P) and **47 states / 282 frames are
 | W11.6 | Register — Application sent | 344:53764 / 344:53922 / 344:54075 | 344:54993 / 344:55022 / 344:55049 | `/events/{slug}/register` | B | Panel/Requested |
 | W11.7 | Register — Joined the waitlist | 344:54228 / 344:54343 / 344:54453 | 344:55076 / 344:55101 / 344:55124 | `/events/{slug}/register` | B | Panel |
 | W12.1 | Ticket — Your ticket | 345:56090 / 345:56245 / 345:56376 | 345:58450 / 345:58484 / 345:58518 | `/tickets/{id}` | B | ticket.jsx |
-| W12.2 | Ticket — Cancel | 345:56507 / 345:56646 / 345:56759 | 345:58552 / 345:58568 / 345:58584 | `/tickets/cancel` | B | register.css W12 |
-| W12.3 | Ticket — Transfer | 345:56872 / 345:57036 / 345:57168 | 345:58600 / 345:58613 / 345:58626 | `transfer` | N | no API (G48) |
+| W12.2 | Ticket — Cancel | 345:56507 / 345:56646 / 345:56759 | 345:58552 / 345:58568 / 345:58584 | `/tickets/cancel`, `/tickets/{id}/cancel` | P | ticketcancel.jsx; holder route on /cancel/mine (12th session), layout not yet the frame's |
+| W12.3 | Ticket — Transfer | 345:56872 / 345:57036 / 345:57168 | 345:58600 / 345:58613 / 345:58626 | `/tickets/{id}/transfer` | B | tickettransfer.jsx (batch 14); accept: transferaccept.jsx `/tickets/transfer?t=` |
 | W12.4 | Ticket — “I’m going” poster | 345:57300 / 345:57454 / 345:57585 | 345:58639 / 345:58664 / 345:58689 | `/posters/{id}` | O | poster maker kept, light only (G49) |
 | W12.5 | Ticket — Claim a waitlist spot | 345:57716 / 345:57843 / 345:57951 | 345:58714 / 345:58729 / 345:58744 | `/claim/{token}` | B | claim.jsx |
 | W12.6 | Ticket — Request status | 345:58059 / 345:58197 / 345:58316 | 345:58759 / 345:58774 / 345:58789 | `/requests/{token}` | B | request.jsx |
@@ -733,6 +733,57 @@ steps go back (buttons, as before). W11.1 and W11.2 re-measured after: still 6/6
   live in batch 19), W10.09 390 light, then every remaining state.
 - Open questions: Q42, Q43, Q46 below.
 
+#### Twelfth session (11 Dec) — Q42–Q46 applied; W12.1 and W12.3 PASS 6/6
+| Frame | W11.1 L / D | W11.2 L / D | W11.3 L / D | W12.1 L / D | W12.3 L / D |
+|---|---|---|---|---|---|
+| 1440 | 1.18 / 1.03 | 0.98 / 0.84 | 1.04 / 0.89 | 0.77 / 0.67 | 0.87 / 0.90 |
+| 834 | 0.35 / 0.36 | 0.59 / 0.53 | 0.35 / 0.32 | 0.48 / 0.43 | 0.29 / 0.44 |
+| 390 | 1.86 / 1.65 | 1.86 / 1.62 | 1.79 / 1.57 | 1.94 / 1.70 | 1.83 / 1.81 |
+All 0 edges off.
+
+Built:
+- **Q45** the Pay title is what is paid after the code ("Pay ₹199"), masked; **Q46** a small "Remove" beside the
+  card's "Code …" line (Pay step only, idle), masked; Q42/Q43 masks marked approved.
+- **Signed-in desk header** (every W12/W15 frame): theme, a 40px round My tickets link (ticket icon), the avatar
+  alone (32, grey `--dc-sunken` with a `--dc-line` ring, initials 12/700); no "Get the app". Below 1024 unchanged.
+  The avatar shows the reader's own initials; Figma's sample says "AR" (masked by the owner's sample-data rule).
+- **W12.1** `/tickets/{id}`: crumb "My tickets › {name up to its colon}"; the card (title 30 linking to the event
+  page, when · where 14/21, the QR on white 240/200 with 24/20 inside, "Meera Iyer · #GH-0412" 15/700 on 19,
+  a Works offline pill with Figma's 0 1 2 shadow); Add to calendar / Apple Wallet (`GET /events/tickets/{id}/
+  wallet.pkpass` as a blob) / Directions in Button/S (18, 4%, r4); one card of Link Rows (70 + their rule): Bring
+  a friend (the poster offer), Transfer to someone / Transfer sent (`transfer`), Cancel my ticket (`can_cancel`;
+  `cancel_refusal: transferred_paid` → "only the organiser can cancel it", not a link). A ticket type, or a paid /
+  pending ticket, is said under the holder line; a plain free one says nothing (as the frame). The club's rendered
+  design keeps its PDF button and the guidelines row (no frame draws that view). Masks: Q47 the real QR, the
+  initials, Q6, Q25.
+- **W12.3** `/tickets/{id}/transfer` (signed in, or the emailed link's `?s=`): the form, refusals in words (once
+  only, cutoff final, club switch, speaker/staff `role`, checked in, started, unpaid), SAME_HOLDER / CLUB_EMAIL /
+  RECIPIENT_REGISTERED under the field, `client_ref` so a double press is one offer, "Transfer sent" with "Take it
+  back". Masks: Q49 lede, Q6, Q25.
+- **Accept** `/tickets/transfer?t=` (no frame; W12.3's column): who sent it, name / phone / the event's questions,
+  accept signed in or as a guest (guest session kept via storeGuestTokens), SIGNED_IN_AS_OTHER → "Take it as a
+  guest", expired / taken back / accepted / cutoff in words.
+- **Holder cancel** `/tickets/{id}/cancel`: ticketcancel.jsx on `/tickets/cancel/mine/{code}`; `transferred_paid`
+  and `deadline` refusals with "Write to {organiser}". Its layout is still the old card, not W12.2's (next).
+
+Harness: api-stubs entries take an optional `status` (a 404 for the ticket's rendered image); `PX_WAIT` in
+boxes.mjs; previews `w12-1`, `w12-3` (TicketPreview / TransferPreview in registerPreview.jsx, Meera signed in);
+capture focuses W12.3's email field.
+
+#### Resume here (end of twelfth session)
+- Done: W12.1, W12.3 (6/6); W11.1–W11.3 re-measured with Q42–Q46 (6/6 each). Full re-measure of every state:
+  see 6.2i below.
+- Next, in order: W12.2 in the frame's layout (the holder route exists; "Cancel your ticket?", the refund box, the
+  reason select, "Cancel ticket and refund ₹199" / "Keep my ticket"), W12.4–W12.6, then the Q37 join link
+  (BATCH17: the ticket page reads `s` and calls `/events/tickets/{id}/join`; `online_join` on the payload), Q38/Q40
+  on W1.1, W10.09 390 light, every remaining state.
+- Open questions: Q47, Q48, Q49 below.
+
+### 6.2i Full re-measure (11 Dec, twelfth session, after the signed-in header)
+Every state in frames.txt, PX_EDGES=1: **14 states fully pass** (W1.1, W2.1, W10.01, .02, .03, .04, .05, .06, .08,
+W11.1, W11.2, W11.3, W12.1, W12.3). **89 of 90 frames pass**, all with 0 edges off; the one fail is still W10.09 390
+light (mean only, as in 6.2f). No regressions from the header split or the signed-in header.
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
@@ -847,6 +898,22 @@ Open (new, 11 Dec, tenth session):
 - **Q45 W11.3 title "Pay ₹299" over a ₹199 total:** the frame's title is the ticket's price while the button and the
   card say ₹199 after the code. Recommendation: title shows what is paid (₹199) and the card keeps the ₹299 line and
   the code; approve as a difference (masked) — or build the frame's words.
+- **Q42–Q46: answered 11 Dec** (approved as recommended) and built in the twelfth session.
 - **Q46 No way to take an applied code off:** Figma W11.3 draws the applied code only as a card line, so the code
   field (and its Remove) goes once applied. Recommendation: a small "Remove" beside the card's "Code …" line, masked
   as an approved difference.
+
+Open (new, 11 Dec, twelfth session):
+- **Q47 W12.1 QR:** Figma's QR is a placeholder pattern; the page draws the ticket's real code (what the door
+  scans). Masked (the 192 / 160 pattern box). Recommendation: approve.
+- **Q48 W12.1 PDF download:** the frame's three buttons are Add to calendar, Apple Wallet, Directions; the old page
+  also had "Download" (the PDF). Built as the frame for the drawn ticket (the email carries the PDF; Wallet and the
+  app cover offline); a club-designed (rendered) ticket keeps its PDF button. Recommendation: keep as built; or add
+  "Download PDF" as a fourth button (the row then differs from the frame).
+- **Q49 W12.3 lede:** Figma says "Yours stops working straight away"; batch 14 moves the ticket (and kills the old
+  code) only when the recipient accepts, and the holder can take a pending offer back. Built "Yours stops working
+  once they accept." (masked). Recommendation: approve; the alternative is changing the backend to void the
+  ticket on offer, which would strand it if they never accept.
+- **Works offline pill (W12.1):** built as drawn. It is true of the QR at the door (the scanners work offline), not
+  of the web page itself (no service worker). Recommendation: keep the words; a PWA cache of the ticket page can
+  follow.
