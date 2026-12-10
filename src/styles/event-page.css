@@ -2556,3 +2556,31 @@ a.ep-chip:hover {
     top: 1px;
   }
 }
+
+/* Figma W10.08 tablet / phone (owner Q31, 10 Dec: copy the frames): the Status Banner keeps its 120 sides at every
+   width, so its words wrap in the narrow column (3 lines on a tablet, 6+ on a phone); Body/Base Strong 1.3 and
+   Body/SM 1.5 lines (87 tall on a tablet). */
+@media (max-width: 1023px) {
+  .ep .ep-band--cancelled {
+    padding-left: 120px;
+    padding-right: 120px;
+  }
+  .ep .ep-band--cancelled .ep-band-title {
+    line-height: 19px;
+  }
+  .ep .ep-band--cancelled .ep-cancelled-text {
+    line-height: 1.5;
+  }
+}
+/* W10.08 tablet / phone (343:49771, 343:50060): the lone "● Cancelled" pill is 26 tall; on a tablet the title is 40
+   under the club row's top. */
+@media (max-width: 1023px) {
+  .ep .ep-chips .ep-chip--state.dc-pill--cancelled {
+    line-height: 14px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ep.ep--cancelled .ep-title {
+    margin-top: 1px;
+  }
+}

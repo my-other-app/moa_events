@@ -496,10 +496,16 @@ Owner questions:
 | State | 1440 L / D | 834 L / D | 390 L / D | Notes |
 |---|---|---|---|---|
 | W10.02 Paid, ticket types | 1.08 / 1.01 | 1.48 / 1.38 | 1.91 / 1.64 | **passes** |
+| W10.08 Cancelled | 1.55 / 1.41 | 1.00 / 0.92 | 1.92 / 1.60 | **passes** (Q31 built) |
 | W10.01 / .03 / .05 / .06 | unchanged | 1.53 / 1.42 · 1.45 / 1.34 · 1.46 / 1.35 · 1.43 / 1.33 | unchanged | still pass after the tablet About change |
 
-**States fully passing: 6** (W10.01, W10.02, W10.03, W10.05, W10.06, W2.1). **Frames passing: 38 of 54 measured**
-(W10.08 desk 2 more; W10.08 tablet/phone, W1.1, W11.2 fail).
+**States fully passing: 7** (W10.01, W10.02, W10.03, W10.05, W10.06, W10.08, W2.1). **Frames passing: 42 of 54
+measured** (W1.1 and W11.2, 12 frames, not reworked).
+
+W10.08 tablet/phone (Q31): the cancelled Status Banner keeps its 120 sides below 1024 (title 19px lines, words 1.5), so it
+wraps as drawn (87 tall on a tablet, 169 on a phone); the lone "● Cancelled" pill is 26 tall below 1024; the tablet title
+sits 1px higher on a cancelled page. Masks: Q4, Q13 heading, Q6 tablet footer, Q25 last row, and the phone tab bar's
+missing second row (Figma slip, as W10.02/.06 390).
 
 Built for W10.02: the register card chooses one of several tickets (Register Card kind Tickets, Radio Card 46:298;
 `src/components/register/ticketchoice.jsx`): "TICKETS / From ₹299", a radio card per ticket ("Student · ₹299",
@@ -523,12 +529,14 @@ per-preview clock is not applied there).
 
 Owner decisions this session (coordinator, 10 Dec):
 - **Q31 (W10.08 tablet/phone band): copy Figma exactly.** The band's words sit in the narrow column at x 120 on the
-  tablet and phone too, wrapping as drawn. Not built yet (next).
+  tablet and phone too, wrapping as drawn. Built; W10.08 passes all 6.
 - **Q32 (cancelled page sections): exactly as Figma.** Keep the tab bar, leave the sections out. Already so.
 
 #### Resume here (end of seventh session)
-- Done: W10.02 (all 6). Refs for W10.07, W10.11, W11.1, W11.3, W12.x on disk.
-- Next, in order: W10.08 tablet/phone per Q31 (band text column at x 120); W10.04 Needs approval (fixture: Civic Tech
+- Done: W10.02 and W10.08 (all 6 each). Refs for W10.07, W10.11, W11.1, W11.3, W12.x on disk.
+- Machine rule now (owner, 10 Dec): three slots `scratchpad/visual.slot{1,2,3}` replace visual.lock; take one with mkdir,
+  hold it for the batch, check memory ≥ 20% / disk ≥ 8 GB / swap used < 16 GB every ~10 min; one dev server, one browser.
+- Next, in order: W10.04 Needs approval (fixture: Civic Tech
   Hackathon, Kochi Devs, Sat 30 Jan – Sun 31 Jan 2027 · starts 09:00, Kerala Startup Mission Kalamassery, "Free ·
   applications reviewed by the club", pills HACKATHON / 🔥 APPLY / 48 HOURS, card "APPLICATIONS OPEN / Apply to join /
   The club picks 120 people from applications. You'll hear by Mon 25 Jan. / • 3 short questions — about 2 minutes /

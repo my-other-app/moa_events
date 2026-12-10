@@ -90,3 +90,10 @@ W10.02-390 both cut:558,608 cut:1480,1634 keep:750,842,872 # Figma slip: W10.02 
 W10.02-390 both 21,1218,369,1376 # owner 9 Dec: the map tile's inside (the map is data)
 W10.02-390 both 18,1622,330,1652 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")
 W10.02-390 both 0,3097,390,3098 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
+W10.08-834 both 736,767,774,805 # Q4 (owner 8 Dec): the register card's menu ("⋯")
+W10.08-834 both 46,1185,350,1223 # Q13: "Similar events" heading (Figma: "Similar events nearby")
+W10.08-834 both 0,1798,834,2603 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn off the 48 margin; the site keeps it
+W10.08-390 both 325,248,363,286 # Q4 (owner 8 Dec): the card menu ("⋯") on the poster band's corner
+W10.08-390 both cut:725,775 keep:750,842,872 # Figma slip: W10.08 390 draws the tab bar without its second row (as W10.02/.06 390); keep: the fixed bar
+W10.08-390 both 18,919,330,949 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")
+W10.08-390 both 0,2393,390,2394 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
