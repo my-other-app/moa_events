@@ -713,6 +713,26 @@ card's 15/700 name sits a pixel lower in its 19px line than Chrome sets it (nudg
   14 transfer page, the Q37 join link, Q38/Q40 on W1.1 (stats.online_upcoming is live in batch 19), W10.09 390 light.
 - Open questions: Q42, Q43 below.
 
+#### W11.3 Pay (eleventh session, 11 Dec) — PASS 6/6
+| Frame | light | dark |
+|---|---|---|
+| 1440 | 1.09 | 0.93 |
+| 834 | 0.36 | 0.32 |
+| 390 | 1.80 | 1.58 |
+All 0 edges off. Masks: the tablet footer (Q6) and the phone's last dark row (Q25), nothing else. Fixture:
+`w11-3?step=pay&ticket_type=21&code=EARLYGDG` (the link's ticket param is `ticket_type`), Flutter Forward Kochi,
+student ₹299, code −₹100 (capture settles 1.5s for the auto check). Built: Pay title from the subtotal (Q45 keeps
+Figma's "Pay ₹299"), UPI/Card/Net banking radio cards (`prefill.method` to Razorpay), the code behind "Have a
+discount code?", the card's lines ("Student ticket", "Code EARLYGDG", "Total (incl. GST)"), the cancel cutoff line
+from `paid_self_cancel_until`. The bar's Back button is gone on every step (Figma W11 draws none): the stepper's done
+steps go back (buttons, as before). W11.1 and W11.2 re-measured after: still 6/6. Full suite 2786/2786.
+
+#### Resume here (end of eleventh session)
+- Done: W11.1, W11.2, W11.3 (6/6 each).
+- Next: the W12 pages and the batch 14 transfer page, the Q37 join link, Q38/Q40 on W1.1 (stats.online_upcoming is
+  live in batch 19), W10.09 390 light, then every remaining state.
+- Open questions: Q42, Q43, Q46 below.
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
@@ -827,4 +847,6 @@ Open (new, 11 Dec, tenth session):
 - **Q45 W11.3 title "Pay ₹299" over a ₹199 total:** the frame's title is the ticket's price while the button and the
   card say ₹199 after the code. Recommendation: title shows what is paid (₹199) and the card keeps the ₹299 line and
   the code; approve as a difference (masked) — or build the frame's words.
-
+- **Q46 No way to take an applied code off:** Figma W11.3 draws the applied code only as a card line, so the code
+  field (and its Remove) goes once applied. Recommendation: a small "Remove" beside the card's "Code …" line, masked
+  as an approved difference.

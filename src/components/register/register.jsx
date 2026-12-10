@@ -139,6 +139,13 @@ const METHODS = {
   netbanking: { label: "Net banking", short: "net banking", sub: "All major banks" },
 };
 
+const CANCEL_DAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+/** "Sat 2 Jan": the last day a paid ticket can be given back here. */
+function cancelDay(iso) {
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? CANCEL_DAY.format(d).replace(",", "") : null;
+}
+
 /** "+91 98••• ••210": an Indian mobile from the account, until the field is used. Anything else as it is. */
 export function maskPhone(phone) {
   const d = String(phone || "").replace(/\D/g, "");
@@ -761,6 +768,8 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   const [method, setMethod] = useState("upi");
   // The phone the account gave, shown masked until the field is used (Figma W11.2 "+91 98••• ••210").
   const [phoneOpen, setPhoneOpen] = useState(false);
+  // Pay: the discount code's box, behind "Have a discount code?".
+  const [codeOpen, setCodeOpen] = useState(false);
   const [touched, setTouched] = useState({});
   const [serverErrors, setServerErrors] = useState({});
   const [phase, setPhase] = useState("idle");
@@ -849,6 +858,7 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   // A discount code, on a ticket that costs something (and only from a server that has them).
   const showCode = Boolean(ticketing) && (chosen ? !chosen.isFree : anyPaid(ticketing));
   const code = useDiscountCode({
+    initial: params.get("code"),
     eventId,
     ticketTypeId: chosen?.id ?? null,
     ticketKey: keyFor(linked, linkedKey, chosen?.id ?? null),
@@ -1281,7 +1291,10 @@ function Flow({ event, club, info, onDone, earlier = null }) {
 
   const onPay = step.id === "pay";
   const firstShown = signInStep ? 1 : 0;
-  const title = onPay ? (total === null ? "Pay" : total > 0 ? `Pay ${rupees(total)}` : "Confirm your ticket") : step.title;
+  // Figma W11.3: "Pay ₹299" — what the order comes to before a code (Q45); the button says what is paid.
+  const subtotal = fee === null ? null : fee + addOns;
+  const title = onPay ? (subtotal === null ? "Pay" : total > 0 ? `Pay ${rupees(subtotal)}` : "Confirm your ticket") : step.title;
+  const cancelUntil = event.paid_self_cancel ? cancelDay(event.paid_self_cancel_until) : null;
   const reviews = approvalNote(confirmerClub);
   const ledes = {
     signin: "So we can send your ticket. No password — we email you a code.",
@@ -1301,9 +1314,6 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   // A problem said on a step that has since gone (Pay, once the club reviews registrations) is said on the last one.
   const problemStep = problem && steps.some((s) => s.id === problem.step) ? problem.step : steps[lastIndex].id;
   const problemHere = problem && problemStep === step.id;
-  // Back, except to the sign-in a signed-in person is already past.
-  const prev = steps[index - 1];
-  const canBack = Boolean(prev) && !(prev.id === "signin" && accountEmail);
   const sponsorBox = Boolean(event.has_sponsors);
   // The account's phone, masked until the field is used (Figma W11.2).
   const phoneShown = !phoneOpen && accountPhone && values.phone === accountPhone ? maskPhone(values.phone) : values.phone;
@@ -1530,6 +1540,7 @@ function Flow({ event, club, info, onDone, earlier = null }) {
                   {Object.entries(METHODS).map(([id, m]) => (
                     <label key={id} className={`rg-method${method === id ? " is-on" : ""}`}>
                       <input type="radio" name="method" value={id} checked={method === id} onChange={() => setMethod(id)} />
+                      <span className="rg-method-dot" aria-hidden="true" />
                       <span className="rg-method-text">
                         <strong>{m.label}</strong>
                         <span>{m.sub}</span>
@@ -1538,7 +1549,18 @@ function Flow({ event, club, info, onDone, earlier = null }) {
                   ))}
                 </div>
               ) : null}
-              {showCode ? <DiscountCodeField code={code} error={serverErrors.discount_code || null} onChanged={() => changed("discount_code")} /> : null}
+              {/* A code: offered behind a link; once applied it is on the card ("Code EARLYGDG −₹100"). */}
+              {showCode && !applied ? (
+                codeOpen || code.text || serverErrors.discount_code ? (
+                  <DiscountCodeField code={code} error={serverErrors.discount_code || null} onChanged={() => changed("discount_code")} />
+                ) : (
+                  <p className="rg-codelink">
+                    <button type="button" className="rg-textbtn" onClick={() => setCodeOpen(true)}>
+                      Have a discount code?
+                    </button>
+                  </p>
+                )
+              ) : null}
             </div>
           ) : null}
 
@@ -1581,13 +1603,7 @@ function Flow({ event, club, info, onDone, earlier = null }) {
 
           <div className="rg-bar">
             <div className="rg-bar-in">
-              {canBack ? (
-                <button type="button" className="rg-bar-back" onClick={back} disabled={busyNow}>
-                  <Icon name="arrowLeft" size={18} />
-                  <span className="rg-bar-back-text">Back</span>
-                  <span className="dc-sr"> to {prev.title.toLowerCase()}</span>
-                </button>
-              ) : null}
+              {/* No Back button (Figma W11): the stepper's done steps, and the browser's back, go back. */}
               <p className={`rg-bar-total${registers ? " is-review" : ""}`}>
                 {/* Under review, nothing is paid now: what the ticket costs, once the club confirms. */}
                 <span>{approval ? "Price" : "Total"}</span>
@@ -1606,7 +1622,17 @@ function Flow({ event, club, info, onDone, earlier = null }) {
             </div>
           </div>
           {step.id === "details" && sponsorBox ? <p className="rg-after">Sponsors only get your details if you tick the box. You can change this later in Settings.</p> : null}
-          {onPay && total !== 0 ? <p className="rg-after">Payments are handled by Razorpay. We never see your card or UPI PIN.</p> : null}
+          {onPay && total !== 0 ? (
+            <p className="rg-after">
+              Payments are handled by Razorpay. We never see your card or UPI PIN.
+              {cancelUntil ? (
+                <>
+                  {" "}
+                  Free cancellation until {cancelUntil} — <Link href="/refund-policy">refund policy</Link>.
+                </>
+              ) : null}
+            </p>
+          ) : null}
           <p className="dc-sr" role="status">
             {busyNow ? busyLabel : ""}
           </p>

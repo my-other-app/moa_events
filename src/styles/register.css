@@ -2900,3 +2900,134 @@
   position: relative;
   top: 1px;
 }
+
+/* ---------- W11.3 Pay: Figma's Radio Cards, and the order on the card ---------- */
+.dc-scope .rg .rg-pay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rg-gap);
+}
+.dc-scope .rg .rg-methods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rg-gap);
+}
+.dc-scope .rg .rg-method {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--dc-line);
+  border-radius: 12px;
+  background: var(--dc-bg);
+  cursor: pointer;
+}
+.dc-scope .rg .rg-method.is-on {
+  border: 2px solid var(--border-primary);
+  background: var(--rg-pick, #fdffd6);
+}
+.dc-scope .rg .rg-method input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.dc-scope .rg .rg-method-dot {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--dc-field-line);
+  border-radius: 999px;
+  background: var(--dc-bg);
+}
+.dc-scope .rg .rg-method.is-on .rg-method-dot {
+  border: 6px solid var(--dc-ink);
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-method.is-on .rg-method-dot {
+  border-color: var(--dc-accent);
+}
+.dc-scope .rg .rg-method input:focus-visible + .rg-method-dot {
+  outline: 2px solid var(--dc-ink);
+  outline-offset: 2px;
+}
+.dc-scope .rg .rg-method-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dc-scope .rg .rg-method-text strong {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+  color: var(--dc-ink);
+}
+.dc-scope .rg .rg-method-text span {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-text);
+}
+.dc-scope .rg .rg-after a {
+  color: inherit;
+}
+
+/* The card's order (W11.3): 14/21 lines 8 apart, the total 14/600, 12 under the head; nothing else on it. */
+.dc-scope .rg .rg-sum.is-listed .rg-sum-body {
+  display: block;
+  margin-top: 12px;
+  padding: 0;
+}
+.dc-scope .rg .rg-lines li .rg-line-amount {
+  font-weight: 400;
+}
+.dc-scope .rg .rg-sum-toggle,
+.dc-scope .rg .rg-included,
+.dc-scope .rg .rg-sum-seats {
+  display: none;
+}
+.dc-scope .rg .rg-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+.dc-scope .rg .rg-lines ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.dc-scope .rg .rg-lines li,
+.dc-scope .rg .rg-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: var(--dc-ink);
+}
+.dc-scope .rg .rg-total,
+.dc-scope .rg .rg-total strong {
+  font-family: var(--dc-font);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.dc-scope .rg .rg-lines .is-discount .rg-line-amount {
+  color: var(--vf-good-ink, #166534);
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-method.is-on {
+  background: #262a1b; /* Figma's dark Radio Card, selected */
+}
+.dc-scope .rg .rg-total span {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dc-ink);
+}

@@ -707,8 +707,9 @@ export function applyStockRefusal(items, picks, { itemId, variantId = null, avai
  * off it (`discount`: {code, amount}, a negative line), and every add-on picked.
  */
 export function orderLines({ fee, items = [], picks = {}, ticket = null, discount = null }) {
-  const lines = [ticket ? { id: "ticket", label: "Ticket", sub: ticket, amount: fee } : { id: "ticket", label: "Ticket", amount: fee }];
-  if (discount && Number(discount.amount) > 0) lines.push({ id: "discount", label: "Discount", sub: discount.code, amount: -Number(discount.amount) });
+  // Figma W11.3: "Student ticket ₹299", "Code EARLYGDG −₹100".
+  const lines = [ticket ? { id: "ticket", label: /ticket$/i.test(ticket) ? ticket : `${ticket} ticket`, amount: fee } : { id: "ticket", label: "Ticket", amount: fee }];
+  if (discount && Number(discount.amount) > 0) lines.push({ id: "discount", label: `Code ${discount.code}`, amount: -Number(discount.amount) });
   for (const item of items) {
     const p = picks[item.id];
     if (!p || !p.qty) continue;

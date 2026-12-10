@@ -45,7 +45,7 @@ export function Lines({ lines, total }) {
         ))}
       </ul>
       <p className="rg-total">
-        <span>Total</span>
+        <span>Total (incl. GST)</span>
         <strong>{total === null ? "—" : total > 0 ? rupees(total) : "Free"}</strong>
       </p>
     </div>
@@ -68,7 +68,9 @@ export function Summary({ event, club, lines = null, total = null, picked = fals
   // The card's last line (Figma W11): what it costs, or the ticket and its price.
   const ticketLine = hasOrder ? lines.find((l) => l.amount === null || l.amount >= 0) : null;
   const price = total === null ? (hasOrder ? "Paid" : null) : total > 0 ? rupees(total) : "Free";
-  const priceLine = ticketLine && ticketLine.label !== "Ticket" && price ? `${ticketLine.label} · ${price}` : price;
+  // A named ticket: its own price ("Student ticket · ₹299", Figma W11.3); the lines under it say the rest.
+  const priceLine =
+    ticketLine && ticketLine.label !== "Ticket" ? `${ticketLine.label} · ${ticketLine.amount === null ? "Paid" : ticketLine.amount > 0 ? rupees(ticketLine.amount) : "Free"}` : price;
   // Only a paid order, or one with more than a ticket, lists its lines on the card.
   const listed = hasOrder && (lines.length > 1 || (total ?? 1) > 0);
 

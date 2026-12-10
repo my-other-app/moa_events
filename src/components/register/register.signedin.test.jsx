@@ -383,8 +383,8 @@ describe("registering signed out, with sign-in on", () => {
     fireEvent.change(field(/^Full name/), { target: { value: "Asha R" } });
     fireEvent.change(field(/^Email/), { target: { value: "old@example.org" } });
 
-    // Back from the details to the sign-in step, then Google.
-    fireEvent.click(screen.getByRole("button", { name: /^Back/ }));
+    // Back from the details to the sign-in step (its done step in the stepper), then Google.
+    fireEvent.click(screen.getByRole("button", { name: /^Sign in.*go back/ }));
     expect(await heading(/Sign in to register/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
     const sheet = await screen.findByRole("dialog", { name: "Sign in to register" });

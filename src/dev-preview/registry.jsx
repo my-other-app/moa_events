@@ -53,6 +53,14 @@ export const PREVIEWS = {
     const draft = { answers: { first_hackathon: "No — this is my first", build: "Something that helps my college bus timings…" } };
     return <RegisterPreview event={registerEvent(page.event, { sponsors: [{}] })} club={registerClub(page.club)} draft={draft} />;
   },
+  // W11.3 Pay (344:52494…): Meera signed in, the Student ticket from the event page, a promo link's code
+  // (captured at ?step=pay&ticket_type=21&code=EARLYGDG, e2e/tools/frames.txt).
+  // Figma's card names GDG Cloud Trivandrum as the club to message (its sample copy), so the fixture does too.
+  "w11-3": () => {
+    const page = parseEventPage(flutterForwardKochi());
+    const club = registerClub(parseEventPage(geminiHackathon()).club);
+    return <RegisterPreview event={registerEvent(page.event, page)} club={club} />;
+  },
   "w10-01": eventPage(geminiHackathon()),
   // W10.03 Sold out: every seat taken, 38 in line (the waitlist numbers come from the tickets, read in the browser).
   "w10-03": eventPage(geminiHackathon({ going: 475, seats_left: 0, interests: [] }), null),

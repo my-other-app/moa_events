@@ -143,6 +143,12 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 
+// The code field sits behind "Have a discount code?" (Figma W11.3).
+function openCode() {
+  const link = screen.queryByRole("button", { name: "Have a discount code?" });
+  if (link) fireEvent.click(link);
+}
+
 describe("choosing a ticket", () => {
   it("asks which ticket first, each with its price and what's left, then sends the one chosen and shows it on the ticket", async () => {
     eventsApi.registerForEvent.mockResolvedValue({
@@ -179,7 +185,7 @@ describe("choosing a ticket", () => {
     await toLast();
     // No review page (Figma W11.3): the event's card names the ticket and its price.
     const summary = screen.getByRole("complementary", { name: "Your registration" });
-    expect(within(summary).getByText("VIP", { selector: ".rg-line-sub" })).toBeInTheDocument();
+    expect(within(summary).getByText("VIP ticket")).toBeInTheDocument();
     expect(within(summary).getAllByText("₹499").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Pay ₹499 with UPI" })).toBeInTheDocument();
     go();
@@ -245,12 +251,14 @@ describe("choosing a ticket", () => {
     fillDetails();
     await toLast();
     expect(screen.getByTestId("where").textContent).toContain(`ticket_type=16&ticket_key=${KEY}`);
+    openCode();
     fireEvent.change(field(/^Discount code/), { target: { value: "crew10" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     await waitFor(() =>
       expect(ticketingApi.checkCode).toHaveBeenCalledWith("123", { code: "crew10", ticketTypeId: 16, email: "asha@example.org", phone: "98765 43210", ticketKey: KEY }),
     );
-    expect(await screen.findByText("applied", { exact: false })).toBeInTheDocument();
+    // Applied, the code is a line on the card (Figma W11.3), and its field goes.
+    expect(await screen.findByText(/^Code /)).toBeInTheDocument();
     go();
     await waitFor(() => expect(eventsApi.registerForEvent).toHaveBeenCalled());
     expect(eventsApi.registerForEvent.mock.calls[0][1]).toMatchObject({ ticket_type_id: 16, ticket_key: KEY, discount_code: "CREW10" });
@@ -319,9 +327,11 @@ describe("a discount code", () => {
     });
     await toReview(paid, { ticketing: ONE });
     expect(screen.getByRole("button", { name: "Pay ₹199 with UPI" })).toBeInTheDocument();
+    openCode();
     fireEvent.change(field(/^Discount code/), { target: { value: "early20" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(await screen.findByText("applied", { exact: false })).toBeInTheDocument();
+    // Applied, the code is a line on the card (Figma W11.3), and its field goes.
+    expect(await screen.findByText(/^Code /)).toBeInTheDocument();
     expect(ticketingApi.checkCode).toHaveBeenCalledWith("123", { code: "early20", ticketTypeId: 12, email: "asha@example.org", phone: "98765 43210" });
     // The order's lines are on the event's card (Figma W11.3), the code's share among them.
     const order = screen.getByRole("complementary", { name: "Your registration" });
@@ -342,6 +352,7 @@ describe("a discount code", () => {
   it("says why a code won't do, under the field, and Enter never sends the form", async () => {
     ticketingApi.checkCode.mockRejectedValue(apiFailure({ response: { status: 409, data: { error_code: "DISCOUNT_CODE_EXPIRED" } } }));
     await toReview(paid, { ticketing: ONE });
+    openCode();
     fireEvent.change(field(/^Discount code/), { target: { value: "OLD" } });
     fireEvent.keyDown(field(/^Discount code/), { key: "Enter" });
     expect(await screen.findByText("That code has expired.")).toBeInTheDocument();
@@ -353,6 +364,7 @@ describe("a discount code", () => {
     ticketingApi.checkCode.mockResolvedValue({ code: "LAST1", ticket_type_id: 12, price: 199, discount: 50, amount: 149, free: false });
     eventsApi.registerForEvent.mockRejectedValue(refuse(409, "No uses left", "DISCOUNT_CODE_USED_UP"));
     await toReview(paid, { ticketing: ONE });
+    openCode();
     fireEvent.change(field(/^Discount code/), { target: { value: "last1" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByRole("button", { name: "Pay ₹149 with UPI" })).toBeInTheDocument();

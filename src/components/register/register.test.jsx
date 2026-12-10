@@ -428,7 +428,8 @@ describe("checking what was typed", () => {
     fillDetails({ name: "Meera Pillai" });
     fireEvent.change(field(/^College or organisation/), { target: { value: "COEP" } });
     await toLast();
-    fireEvent.click(screen.getByRole("button", { name: /^Back/ }));
+    // No Back button (Figma W11): the stepper's done step goes back.
+    fireEvent.click(screen.getByRole("button", { name: /^Details.*go back/ }));
     await heading(/Your details/);
     expect(field(/^Full name/)).toHaveValue("Meera Pillai");
     expect(field(/^College or organisation/)).toHaveValue("COEP");

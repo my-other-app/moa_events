@@ -47,8 +47,8 @@ describe("the payload", () => {
 describe("the order", () => {
   it("names the ticket and takes the code off as its own line", () => {
     expect(orderLines({ fee: 199, ticket: "Early bird", discount: { code: "EARLY20", amount: 39.8 } })).toEqual([
-      { id: "ticket", label: "Ticket", sub: "Early bird", amount: 199 },
-      { id: "discount", label: "Discount", sub: "EARLY20", amount: -39.8 },
+      { id: "ticket", label: "Early bird ticket", amount: 199 },
+      { id: "discount", label: "Code EARLY20", amount: -39.8 },
     ]);
     expect(orderLines({ fee: 199, discount: { code: "NONE", amount: 0 } })).toEqual([{ id: "ticket", label: "Ticket", amount: 199 }]);
   });

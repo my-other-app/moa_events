@@ -57,6 +57,8 @@ export function registerEvent(e, page = null) {
     url: e.url,
     // Why a cancelled event was called off, for the page that says so.
     ...(e.cancellation ? { cancellation: e.cancellation } : {}),
+    // "Free cancellation until …" on the Pay step (W11.3).
+    ...(e.paid_self_cancel ? { paid_self_cancel: true, paid_self_cancel_until: e.paid_self_cancel_until || null } : {}),
     // The club reviews every registration: the form's goes in under review (until its own read of the event says otherwise).
     ...(e.requires_approval ? { requires_approval: true } : {}),
     // How many applied there (newer APIs): its summary then says no seats left (seatsLeft).

@@ -134,3 +134,5 @@ W11.1-834 both cut:678,738 # Q41 (owner 11 Dec): "Continue as guest" under the s
 W11.1-834 both 0,758,834,1563 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
 W11.1-390 both cut:638,692 # Q41 (owner 11 Dec): "Continue as guest" under the sign-in card; Figma draws none
 W11.1-390 dark 0,1703,390,1704 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1703.6)
+W11.3-834 both 0,890,834,1717 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W11.3-390 dark 0,1838,390,1839 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row

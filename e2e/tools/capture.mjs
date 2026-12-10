@@ -13,6 +13,8 @@ const now = process.env.PX_NOW || "2026-12-14T09:00:00+05:30";
 const clocks = { "w10-06": "2026-12-14T15:00:00+05:30" };
 // A field the frame draws focused (its dark border and halo).
 const focus = { "w11-2": "#rg-f-q_build" };
+// A state whose page settles after a timed check (W11.3: the link's discount code is checked 0.9 s in).
+const settle = { "w11-3": 1500 };
 const cache = `${homedir()}/Library/Caches/ms-playwright`;
 const shell = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")).sort().pop();
 const exe = `${cache}/${shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
@@ -22,7 +24,9 @@ const stubs = JSON.parse(readFileSync(new URL("./api-stubs.json", import.meta.ur
 const browser = await chromium.launch({ executablePath: exe, args: ["--font-render-hinting=none", "--hide-scrollbars"] });
 try {
   for (const job of jobs) {
-    const [name, preview, width, only] = job.split(":");
+    // A preview may carry its own address ("w11-3?step=pay&…"): the stubs and the maps below go by its name.
+    const [name, address, width, only] = job.split(":");
+    const preview = address.split("?")[0];
     for (const theme of only ? [only] : ["light", "dark"]) {
       const ctx = await browser.newContext({ timezoneId: "Asia/Kolkata", viewport: { width: +width, height: +width < 600 ? 842 : 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
       const page = await ctx.newPage();
@@ -41,9 +45,10 @@ try {
       const band = existsSync(own) ? own : new URL(`../../public/dev-preview/band-${width}-${theme}.png`, import.meta.url).pathname;
       if (existsSync(band)) await page.route(/poster-lime-45\.svg/, (r) => r.fulfill({ contentType: "image/png", body: readFileSync(band) }));
       await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
-      await page.goto(`${base}/dev-preview/${preview}`, { waitUntil: "networkidle", timeout: 120000 });
+      await page.goto(`${base}/dev-preview/${address}`, { waitUntil: "networkidle", timeout: 120000 });
       await page.evaluate(() => document.fonts.ready);
       await page.addStyleTag({ content: "nextjs-portal{display:none!important} *{caret-color:transparent!important}" });
+      if (settle[preview]) await page.waitForTimeout(settle[preview]);
       if (focus[preview]) await page.evaluate((sel) => (document.querySelector(sel)?.focus({ preventScroll: true }), window.scrollTo(0, 0)), focus[preview]);
       // QUALITY_BAR_PIXEL §5: a page shorter than its frame is drawn in a window as tall as the frame, so its
       // min-height:100vh layout puts the footer at the frame's bottom as Figma does; anything still short is padded

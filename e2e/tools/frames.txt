@@ -35,3 +35,6 @@ W10.09 w10-09 390
 W11.1 w11-1 1440
 W11.1 w11-1 834
 W11.1 w11-1 390
+W11.3 w11-3?step=pay&ticket_type=21&code=EARLYGDG 1440
+W11.3 w11-3?step=pay&ticket_type=21&code=EARLYGDG 834
+W11.3 w11-3?step=pay&ticket_type=21&code=EARLYGDG 390

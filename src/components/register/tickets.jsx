@@ -225,8 +225,9 @@ const AUTO_CHECK_MS = 900;
  * `ticketKey`: a hidden ticket's key (its link's); `offerToken`: the claim
  * link's, for the ticket its offer is for. Either only for that ticket.
  */
-export function useDiscountCode({ eventId, ticketTypeId = null, email = null, phone = null, ticketKey = null, offerToken = null }) {
-  const [text, setTextState] = useState("");
+export function useDiscountCode({ eventId, ticketTypeId = null, email = null, phone = null, ticketKey = null, offerToken = null, initial = null }) {
+  // A link's code (`?code=`, a club's promo link): typed in for them, and checked as typing would be.
+  const [text, setTextState] = useState(() => (typeof initial === "string" ? initial.trim().slice(0, 40) : ""));
   const [applied, setApplied] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
