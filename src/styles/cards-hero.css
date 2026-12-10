@@ -1308,6 +1308,11 @@
     line-height: 20px;
     color: var(--dc-muted);
   }
+  /* The events list's frame (W2.1 390) sets the name's glyphs 1px lower in its 19px lines; the event page's rails don't. */
+  .ev .dc-evcard--list .dc-evcard-title {
+    position: relative;
+    top: 1px;
+  }
   .dc-evcard--list .dc-evcard-title {
     font-family: var(--dc-font);
     font-size: 15px;

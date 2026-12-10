@@ -32,6 +32,16 @@ export const PREVIEWS = {
       </SitePage>
     );
   },
+  // Figma's phone frame (W2.1 390) draws five of the six.
+  "w2-1-phone": () => {
+    const state = eventsPageState(new URLSearchParams(""));
+    const page = { ...EVENTS_PAGE, items: EVENTS_PAGE.items.slice(0, 5) };
+    return (
+      <SitePage>
+        <EventsView state={state} page={parseEventsPage(page)} heading={eventsHead(state, {}).heading} />
+      </SitePage>
+    );
+  },
   "w11-2": () => {
     const page = parseEventPage(geminiHackathon());
     return <Register event={registerEvent(page.event)} club={registerClub(page.club)} />;

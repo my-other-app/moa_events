@@ -147,7 +147,8 @@ export function EventCard({ event, headingLevel = 3, variant = "card", showClub 
           ) : null}
           {place || distance ? (
             <p className="dc-evcard-where">
-              <Icon name={event.is_online ? "monitor" : "pin"} size={14} />
+              {/* Figma draws the pin for online events too (owner Q23, 9 Dec). */}
+              <Icon name="pin" size={14} />
               {place ? <span>{place}</span> : null}
               {distance ? <span className="dc-evcard-dist">{place ? `· ${distance}` : distance}</span> : null}
             </p>

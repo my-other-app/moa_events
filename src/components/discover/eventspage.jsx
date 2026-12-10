@@ -27,10 +27,10 @@ import { Crumbs } from "./chrome";
 /** The category chips, as links: each a page of its own (src/seo/listings.js keeps one alone in search results). */
 /** Figma W2.1's one chip row continues with the types (Hackathons, Workshops, Meetups): no "All", no counts. */
 function CategoryChips({ categories, filters, hrefFor }) {
-  return categories.map((c) => {
+  return categories.map((c, i) => {
     const on = filters.category === String(c.id);
     return (
-      <FilterLink key={`cat-${c.id}`} className={`dc-chipbtn${on ? " is-on" : ""}`} href={hrefFor({ category: on ? "" : String(c.id) })} current={on}>
+      <FilterLink key={`cat-${c.id}`} className={`dc-chipbtn${on ? " is-on" : ""}${i ? " ev-chip-more" : ""}`} href={hrefFor({ category: on ? "" : String(c.id) })} current={on}>
         {on ? <Icon name="check" size={14} /> : null}
         {c.name}
       </FilterLink>
@@ -38,25 +38,27 @@ function CategoryChips({ categories, filters, hrefFor }) {
   });
 }
 
+// The last field: also on a phone. Figma's phone (W2.1 390) shows only This weekend, Free, Online and the first type;
+// the rest are in "Filters" there (a chip that is on always shows).
 const QUICK = [
-  ["when", "today", "Today"],
-  ["when", "this_weekend", "This weekend"],
-  ["when", "this_week", "This week"],
-  ["when", "this_month", "This month"],
-  ["price", "free", "Free"],
-  ["price", "paid", "Paid"],
-  ["type", "online", "Online"],
+  ["when", "today", "Today", false],
+  ["when", "this_weekend", "This weekend", true],
+  ["when", "this_week", "This week", false],
+  ["when", "this_month", "This month", false],
+  ["price", "free", "Free", true],
+  ["price", "paid", "Paid", false],
+  ["type", "online", "Online", true],
 ];
 
 function QuickChips({ filters, hrefFor, calendar, children = null }) {
   const shown = calendar ? QUICK.filter(([k]) => k !== "when") : QUICK;
   return (
     <div className="dc-chiprow dc-quick ev-chips" role="group" aria-label="Quick filters">
-      {shown.map(([k, v, label]) => {
+      {shown.map(([k, v, label, phone]) => {
         const on = filters[k] === v;
         const patch = { [k]: on ? "" : v, ...(k === "when" ? { from: "", to: "" } : {}) };
         return (
-          <FilterLink key={`${k}-${v}`} className={`dc-chipbtn${on ? " is-on" : ""}`} href={hrefFor(patch)} current={on}>
+          <FilterLink key={`${k}-${v}`} className={`dc-chipbtn${on ? " is-on" : ""}${phone ? "" : " ev-chip-more"}`} href={hrefFor(patch)} current={on}>
             {on ? <Icon name="check" size={14} /> : null}
             {label}
           </FilterLink>

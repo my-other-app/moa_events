@@ -45,7 +45,13 @@ export function SortSelect({ value, options, onChange, hint = "", icon = true })
       <span className="dc-sort-text" aria-hidden="true">
         Sort: <strong>{word}</strong>
       </span>
-      <Icon name="chevronDown" size={16} className="dc-sort-caret" />
+      {icon ? (
+        <Icon name="chevronDown" size={16} className="dc-sort-caret" />
+      ) : (
+        <span className="dc-sort-tri" aria-hidden="true">
+          ▾
+        </span>
+      )}
       <select aria-label="Sort by" aria-describedby={hint ? hintId : undefined} value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map(([v, text, disabled]) => (
           <option key={v} value={v} disabled={disabled || undefined}>
