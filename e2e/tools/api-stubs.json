@@ -122,5 +122,86 @@
     "viewer_waitlist": []
    }
   }
+ ],
+ "w1-1": [
+  {
+   "match": "/api/near",
+   "json": {
+    "where": {
+     "city": "Thiruvananthapuram",
+     "region": "Kerala",
+     "lat": 8.5241,
+     "lng": 76.9366,
+     "source": "ip"
+    },
+    "near": [
+     {
+      "id": 501,
+      "slug": "build-with-ai-gemini-hackathon",
+      "name": "Build with AI: Gemini Hackathon",
+      "poster": "/dev-preview/poster-lime.svg",
+      "starts_at": "2026-12-20T09:00:00+05:30",
+      "location_name": "Technopark Phase 3, Thiruvananthapuram",
+      "is_online": false,
+      "has_fee": false,
+      "fee": null,
+      "club": {
+       "id": 7,
+       "name": "GDG Cloud Trivandrum",
+       "slug": "gdg-cloud-trivandrum",
+       "logo": null
+      },
+      "going": 0,
+      "capacity": 0,
+      "status": "upcoming",
+      "url": "https://myotherapp.in/events/build-with-ai-gemini-hackathon"
+     },
+     {
+      "id": 502,
+      "slug": "intro-to-rust-hands-on-workshop",
+      "name": "Intro to Rust — hands-on workshop",
+      "poster": "/dev-preview/poster-lime.svg",
+      "starts_at": "2026-12-16T17:30:00+05:30",
+      "location_name": null,
+      "is_online": true,
+      "has_fee": false,
+      "fee": null,
+      "club": {
+       "id": 9,
+       "name": "Campus Coders",
+       "slug": "campus-coders",
+       "logo": null
+      },
+      "going": 0,
+      "capacity": 0,
+      "status": "upcoming",
+      "url": "https://myotherapp.in/events/intro-to-rust-hands-on-workshop"
+     },
+     {
+      "id": 503,
+      "slug": "flutter-forward-kochi",
+      "name": "Flutter Forward Kochi",
+      "poster": "/dev-preview/poster-lime.svg",
+      "starts_at": "2027-01-09T10:00:00+05:30",
+      "location_name": "Infopark, Kochi",
+      "is_online": false,
+      "has_fee": false,
+      "fee": null,
+      "club": {
+       "id": 8,
+       "name": "Kochi Devs Collective",
+       "slug": "kochi-devs-collective",
+       "logo": null
+      },
+      "going": 0,
+      "capacity": 0,
+      "status": "upcoming",
+      "url": "https://myotherapp.in/events/flutter-forward-kochi"
+     }
+    ],
+    "clubs": [],
+    "clubs_more": []
+   }
+  }
  ]
 }

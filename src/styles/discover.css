@@ -876,6 +876,19 @@
 .dc-where-change:hover {
   background: var(--dc-link-soft);
 }
+/* Figma Hero Search: a pin, the place, then "· Change" in the link colour, 6 apart, no button padding. */
+.dc-where--plain .dc-where-label {
+  line-height: 20px;
+}
+.dc-scope .dc-where--plain .dc-where-change {
+  padding: 0;
+  line-height: 20px;
+  color: var(--dc-link-text);
+}
+.dc-where--plain .dc-where-change:hover {
+  background: none;
+  text-decoration: underline;
+}
 .dc-where-pop {
   position: absolute;
   top: calc(100% + 8px);
@@ -2383,7 +2396,8 @@ a.dc-store:active {
   margin-bottom: 6px;
   font-size: 13px;
   font-weight: 700;
-  line-height: 1.3;
+  /* 13 × 1.3, rounded to a whole pixel as Figma lays it out. */
+  line-height: 17px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--hm-teal, var(--dc-link-text));
@@ -2541,7 +2555,7 @@ a.dc-store:active {
 .hm-city-name {
   font-family: var(--dc-display);
   font-size: 26px;
-  line-height: 1.02;
+  line-height: 27px; /* 26 × 1.02, Figma's whole pixel */
   letter-spacing: 0.01em;
   color: var(--dc-ink);
   overflow-wrap: anywhere;
@@ -2582,7 +2596,7 @@ a.dc-store:active {
   font-family: var(--dc-display);
   font-weight: 400;
   font-size: 26px;
-  line-height: 1.02;
+  line-height: 27px; /* 26 × 1.02, Figma's whole pixel */
   letter-spacing: 0.01em;
   color: var(--dc-ink);
 }
@@ -2595,14 +2609,11 @@ a.dc-store:active {
 /* The ink band for clubs. */
 .hm-org {
   padding: 48px 0;
-  background: #111827;
-  box-shadow: 0 0 0 100vmax #111827;
+  /* Figma's ink band: #111827, a raised #242a28 in dark. */
+  background: var(--dc-hero);
+  box-shadow: 0 0 0 100vmax var(--dc-hero);
   clip-path: inset(0 -100vmax);
-  color: #d1d5db;
-}
-:root[data-theme="dark"] .dc-page:has([data-dark]) .hm-org {
-  background: #0b0e0d;
-  box-shadow: 0 0 0 100vmax #0b0e0d;
+  color: var(--text-on-secondary-muted);
 }
 @media (min-width: 1024px) {
   .hm-org {
@@ -2628,7 +2639,7 @@ a.dc-store:active {
   font-size: 30px;
   line-height: 1;
   letter-spacing: 0.02em;
-  color: #ffffff;
+  color: var(--text-on-secondary);
 }
 @media (min-width: 1024px) {
   .hm-org h2 {
@@ -2664,10 +2675,11 @@ a.dc-store:active {
 }
 
 /* Good to know: each question opens in place. */
-.hm-faq {
-  border-top: 1px solid var(--dc-line);
-}
+/* Figma FAQ Item (45:237): a rule under each row only; 20 above and below; the question
+   Body/Base Strong (15 bold, a 20 line) beside a 20px chevron; the answer 10 under it,
+   Body/Base (15, a 23 line). Collapsed 61, the open first one 94 on a desk. */
 .hm-faq details {
+  padding: 20px 0;
   border-bottom: 1px solid var(--dc-line);
 }
 .hm-faq summary {
@@ -2675,9 +2687,9 @@ a.dc-store:active {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
   color: var(--dc-ink);
   cursor: pointer;
   list-style: none;
@@ -2687,23 +2699,20 @@ a.dc-store:active {
 }
 .hm-faq summary svg {
   flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
   transition: transform 0.15s ease;
 }
 .hm-faq details[open] summary svg {
   transform: rotate(180deg);
 }
 .hm-faq details p {
-  max-width: 760px;
-  padding-bottom: 20px;
+  margin-top: 10px;
   font-size: 15px;
+  line-height: 23px;
   color: var(--dc-text);
 }
 
-/* The app band keeps its ink in the dark (its --dc-primary turns light there). */
-:root[data-theme="dark"] .dc-page:has([data-dark]) .hm .dc-band {
-  background: var(--dc-subtle);
-  border: 1px solid var(--dc-line);
-}
 .hm .dc-band {
   margin: 48px 0 64px;
 }
@@ -3045,11 +3054,15 @@ a.dc-store:active {
   }
   .hm .dc-hero2-title {
     font-size: 104px;
-    line-height: 88px;
+    /* 104 × 0.88, rounded to a whole pixel as Figma lays it out (two lines, 184). */
+    line-height: 92px;
+    /* Display/Hero tracking, 0.5%. */
+    letter-spacing: 0.52px;
   }
 }
-/* The fan (G57) keeps to the frame's 356 art column on a desk, as tall as the copy;
-   phone and tablet frames have no art, so it is left out there (the same events are just below). */
+/* The art (Figma Poster 44:620): the next event's poster, 300×375 at the right of the 356 column,
+   centred on the copy; its type on a tag 15 in from the left and bottom (white, 2px ink border,
+   Bebas 18). Phone and tablet frames have no art. */
 @media (max-width: 959px) {
   .hm .dc-hero2-visual {
     display: none;
@@ -3057,15 +3070,70 @@ a.dc-store:active {
 }
 @media (min-width: 960px) {
   .hm .dc-hero2-visual {
-    --fan-w: 176px;
-    --fan-x: 96px;
-    min-height: 453px;
+    display: flex;
+    justify-content: flex-end;
+    min-height: 0;
   }
-  .hm .dc-hero2-sun {
-    width: 340px;
-  }
-  .hm .dc-hero2-dots {
-    right: 0;
+}
+.hm-art {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 300px;
+  height: 375px;
+  overflow: hidden;
+  background: var(--dc-accent);
+}
+.hm-art .dc-poster-img,
+.hm-art .dc-cover {
+  object-fit: cover;
+}
+.hm-art .dc-poster > .dc-poster-bg {
+  display: none;
+}
+.hm-art .dc-cover {
+  position: absolute;
+  inset: 0;
+}
+.hm-art-tag {
+  position: absolute;
+  z-index: 2;
+  left: 15px;
+  bottom: 15px;
+  padding: 6px 10px 4px;
+  /* The poster's ink: #111827, #242a28 in dark. */
+  border: 2px solid var(--dc-hero);
+  background: var(--dc-bg);
+  font-family: var(--dc-display);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--dc-ink);
+}
+/* "Near me" on (Chip Button, Selected): lime, an ink border and a tick. */
+.hm .hm-chip--sm {
+  gap: 6px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.hm .hm-chip.is-on {
+  border-color: var(--dc-ink);
+  background: var(--dc-accent);
+  color: var(--dc-on-accent, var(--dc-ink));
+}
+.hm .hm-chip.is-on svg {
+  flex: 0 0 auto;
+}
+/* Browse by type: a size smaller than the other heads (Figma: 30 on a desk, 26 below). */
+.hm #by-type .hm-head h2 {
+  font-size: 26px;
+}
+@media (min-width: 1024px) {
+  .hm #by-type .hm-head h2 {
+    font-size: 30px;
   }
 }
 /* W1.1 types row: Chip Button, 38 tall, 14 apart inside, the count 12 semibold beside the name. */
@@ -3114,13 +3182,13 @@ a.dc-store:active {
 }
 .hm .hm-org .hm-eyebrow {
   margin-bottom: 12px;
-  color: #d1d5db;
+  color: var(--text-on-secondary-muted);
 }
 .hm .hm-org p:not(.hm-eyebrow) {
   margin-top: 12px;
   font-size: 16px;
   line-height: 1.5;
-  color: #fff;
+  color: var(--text-on-secondary);
 }
 .hm .hm-btn {
   padding: 10px 20px 8px;
@@ -3128,15 +3196,60 @@ a.dc-store:active {
   font-size: 20px;
   letter-spacing: 0.04em;
 }
-/* The app band: Figma's CTA Band, ink, 48 all round, radius 16, 96 above the footer. */
+/* The app band: Figma's CTA Band, ink, 48 all round, radius 16, 96 above the footer
+   (the band's own margin; the footer adds none on the home). #111827, #242a28 in dark. */
+.dc-page:has(.hm) .dc-footer {
+  margin-top: 0;
+}
 .hm .dc-band {
   margin: 0 0 96px;
-  background: #111827;
+  background: var(--dc-hero);
+}
+.hm .dc-band h2 {
+  color: var(--text-on-secondary);
 }
 @media (min-width: 768px) {
   .hm .dc-band-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
     padding: 48px;
   }
+}
+/* Its words: Body/Base (15, a 23 line) in #d1d5db (#a4aba6 in dark). */
+.hm .dc-band p {
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--text-on-secondary-muted);
+}
+/* Its Store Buttons (31:59): the download glyph, a #15181a badge with a 14% white hairline,
+   52 tall, 14 / 16 inside, 10 apart; "GET IT ON" Label/Micro (11 bold, 8%), the store 15 bold. */
+.hm .dc-band .dc-stores {
+  gap: 10px;
+}
+.hm .dc-band .dc-store {
+  padding: 0 16px 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #15181a;
+  box-shadow: none;
+  color: #f4f6ef;
+}
+.hm .dc-band a.dc-store:hover {
+  background: #000;
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .hm .dc-band .dc-store {
+  background: #15181a;
+  box-shadow: none;
+}
+.hm .dc-band .dc-store-text small {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  opacity: 1;
+}
+.hm .dc-band .dc-store-text strong {
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 0;
 }
 /* W1.1 phone: a section's head stacks (title, line, then "See all"), and the card rows
    become a list — the week's first two events, every club — as the 390 frame draws them. */

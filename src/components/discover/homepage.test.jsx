@@ -13,6 +13,8 @@ import { HomeView } from "./homepage.jsx";
  * of /api/near once the page is in the browser. The route is tested in
  * src/app/_tests/home-route.test.js, /api/near in near-route.test.js.
  */
+// Starting within the week, whenever the tests run (near you on the home is this week's).
+const soon = () => new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
 const event = (id, over = {}) => ({ id, slug: `event-${id}`, name: `Event ${id}`, starts_at: "2026-10-17T12:30:00Z", status: "upcoming", has_fee: false, going: 3, ...over });
 const club = (id, over = {}) => ({ id, name: `Club ${id}`, slug: `club-${id}`, followers: 120, upcoming_events: 2, interests: ["Robotics"], ...over });
 
@@ -74,7 +76,6 @@ describe("the home page", () => {
     expect(within(screen.getByRole("heading", { name: "From the clubs" }).closest("section")).getByRole("link", { name: "Club 5" })).toHaveAttribute("href", "/clubs/club-5");
     // Near you: placed by nothing here, so nothing shows once the answer is in.
     await waitFor(() => expect(nearFetch).toHaveBeenCalledWith("/api/near", expect.anything()));
-    await waitFor(() => expect(screen.queryByLabelText("Finding events near you")).toBeNull());
     expect(screen.queryByRole("heading", { name: /Happening near/ })).toBeNull();
     expect(screen.queryByText(/km away/)).toBeNull();
   });
@@ -82,18 +83,22 @@ describe("the home page", () => {
   it("fills in the events near the visitor, and the clubs nearest them", async () => {
     answers = {
       where: { city: "Pune", region: "Maharashtra", lat: 18.52, lng: 73.86, source: "ip" },
-      near: [event(8, { distance_km: 2.5, location_name: "COEP" }), event(9)],
+      near: [event(8, { distance_km: 2.5, location_name: "COEP", starts_at: soon() }), event(9, { starts_at: soon() })],
       clubs: [club(7, { distance_km: 1.2 }), club(5, { distance_km: 9 })],
     };
     show();
-    // A skeleton holds the place while it is asked.
-    expect(screen.getByLabelText("Finding events near you")).toHaveAttribute("aria-busy", "true");
+    // The week across India holds the place while it is asked; the same section then turns local.
+    expect(screen.getByRole("heading", { name: "Happening this week" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Happening near Pune" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Happening this week" })).toBeNull();
+    expect(screen.getByText("This week near you")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See all: Happening near Pune" })).toHaveAttribute("href", "/events?sort=distance&near=18.52%2C73.86");
     expect(screen.getByText("· 2.5 km away")).toBeInTheDocument();
     const clubs = screen.getByRole("heading", { name: "Clubs near Pune" }).closest("section");
     expect(within(clubs).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Club 7", "Club 5"]);
-    expect(screen.getByText("Near Pune")).toBeInTheDocument();
+    // The search's place is the city alone, and Near me is on.
+    expect(document.querySelector(".dc-hero2-where .dc-where-label")).toHaveTextContent(/^Pune$/);
+    expect(screen.getByRole("button", { name: "Near me" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("calls only the clubs within 50 km near, and puts the rest further afield", async () => {
@@ -123,7 +128,7 @@ describe("the home page", () => {
   it("with no club within 50 km, keeps the popular clubs and calls nothing near", async () => {
     answers = { where: { city: "Mumbai", lat: 19.08, lng: 72.88, source: "ip" }, near: [], clubs: [club(9, { distance_km: 1150.4 })], clubs_more: [club(10, { distance_km: 1290 })] };
     show();
-    await screen.findByText("Near Mumbai");
+    await waitFor(() => expect(document.querySelector(".dc-hero2-where .dc-where-label")).toHaveTextContent("Mumbai"));
     expect(screen.getByRole("heading", { name: "Popular clubs" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /Clubs near/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Further afield" })).toBeNull();
@@ -132,14 +137,14 @@ describe("the home page", () => {
   it("keeps the popular clubs when none of the nearest has a place", async () => {
     answers = { where: { city: "Pune", lat: 18.52, lng: 73.86, source: "ip" }, near: [], clubs: [club(7)] };
     show();
-    await screen.findByText("Near Pune");
+    await waitFor(() => expect(document.querySelector(".dc-hero2-where .dc-where-label")).toHaveTextContent("Pune"));
     expect(screen.getByRole("heading", { name: "Popular clubs" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /Happening near/ })).toBeNull();
   });
 
   it("asks with the place kept in this browser, and again when a place is shared", async () => {
     localStorage.setItem("moa.where", JSON.stringify({ lat: 18.52, lng: 73.86 }));
-    answers = (url) => (url.includes("lat=") ? { where: { lat: 18.52, lng: 73.86, source: "browser" }, near: [event(1)], clubs: [] } : NOWHERE);
+    answers = (url) => (url.includes("lat=") ? { where: { lat: 18.52, lng: 73.86, source: "browser" }, near: [event(1, { starts_at: soon() })], clubs: [] } : NOWHERE);
     show();
     expect(await screen.findByRole("heading", { name: "Happening near you" })).toBeInTheDocument();
     expect(nearFetch).toHaveBeenCalledTimes(1);
@@ -175,7 +180,7 @@ describe("the home page", () => {
   it("leaves near you out when it can't be had", async () => {
     answers = new TypeError("offline");
     show();
-    await waitFor(() => expect(screen.queryByLabelText("Finding events near you")).toBeNull());
+    await waitFor(() => expect(nearFetch).toHaveBeenCalled());
     expect(screen.queryByRole("heading", { name: /Happening near/ })).toBeNull();
     expect(screen.getByRole("heading", { name: "Popular clubs" })).toBeInTheDocument();
   });
@@ -201,9 +206,8 @@ describe("the home page", () => {
       </MemoryRouter>
     );
     const { html, problems, unmount } = await hydrate(element, { inBrowser: () => localStorage.setItem("moa.where", JSON.stringify({ lat: 18.52, lng: 73.86 })) });
-    // On the server: everything but near you, which is a skeleton.
-    expect(html).toContain("This week");
-    expect(html).toContain('aria-label="Finding events near you"');
+    // On the server: the week across India (near you replaces it in the browser, in the same place).
+    expect(html).toContain("Happening this week");
     expect(html).not.toMatch(/Happening near/);
     expect(problems.filter((p) => /hydrat|did not match|mismatch/i.test(p))).toEqual([]);
     // In the browser, once hydrated: one question, with the kept place.

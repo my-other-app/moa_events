@@ -3,7 +3,7 @@
  * the API answers it, and the city summaries the home's tiles read.
  */
 import { CITIES } from "@/seo/cities";
-import { CARD_POSTER } from "./eventFixtures";
+import { CARD_POSTER, POSTER } from "./eventFixtures";
 
 /** Figma's club cover art (Poster, Slate, Cover). */
 export const CLUB_COVER = "/dev-preview/cover-slate.svg";
@@ -18,11 +18,14 @@ const card = (id, slug, name, starts_at, location_name, c, over = {}) => ({
   club: c, going: 0, capacity: 0, status: "upcoming", url: `https://myotherapp.in/events/${slug}`, ...over,
 });
 
+const GEMINI = card(501, "build-with-ai-gemini-hackathon", "Build with AI: Gemini Hackathon", "2026-12-20T09:00:00+05:30", "Technopark Phase 3, Thiruvananthapuram", GDG, { category: { id: 1, name: "Hackathons" } });
+
 export const HOME = {
   where: null,
-  near: [],
+  // The hero's poster (Figma's Poster at 300×375, 4:5): the first event the home lists.
+  near: [{ ...GEMINI, poster: POSTER }],
   this_week: [
-    card(501, "build-with-ai-gemini-hackathon", "Build with AI: Gemini Hackathon", "2026-12-20T09:00:00+05:30", "Technopark Phase 3, Thiruvananthapuram", GDG),
+    GEMINI,
     card(502, "intro-to-rust-hands-on-workshop", "Intro to Rust — hands-on workshop", "2026-12-16T17:30:00+05:30", null, CC, { is_online: true }),
     card(503, "flutter-forward-kochi", "Flutter Forward Kochi", "2027-01-09T10:00:00+05:30", "Infopark, Kochi", KDC),
   ],
@@ -43,7 +46,7 @@ export const HOME = {
   ],
   clubs_more: [],
   threads: [],
-  stats: { upcoming_events: 0, clubs: 0, cities: 0 },
+  stats: { upcoming_events: 0, clubs: 0, cities: 0, online_upcoming: 53 },
 };
 
 const COUNTS = { thiruvananthapuram: 14, kochi: 9, kozhikode: 4, bengaluru: 22, chennai: 11, hyderabad: 8 };

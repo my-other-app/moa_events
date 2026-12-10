@@ -48,61 +48,53 @@ const show = (props) =>
   );
 
 describe("the home hero", () => {
-  it("fans out real events coming up, live first, and each one opens its page", async () => {
+  it("shows the first event the home lists as its poster, with its type, and Near me once the visitor is placed", async () => {
     where = { city: "Pune", source: "ip", lat: 18.5, lng: 73.8 };
     const data = parseHome({
       where: { city: "Pune", source: "ip" },
-      this_week: [event(1), event(2, { status: "live", poster: "https://cdn.example/p2.jpg" }), event(3, { status: "ended" })],
-      popular: [event(1), event(4)],
-      categories: [
-        { id: 2, name: "Competition", upcoming: 1 },
-        { id: 1, name: "Workshop", upcoming: 6 },
-      ],
-      clubs: [{ id: 5, name: "Circuit Society", slug: "circuit-society", logo: "https://cdn.example/logo.png" }],
+      this_week: [event(1, { poster: "https://cdn.example/p1.jpg" }), event(2, { status: "live", poster: "https://cdn.example/p2.jpg" }), event(3, { status: "ended" })],
+      popular: [event(4)],
+      categories: [{ id: 1, name: "Workshop", upcoming: 6 }],
       stats: { upcoming_events: 7, clubs: 4, cities: 3 },
     });
-    // The API is adding slugs; a card links by one when it is there.
-    data.popular[1] = { ...data.popular[1], slug: "event-four" };
     show({ data });
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Find your people. Show up.");
-    const fan = screen.getByRole("list", { name: "Coming up" });
-    const tiles = within(fan).getAllByRole("link");
-    expect(tiles.map((a) => a.getAttribute("href"))).toEqual(["/2", "/1", "/events/event-four"]);
-    expect(tiles[0]).toHaveAccessibleName("Event 2, Sat 17 Oct · 18:00");
-    expect(within(tiles[0]).getByText("Live now")).toBeInTheDocument();
-    // A poster keeps its date badge; an event without one gets a drawn cover with the date, and no second title.
-    expect(tiles[0].querySelector("img")).toHaveAttribute("src", "https://cdn.example/p2.jpg");
-    expect(tiles[0].querySelector(".dc-datebadge")).toHaveTextContent("Oct17");
-    expect(tiles[1].querySelector(".dc-cover")).not.toBeNull();
-    expect(within(tiles[1]).getAllByText("Event 1")).toHaveLength(1);
-    // Nothing that has ended.
-    expect(within(fan).queryByText("Event 3")).toBeNull();
-
+    // Live first; else the home's own order (not the soonest).
+    const art = document.querySelector(".hm-art");
+    expect(art).toHaveAttribute("href", "/2");
+    expect(art).toHaveAccessibleName("Event 2, Sat 17 Oct · 18:00");
+    expect(art.querySelector("img")).toHaveAttribute("src", "https://cdn.example/p2.jpg");
+    expect(within(art).getByText("Workshop")).toBeInTheDocument();
     // The live one is also one tap from the headline.
     expect(screen.getByRole("link", { name: /Live now/ })).toHaveAttribute("href", "/2");
 
-    // The categories have their own section now (homesections.jsx); the hero keeps the eyebrow and no counts.
     expect(screen.getByText("Events and clubs near you")).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Browse by category" })).toBeNull();
-    expect(screen.queryByText("upcoming events", { exact: false })).toBeNull();
-    // The place is the visitor's, filled in by the island.
+    // The place is the visitor's (the city alone, as Figma's Hero Search), filled in by the island; Near me turns on.
     expect(screen.getByText("Anywhere")).toBeInTheDocument();
-    expect(await screen.findByText("Near Pune")).toBeInTheDocument();
+    expect(await screen.findByText("Pune")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Near me" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("orders by the home's lists, not the date, when nothing is live", () => {
+    const data = parseHome({ this_week: [event(5, { starts_at: "2026-10-20T12:30:00Z", poster: "https://cdn.example/a.jpg" }), event(6, { starts_at: "2026-10-18T12:30:00Z", poster: "https://cdn.example/b.jpg" })] });
+    show({ data });
+    expect(document.querySelector(".hm-art")).toHaveAttribute("href", "/5");
   });
 
   it("still sells the place when there is nothing on yet", () => {
     show({ data: parseHome({ where: { city: "Pune", source: "ip" } }) });
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-    expect(screen.queryByRole("list", { name: "Coming up" })).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Browse by category" })).toBeNull();
-    expect(screen.queryByText("upcoming events", { exact: false })).toBeNull();
     expect(screen.queryByRole("link", { name: /Live now/ })).toBeNull();
-    // The drawn covers stand in, as decoration only: no links, hidden from screen readers.
-    const idle = document.querySelector(".dc-fan--idle");
-    expect(idle).toHaveAttribute("aria-hidden", "true");
-    expect(idle.querySelectorAll("a")).toHaveLength(0);
-    expect(within(idle).getByText("Hackathons")).toBeInTheDocument();
+    // A drawn cover stands in, as decoration only: no link, hidden from screen readers.
+    const art = document.querySelector(".hm-art");
+    expect(art.tagName).toBe("SPAN");
+    expect(art).toHaveAttribute("aria-hidden", "true");
+    expect(within(art).getByText("Hackathons")).toBeInTheDocument();
+    // Near me is off until the visitor is placed.
+    expect(screen.getByRole("button", { name: "Near me" })).toHaveAttribute("aria-pressed", "false");
     // Search still works.
     const box = screen.getByPlaceholderText("Search events or topics");
     expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();

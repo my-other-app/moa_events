@@ -39,9 +39,12 @@ export function HomeBand({ id, tone = "", label, children }) {
   );
 }
 
-/** "What do you feel like doing?": every category with something coming up, busiest first. */
-export function BrowseTypes({ categories }) {
-  const shown = [...(categories || [])].sort((a, b) => b.upcoming - a.upcoming);
+/**
+ * "What do you feel like doing?": every category, in the API's own order (Figma W1.1 keeps a fixed
+ * order: Hackathons, Workshops, Meetups, …), then Online with its count when the API sends it.
+ */
+export function BrowseTypes({ categories, online = 0 }) {
+  const shown = categories || [];
   if (!shown.length) return null;
   return (
     <HomeBand id="by-type" tone="tight" label="by-type-title">
@@ -56,6 +59,12 @@ export function BrowseTypes({ categories }) {
               </Link>
             </li>
           ))}
+          <li>
+            <Link className="hm-chip" to="/events?type=online">
+              Online
+              {online > 0 ? <small>{formatCount(online)}</small> : null}
+            </Link>
+          </li>
         </ul>
       </nav>
     </HomeBand>
@@ -63,30 +72,6 @@ export function BrowseTypes({ categories }) {
 }
 
 const upcomingCount = (s) => (s.moreEvents ? `${s.events}+` : `${s.events}`);
-
-/** The few cities in the hero, under the search: the busiest ones, then Online. */
-export function HeroCities({ cities }) {
-  const shown = (cities || []).filter((s) => s.events > 0).slice(0, 4);
-  if (!shown.length) return null;
-  return (
-    <nav className="hm-herocities" aria-label="Events by city">
-      <ul>
-        {shown.map((s) => (
-          <li key={s.city.slug}>
-            <Link className="hm-chip hm-chip--sm" to={cityEventsPath(s.city)}>
-              {s.city.name}
-            </Link>
-          </li>
-        ))}
-        <li>
-          <Link className="hm-chip hm-chip--sm" to="/events?type=online">
-            Online
-          </Link>
-        </li>
-      </ul>
-    </nav>
-  );
-}
 
 /** "Find events in your city": a tile per city with something coming up, up to six. */
 export function CityTiles({ cities }) {
@@ -180,7 +165,7 @@ export function HomeFaq() {
           <details key={q} open={i === 0}>
             <summary>
               {q}
-              <Icon name="chevronDown" size={18} />
+              <Icon name="chevronDown" size={20} />
             </summary>
             <p>{a}</p>
           </details>

@@ -4,7 +4,7 @@ import { EmptyState, Section, StoreButtons } from "./bits";
 import { EventRail } from "./eventcard";
 import { ThreadCard } from "./threadcard";
 import { HomeHero } from "./hero";
-import { NearClubs, NearEvents, NearYou } from "./homeislands";
+import { NearClubs, NearYou, ThisWeek } from "./homeislands";
 import { BrowseTypes, CityTiles, ForOrganisers, HomeFaq, HowItWorks } from "./homesections";
 
 function AppBand() {
@@ -17,7 +17,7 @@ function AppBand() {
           </h2>
           <p>Follow clubs, get your ticket in a tap, vote in polls and hear about events before they fill up — all in the MyOtherApp app.</p>
         </div>
-        <StoreButtons tone="light" />
+        <StoreButtons tone="light" glyph="download" />
       </div>
     </section>
   );
@@ -25,7 +25,7 @@ function AppBand() {
 
 /**
  * The front door: the hero (search, categories, a fan of what's coming up),
- * then what is on near you, this week, the clubs, online, popular, and the
+ * then what is on this week (near you, once placed), the clubs, online, popular, and the
  * clubs' latest posts. A section with nothing in it is left out.
  *
  * No state of its own: the server renders it for everyone (src/app/page.jsx,
@@ -39,8 +39,6 @@ export function HomeView({ data, cities = [] }) {
       <div className="dc-wrap hm" data-dark="">
         <HomeHero data={data} cities={cities} />
 
-        <NearEvents />
-
         {isEmptyHome(data) ? (
           <div className="dc-section">
             <EmptyState title="It's quiet out here" message="No events or clubs to show yet. Clubs add new events all the time — look further afield, or get the app to hear first.">
@@ -51,13 +49,9 @@ export function HomeView({ data, cities = [] }) {
           </div>
         ) : null}
 
-        {data.this_week.length ? (
-          <Section id="this-week" className="hm-band hm-band--subtle" eyebrow="This week" title="Happening this week" sub="Free and paid events in the next 7 days" seeAll="/events?when=this_week" seeAllLabel="See all events">
-            <EventRail events={data.this_week} />
-          </Section>
-        ) : null}
+        <ThisWeek events={data.this_week} />
 
-        <BrowseTypes categories={data.categories} />
+        <BrowseTypes categories={data.categories} online={data.stats.online_upcoming} />
 
         <CityTiles cities={cities} />
 

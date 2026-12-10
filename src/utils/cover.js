@@ -138,9 +138,10 @@ export function initials(name) {
 
 /**
  * The events the home hero shows off: live first, then ones with a poster,
- * then the soonest; never one that has ended, never the same one twice.
+ * then the soonest (or, with `soonest: false`, in the home's own order);
+ * never one that has ended, never the same one twice.
  */
-export function heroPicks(home, count = 3) {
+export function heroPicks(home, count = 3, { soonest = true } = {}) {
   if (!home) return [];
   const seen = new Set();
   const pool = [];
@@ -162,7 +163,7 @@ export function heroPicks(home, count = 3) {
       if (live) return live;
       const poster = Boolean(b.e.poster) - Boolean(a.e.poster);
       if (poster) return poster;
-      return time(a.e) - time(b.e) || a.i - b.i;
+      return (soonest ? time(a.e) - time(b.e) : 0) || a.i - b.i;
     })
     .slice(0, count)
     .map(({ e }) => e);

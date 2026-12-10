@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { CITIES } from "@/seo/cities";
-import { BrowseTypes, CityTiles, ForOrganisers, HeroCities, HomeFaq, HowItWorks } from "./homesections";
+import { BrowseTypes, CityTiles, ForOrganisers, HomeFaq, HowItWorks } from "./homesections";
+import { heroCities } from "./homeislands";
 
 const show = (node) => render(<MemoryRouter>{node}</MemoryRouter>);
 const city = (slug) => CITIES.find((c) => c.slug === slug);
@@ -13,19 +14,21 @@ const summaries = [
 ];
 
 describe("the home page's sections (W1.1)", () => {
-  it("lists the categories busiest first, each with its count, and nothing when there are none", () => {
+  it("lists the categories in the API's order, each with its count, then Online, and nothing when there are none", () => {
     const { container } = show(
       <BrowseTypes
         categories={[
           { id: 1, name: "Workshops", upcoming: 6 },
           { id: 3, name: "Hackathons", upcoming: 12 },
         ]}
+        online={53}
       />
     );
     expect(screen.getByText("Browse by type")).toBeInTheDocument();
     const links = within(screen.getByRole("navigation", { name: "Browse by category" })).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/events?category=3", "/events?category=1"]);
-    expect(links[0]).toHaveTextContent("Hackathons12");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/events?category=1", "/events?category=3", "/events?type=online"]);
+    expect(links[1]).toHaveTextContent("Hackathons12");
+    expect(links[2]).toHaveTextContent("Online53");
     container.remove();
     const empty = show(<BrowseTypes categories={[]} />);
     expect(empty.container).toBeEmptyDOMElement();
@@ -41,11 +44,10 @@ describe("the home page's sections (W1.1)", () => {
     expect(screen.getByRole("link", { name: "All cities: Find events in your city" })).toHaveAttribute("href", "/events/in");
   });
 
-  it("puts the busiest cities and Online under the hero's search, and nothing with no city", () => {
-    show(<HeroCities cities={summaries} />);
-    const links = within(screen.getByRole("navigation", { name: "Events by city" })).getAllByRole("link");
-    expect(links.map((a) => a.textContent)).toEqual(["Kochi", "Thiruvananthapuram", "Online"]);
-    expect(links.at(-1)).toHaveAttribute("href", "/events?type=online");
+  it("picks the hero's cities: five or more coming up first, never the visitor's own, at most four", () => {
+    const pick = (own) => heroCities(summaries, own).map((s) => s.city.name);
+    expect(pick(null)).toEqual(["Kochi", "Thiruvananthapuram"]);
+    expect(pick("Thiruvananthapuram")).toEqual(["Kochi"]);
   });
 
   it("explains the three steps, sends clubs to sign up and pricing, and opens the first question", () => {

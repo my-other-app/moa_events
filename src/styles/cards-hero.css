@@ -1207,20 +1207,33 @@
   color: var(--dc-muted);
 }
 
-/* Figma Club Card (W1.1, W6.1): a 93px cover, the 56 logo 32 over its foot with a 3px
-   white ring (no shadow), the place with a 14px pin 6 before it, 24px tags, and the
-   counts on a solid line — the count 13 semibold, its word muted, no lime pill. */
+/* Figma Club Card (W1.1, W6.1; 25:121): a 93px cover, the 56 logo at 14/61 with its 3px white
+   ring inside it (no shadow), then 32 / 16 / 16 padding, 8 apart: the name (Display/S, 27 line),
+   the place with a 14px pin 6 before it (20 line), 24px tags, and the counts under a dashed line
+   (12 above them; the count 13 semibold, its word muted, 20 line, no lime pill). Line heights are
+   Figma's whole pixels, so the card is 271 tall. */
 .dc-clubcard .dc-ccard-cover {
   aspect-ratio: auto;
   height: 93px;
 }
 .dc-clubcard .dc-ccard-cover > .dc-avatar {
+  top: 61px;
+  bottom: auto;
   left: 14px;
-  bottom: -25px;
-  box-shadow: 0 0 0 3px var(--dc-bg);
+  box-sizing: border-box;
+  border: 3px solid var(--dc-bg);
+  box-shadow: none;
+}
+.dc-clubcard .dc-ccard-name {
+  line-height: 27px;
+  letter-spacing: 0.26px;
 }
 .dc-scope .dc-clubcard .dc-clubcard-place {
   gap: 6px;
+  line-height: 20px;
+}
+.dc-clubcard .dc-chips {
+  margin: 0;
 }
 .dc-clubcard .dc-chip {
   padding: 4px 10px;
@@ -1228,7 +1241,8 @@
 }
 .dc-clubcard .dc-clubcard-stats {
   gap: 12px;
-  border-top-style: solid;
+  line-height: 20px;
+  border-top-style: dashed;
 }
 .dc-clubcard .dc-clubcard-stats strong {
   font-weight: 600;

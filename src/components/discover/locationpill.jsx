@@ -8,9 +8,11 @@ import Icon from "./icons";
  * "Near Pune · Change". Change offers the browser's location; if that is
  * refused or fails, the area the server guessed stays. A shared location
  * can be dropped again for the guess. A list about a place (its ?near=)
- * passes `onAnywhere`, to offer every event instead.
+ * passes `onAnywhere`, to offer every event instead. `plain` (the home's
+ * search, Figma's Hero Search) reads "Pune · Change": the place alone, the
+ * dot with the link.
  */
-export function LocationPill({ where, stored, onChange, onAnywhere = null, className = "" }) {
+export function LocationPill({ where, stored, onChange, onAnywhere = null, className = "", plain = false }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -68,10 +70,10 @@ export function LocationPill({ where, stored, onChange, onAnywhere = null, class
         : "We don't know where you are yet, so you're seeing everything.";
 
   return (
-    <div className={`dc-where ${className}`} ref={box}>
-      <Icon name="pin" size={16} />
-      <span className="dc-where-label">{whereLabel(where, stored)}</span>
-      <span aria-hidden="true">·</span>
+    <div className={`dc-where${plain ? " dc-where--plain" : ""} ${className}`} ref={box}>
+      <Icon name="pin" size={plain ? 18 : 16} />
+      <span className="dc-where-label">{plain ? where?.city || whereLabel(where, stored) : whereLabel(where, stored)}</span>
+      {plain ? null : <span aria-hidden="true">·</span>}
       <button
         type="button"
         className="dc-where-change"
@@ -80,6 +82,7 @@ export function LocationPill({ where, stored, onChange, onAnywhere = null, class
         aria-label={`Change location (now ${whereLabel(where, stored).toLowerCase()})`}
         onClick={() => setOpen((o) => !o)}
       >
+        {plain ? <span aria-hidden="true">· </span> : null}
         Change
       </button>
       {open ? (

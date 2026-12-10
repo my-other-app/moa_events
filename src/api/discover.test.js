@@ -182,7 +182,7 @@ describe("reading the responses", () => {
     expect(h.near).toHaveLength(1);
     expect(h.clubs).toEqual([]);
     expect(h.threads).toEqual([]);
-    expect(h.stats).toEqual({ upcoming_events: 0, clubs: 0, cities: 0 });
+    expect(h.stats).toEqual({ upcoming_events: 0, clubs: 0, cities: 0, online_upcoming: 0 });
     expect(h.where).toEqual({ city: "Pune", region: null, lat: 18.5, lng: 73.8, source: "ip" });
     expect(isEmptyHome(parseHome(undefined))).toBe(true);
     expect(isEmptyHome(h)).toBe(false);

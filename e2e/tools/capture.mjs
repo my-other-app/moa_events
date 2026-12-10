@@ -26,7 +26,7 @@ try {
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date(clocks[preview] || now));
       // The live API is not part of a fixture: the browser's own calls (near you, suggestions…) get nothing.
-      await page.route(/api\.myotherapp\.in|\/api\/v1\//, (r) => {
+      await page.route(/api\.myotherapp\.in|\/api\/v1\/|\/api\/near/, (r) => {
         const hit = (stubs[preview] || []).find((x) => r.request().url().includes(x.match));
         return hit ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(hit.json) }) : r.abort();
       });

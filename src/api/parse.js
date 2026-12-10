@@ -680,7 +680,8 @@ export function parseHome(d) {
     // Placed: the nearest clubs further than 50 km (the API's `clubs` are those within it).
     clubs_more: list(o.clubs_more, parseClub),
     threads: list(o.threads, parseThread),
-    stats: { upcoming_events: n(s.upcoming_events), clubs: n(s.clubs), cities: n(s.cities) },
+    // online_upcoming (optional): how many online events are coming up, for the types row's "Online 53".
+    stats: { upcoming_events: n(s.upcoming_events), clubs: n(s.clubs), cities: n(s.cities), online_upcoming: n(s.online_upcoming) },
   };
 }
 

@@ -13,13 +13,14 @@
  * connection. Sharing or forgetting a location asks again.
  */
 import { createContext, useContext, useEffect, useId, useState } from "react";
-import { useNavigate } from "@/lib/router";
+import { Link, useNavigate } from "@/lib/router";
+import { cityEventsPath } from "@/seo/cities";
 import { nearParam, parseClub, parseEvent, parseWhere } from "@/api/parse";
 import { NEAR_KM, splitClubs } from "@/utils/home";
-import { useWhere } from "@/utils/where";
+import { locateBrowser, useWhere } from "@/utils/where";
 import { Section } from "./bits";
 import { ClubCard } from "./clubcard";
-import { EventRail, EventRailSkeleton } from "./eventcard";
+import { EventRail } from "./eventcard";
 import { LocationPill } from "./locationpill";
 import Icon from "./icons";
 
@@ -64,25 +65,110 @@ const useNear = () => useContext(NearContext);
 
 const placed = (where) => Boolean(where && where.lat !== null && where.lng !== null && where.source !== "none");
 
-/** "Events near Pune": a skeleton while the visitor is being placed, then their events, or nothing. */
-export function NearEvents() {
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** On now, or starting within the next seven days. */
+const thisWeek = (e, now) => {
+  if (e.status === "live") return true;
+  const t = Date.parse(e.starts_at || "");
+  return Number.isFinite(t) && t >= now - 12 * 60 * 60 * 1000 && t <= now + WEEK_MS;
+};
+
+/** A row on a desk: what is near this week, topped up to three with the next ones near, in the API's order. */
+const ROW = 3;
+export function nearThisWeek(events, now) {
+  const week = events.filter((e) => thisWeek(e, now));
+  if (!week.length) return [];
+  const keep = new Set(week);
+  for (const e of events) {
+    if (keep.size >= ROW) break;
+    if (e.status !== "ended") keep.add(e);
+  }
+  return events.filter((e) => keep.has(e));
+}
+
+/**
+ * "This week" (Figma W1.1): once the visitor is placed and something near them starts in the next
+ * seven days, "This week near you · Happening near Thiruvananthapuram" (a short week is topped up to a
+ * row with the next ones near, as the frame's Sat 9 Jan card); until then (and when nothing near is on
+ * this week), the server's week across India. One section either way, so nothing jumps.
+ */
+export function ThisWeek({ events }) {
   const near = useNear();
-  if (near.status === "loading") {
+  const local = near.status === "ready" && placed(near.where) ? nearThisWeek(near.near, Date.now()) : [];
+  if (local.length) {
+    const city = near.where.city;
     return (
-      <section className="dc-section" aria-busy="true" aria-label="Finding events near you">
-        <div className="dc-section-head">
-          <div className="dc-skel" style={{ width: 220, height: 30 }} />
-        </div>
-        <EventRailSkeleton />
-      </section>
+      <Section id="this-week" className="hm-band hm-band--subtle" eyebrow="This week near you" title={`Happening near ${city || "you"}`} sub="Free and paid events in the next 7 days" seeAll={`/events?sort=distance&near=${encodeURIComponent(nearParam(near.where))}`} seeAllLabel="See all events">
+        <EventRail events={local} limit={RAIL} />
+      </Section>
     );
   }
-  if (!near.near.length || !placed(near.where)) return null;
-  const city = near.where.city;
+  if (!events.length) return null;
   return (
-    <Section id="near" className="hm-band hm-band--subtle" eyebrow="Near you" title={`Happening near ${city || "you"}`} seeAll={`/events?sort=distance&near=${encodeURIComponent(nearParam(near.where))}`} seeAllLabel="See all events">
-      <EventRail events={near.near} limit={RAIL} />
+    <Section id="this-week" className="hm-band hm-band--subtle" eyebrow="This week" title="Happening this week" sub="Free and paid events in the next 7 days" seeAll="/events?when=this_week" seeAllLabel="See all events">
+      <EventRail events={events} />
     </Section>
+  );
+}
+
+const sameCity = (a, b) => Boolean(a && b) && a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The hero's chips (Figma W1.1): up to four cities with five or more events coming up, then the quieter ones. */
+export function heroCities(cities, own = null) {
+  const pool = (cities || []).filter((s) => s.events > 0 && !sameCity(s.city.name, own));
+  return [...pool.filter((s) => s.events >= 5), ...pool.filter((s) => s.events < 5)].slice(0, 4);
+}
+
+/**
+ * Under the hero's search: "Near me" (on, with a tick, once the visitor is placed; it opens what is
+ * nearest. Off, it asks the browser where they are), a few cities other than their own, and Online.
+ */
+export function HeroChips({ cities }) {
+  const near = useNear();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const on = near.status === "ready" && placed(near.where);
+  const shown = heroCities(cities, on ? near.where.city : null);
+
+  const nearMe = async () => {
+    if (on) {
+      navigate(`/events?sort=distance&near=${encodeURIComponent(nearParam(near.where))}`);
+      return;
+    }
+    setBusy(true);
+    try {
+      near.setStored(await locateBrowser());
+    } catch {
+      // Refused or failed: stay as we are; "Change" in the search explains.
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <nav className="hm-herocities" aria-label="Events by city">
+      <ul>
+        <li>
+          <button type="button" className={`hm-chip hm-chip--sm${on ? " is-on" : ""}`} aria-pressed={on} onClick={nearMe} disabled={busy}>
+            {on ? <Icon name="check" size={16} /> : null}
+            {busy ? "Finding you…" : "Near me"}
+          </button>
+        </li>
+        {shown.map((s) => (
+          <li key={s.city.slug}>
+            <Link className="hm-chip hm-chip--sm" to={cityEventsPath(s.city)}>
+              {s.city.name}
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Link className="hm-chip hm-chip--sm" to="/events?type=online">
+            Online
+          </Link>
+        </li>
+      </ul>
+    </nav>
   );
 }
 
@@ -147,7 +233,7 @@ export function HeroSearch() {
         <input id={searchId} type="search" placeholder="Search events or topics" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" autoComplete="off" />
       </div>
       <div className="dc-hero2-field dc-hero2-where">
-        <LocationPill className="dc-where--bare" where={near.where} stored={near.stored} onChange={near.setStored} />
+        <LocationPill className="dc-where--bare" plain where={near.where} stored={near.stored} onChange={near.setStored} />
       </div>
       <button type="submit" className="dc-btn dc-hero2-go">
         <Icon name="search" size={18} />
