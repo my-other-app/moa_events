@@ -420,6 +420,32 @@ Measured on this Mac with the harness below (8 Dec 2026). Only measured passes c
 
 Not measured yet (50 built states; the W10 variant fixtures were not started this session and the Figma tools were unavailable after a restart, so no new refs were exported): W2.2–W2.5, W3.1, W3.3, W3.4, W5.1–W5.3, W6.1–W6.4, W7.2, W8.1, W8.2, W9.1, W9.2, W10.02–W10.11, W11.1, W11.3–W11.7, W12.1, W12.2, W12.5, W12.6, W14.1–W14.5, W15.1, W15.2, W15.5, W0.1a, W0.2a, W0.3a, W0.4a, W0.4b. Refs on disk besides the four above: W10.02, 03, 04, 05, 06, 08, 09 at all six frames, W10.11 1440 light. W10 variants still need fixtures (their needs are listed in the previous session's notes in git history, 0c3e48d).
 
+### 6.2b Results (10 Dec, fourth session)
+
+| State | 1440 L / D | 834 L / D | 390 L / D | Notes |
+|---|---|---|---|---|
+| W10.01 Upcoming, free | 1.35 / 1.25 | 1.38 / 1.29 | 1.99 / 1.71 | **passes** (desk body 50 under the tabs; FAQ cut now 1682,1845) |
+| W10.03 Sold out | 1.29 / 1.18 | 1.30 / 1.21 | 1.95 / 1.69 | **passes**; Q22 line masked |
+| W10.05 Registration closed | 1.32 / 1.21 | 1.31 / 1.22 | 1.92 / 1.64 | **passes** |
+| W2.1 All upcoming | 1.53 / 1.49 | 1.34 / 1.34 | 1.73 / 1.58 | all 6 meet mean + edges; **390 not counted**: one copy difference, Figma's "From ₹299" vs the site's "₹299" (Q26) |
+
+**States fully passing: 3 (W10.01, W10.03, W10.05). Frames passing: 22 of 36 measured** (W10.01, W10.03, W10.05 ×6 each; W2.1 1440/834 ×4). W2.1 390 light/dark meet mean and edges but are held on Q26; W1.1 and W11.2 (12 frames) not reworked.
+
+Built this session:
+- W2.1 phone (334:7774): title 36, "Filters" Bebas 20 / 93 wide, a 15px placeholder with its ellipsis (the empty field's cancel button no longer takes its room), chips This weekend / Free / Online / first type (the rest in Filters; an "on" chip always shows), "Showing …" and "Sort: Soonest first ▾" on one row, alert field and "Alert me" side by side, no numbered pager, footer 48 under "Load 12 more". The sort reads in one weight with a small triangle (desk too). The phone frame draws five events, so its preview (`w2-1-phone`) gives five.
+- Dark footer store buttons keep Figma's #15181a and hairline (every dark frame).
+- Q23: online events use the pin on cards.
+- Hero pills as the W10 frames: Live first; type; while open Online / Free / "🔥 Paid" / "🔥 Apply"; else "● Sold out", an ink "Registration closed" (#242a28 in dark) or "● Cancelled".
+- Panel cards (sold out / closed / cancelled): title Display 30, line 14, foot 13. The phone bar says it short: "Sold out · 38 on the waitlist · Join waitlist", "Closed · Next one: Jan · Alert me" (lime; the month of the club's next event among its other or similar events, hidden when none), "Cancelled · Refunds sent · New date" (ghost; "Refunds sent" when `cancellation.refunds === "sent"`).
+- One sold-out ticket: the Tickets section shows once "Join the waitlist" is pressed (Figma W10.03 draws none).
+- Tests: listing-routes and topic-routes were stale since Q14 (count now in the lede, Topic in the More filters sheet); fixed the tests, not the code.
+- Masks added (owner-approved): Q25 last-row on W2.1 390 and the W10 phones; the map tile's inside on W10.03/.05; Q22 on W10.03; Q4/Q13/Q15 as W10.01.
+
+Not done: W10.02, .04, .06, .08, .09 fixtures (W10.06 reuses the Gemini poster and is next; .02/.04/.08/.09 need their poster art cut from the frames as `band-*` PNGs, and capture.mjs to serve per-state art); W1.1 and W11.2 rework.
+
+New owner question:
+- **Q26 "From ₹299"** (W2.1 phone, the Flutter Forward row): the list API has one `fee` per event, so the site writes "₹299". Add a lowest-price / several-prices field (e.g. `fee_from: true`) so the row can say "From ₹299", or approve "₹299" (mask)?
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
