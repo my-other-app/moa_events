@@ -74,3 +74,5 @@ W10.06-1440 both 121,1319,1319,1537 # owner 9 Dec: the map tile's inside (the ma
 W10.06-834 both 46,2041,350,2079 # Q13: "Similar events" heading (Figma: "Similar events nearby")
 W10.06-834 both 49,1610,785,1828 # owner 9 Dec: the map tile's inside (the map is data)
 W10.06-390 both 0,3269,390,3270 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
+W10.08-1440 both 1270,479,1308,517 # Q4 (owner 8 Dec): the register card's menu ("⋯")
+W10.08-1440 both 118,898,420,932 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")

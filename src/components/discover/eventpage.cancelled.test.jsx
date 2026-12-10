@@ -33,9 +33,9 @@ describe("a cancelled event's page", () => {
   it("says it was cancelled, why and when, under its name", () => {
     show({ status: "cancelled", cancellation: { reason: "The venue flooded.", cancelled_at: "2026-10-12T10:00:00+05:30" } });
     const note = screen.getByRole("note", { name: "This event was cancelled" });
-    expect(within(note).getByText("This event was cancelled")).toBeInTheDocument();
-    expect(within(note).getByText("The venue flooded.", { exact: false })).toBeInTheDocument();
-    expect(within(note).getByText(/Cancelled on 12 Oct 2026. Tickets for it are no longer valid, and anyone who paid online is being refunded in full/)).toBeInTheDocument();
+    // Figma W10.08: "Cancelled by the club on Mon 12 Oct", the reason in quotes, the refunds when it was paid.
+    expect(within(note).getByText(/^Cancelled by the club on .*12 Oct$/)).toBeInTheDocument();
+    expect(within(note).getByText("“The venue flooded.”", { exact: false })).toBeInTheDocument();
   });
 
   it("puts Cancelled in the chips and the card, with no way to register", () => {

@@ -156,7 +156,7 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
       {lines ? (
         <li className="ep-fact">
           <time className="ep-fact-main" dateTime={event.starts_at}>
-            {lines.day}
+            {cancelled ? `Was: ${lines.day}` : lines.day}
           </time>
           <Dot />
           <span className="ep-fact-sub">{lines.time}</span>
@@ -176,7 +176,7 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
             <Dot />
             <span className="ep-fact-sub">The joining link comes with your ticket</span>
           </>
-        ) : venueLink ? (
+        ) : venueLink && !cancelled ? (
           <>
             <Dot />
             <a className="ep-fact-sub ep-fact-link" href="#venue">
@@ -192,7 +192,9 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
         </li>
       ) : (
         <li className="ep-fact">
-          <span className="ep-fact-main">{formatPrice(event.has_fee, event.fee)}</span>
+          {/* Figma W10.08: "Paid ₹99 · refunds sent" once the refunds went out. */}
+          <span className="ep-fact-main">{cancelled && event.has_fee ? `Paid ${formatPrice(true, event.fee)}` : formatPrice(event.has_fee, event.fee)}</span>
+          {cancelled && event.cancellation?.refunds === "sent" ? <span className="ep-fact-sub">{" · refunds sent"}</span> : null}
           {people || seats || !cancelled ? (
             <span className="ep-fact-sub">
               {people ? ` · ${people}` : ""}
@@ -407,27 +409,28 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
           {/* Games (their own section, not part of the quest): "Play <name>" for a checked-in guest when a game is on. */}
           {cancelled ? null : <PlayEntry eventId={String(event.id)} eventRef={event.slug || String(event.id)} />}
 
-          {hasAbout ? (
+          {/* Figma W10.08: a cancelled event's page keeps its organiser and the similar events; the rest is gone. */}
+          {hasAbout && !cancelled ? (
             <EpSection id="about" title="About">
               <About text={event.about} />
             </EpSection>
           ) : null}
 
-          {prize ? <Prizes amount={prize} /> : null}
+          {prize && !cancelled ? <Prizes amount={prize} /> : null}
           {agenda.items.length && live ? <LiveAgenda agenda={agenda} event={liveEvent} serverNow={serverNow} /> : null}
-          {agenda.items.length && !live ? <Agenda agenda={agenda} /> : null}
-          {speakers.length ? <Speakers speakers={speakers} /> : null}
-          {sponsors.length ? <Backers kind="sponsor" items={sponsors} /> : null}
-          {partners.length ? <Backers kind="partner" items={partners} /> : null}
-          {hasVenue ? <Venue event={event} /> : null}
+          {agenda.items.length && !live && !cancelled ? <Agenda agenda={agenda} /> : null}
+          {speakers.length && !cancelled ? <Speakers speakers={speakers} /> : null}
+          {sponsors.length && !cancelled ? <Backers kind="sponsor" items={sponsors} /> : null}
+          {partners.length && !cancelled ? <Backers kind="partner" items={partners} /> : null}
+          {hasVenue && !cancelled ? <Venue event={event} /> : null}
 
-          {event.guidelines ? (
+          {event.guidelines && !cancelled ? (
             <EpSection id="guidelines" title="Guidelines">
               <RichText text={event.guidelines} className="ep-guidelines" />
             </EpSection>
           ) : null}
 
-          {faq.length ? <Faq items={faq} /> : null}
+          {faq.length && !cancelled ? <Faq items={faq} /> : null}
           {hosts.length ? <Organisers hosts={hosts} club={club} /> : null}
           {showTeam ? <Team team={team} source={teamSource} club={club} /> : null}
           {contact ? <Contact contact={contact} /> : null}

@@ -468,6 +468,29 @@ Stopped early: `df -h /` showed 0.6–0.8 GB free (rule: stop under 5 GB). Not d
 the W11.1 sign-in card ("Continue as guest") and the W12.3 transfer UI. Pre-existing test failure, not this lane:
 src/components/me/mepages.test.jsx expects "1.2K" (formatCount gives "1.2k").
 
+### 6.2d Results (10 Dec, sixth session)
+
+| State | 1440 L / D | 834 L / D | 390 L / D | Notes |
+|---|---|---|---|---|
+| W10.08 Cancelled | 1.55 / 1.48 | fail | fail | desk passes; tablet/phone blocked on Q31 |
+
+**States fully passing: 5** (unchanged: W10.01, W10.03, W10.05, W10.06, W2.1). Frames passing: 32 of 48 measured.
+
+Built for W10.08 (all widths): band "Cancelled by the club on Tue 15 Dec", the reason in quotes, "Refunds of ₹99 are on
+their way to everyone (3–5 working days)." for a paid event; "Was: Sat 23 Jan 2027 · 11:00 IST"; no Directions; "Paid ₹99 ·
+refunds sent" (`cancellation.refunds`, now kept by parseCancellation); a borderless "● Cancelled" pill; the card title in
+ink; the page body keeps only the organiser card and the similar events (Figma draws no About/Agenda/Speakers/Venue/FAQ
+sections for a cancelled event, but keeps the tab bar — Q32). Poster art band-W10.08-*. mepages.test fixed (the club card
+shows "1,241", not "1.2K").
+
+Owner questions:
+- **Q31 W10.08 834/390 band:** Figma draws the band's words at x 120 on the tablet and phone too (the desk's column),
+  so they wrap into 3 lines (tablet) and 6 narrow lines (phone) and the band is taller. Looks like a slip; the site keeps
+  the page margin (48 / 20). A mask cannot absorb the height change. Fix the frames, or approve matching the narrow column?
+- **Q32 cancelled page sections:** Figma keeps the tab bar (About, Agenda, …) on a cancelled event but draws none of
+  those sections. Built as drawn (sections hidden, tabs kept), so the tabs point at nothing. Hide the tabs too (frames
+  change), or keep the sections?
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).

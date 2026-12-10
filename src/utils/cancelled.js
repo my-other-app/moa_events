@@ -16,7 +16,9 @@ const str = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
 export function parseCancellation(v) {
   if (!v || typeof v !== "object" || Array.isArray(v)) return null;
   const at = str(v.cancelled_at);
-  return { reason: str(v.reason), cancelled_at: at && !Number.isNaN(new Date(at).getTime()) ? at : null };
+  // `refunds`: "sent" once every online payment went back (batch 5); null on an older API.
+  const refunds = str(v.refunds);
+  return { reason: str(v.reason), cancelled_at: at && !Number.isNaN(new Date(at).getTime()) ? at : null, ...(refunds ? { refunds } : {}) };
 }
 
 export const isCancelled = (event) => event?.status === "cancelled";

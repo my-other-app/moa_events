@@ -113,3 +113,29 @@ export function geminiLive() {
   const items = base.agenda.items.filter((x) => keep.has(x.id)).map((x) => ({ ...x, starts_at: x.starts_at.replace("2026-12-20", "2026-12-14") }));
   return { ...base, agenda: { ...base.agenda, items } };
 }
+
+const kochiDevs = { id: 8, name: "Kochi Devs Collective", slug: "kochi-devs-collective", logo: null, tagline: null, followers: 1240, location_name: "Kochi", verified: true, events_count: 9, events_last_year: 12, events_per_month: 1, message: { kind: "mailbox", address: "kochi-devs-collective@myotherapp.in" } };
+
+/** W10.08 Cancelled (343:49434…): Startup Legal 101, called off on Tue 15 Dec, ₹99 refunded. Poster art: band-W10.08-*. */
+export function startupLegalCancelled() {
+  const base = geminiHackathon({
+    id: 504,
+    slug: "startup-legal-101",
+    name: "Startup Legal 101",
+    starts_at: "2027-01-23T11:00:00+05:30",
+    ends_at: null,
+    duration_hours: null,
+    location_name: "Kaloor, Kochi",
+    city: { slug: "kochi", name: "Kochi", state: "Kerala", known: true },
+    status: "cancelled",
+    registration_open: false,
+    has_fee: true,
+    fee: 99,
+    going: 0,
+    seats_left: null,
+    category: null,
+    interests: [],
+    cancellation: { reason: "Our speaker is unwell — we’ll set a new date.", cancelled_at: "2026-12-15T10:00:00+05:30", refunds: "sent" },
+  });
+  return { ...base, club: kochiDevs };
+}

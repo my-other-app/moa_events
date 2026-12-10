@@ -290,15 +290,15 @@ export function CancelledNotice({ event }) {
   return (
     <div className="ep-band ep-band--cancelled ep-cancelled" role="note" aria-label="This event was cancelled">
       <div className="ep-band-text">
-        <p className="ep-cancelled-title ep-band-title">{CANCELLED_TITLE}</p>
-        {c.reason ? (
-          <p className="ep-cancelled-reason">
-            <span className="ep-cancelled-why">The organisers said:</span> {c.reason}
-          </p>
-        ) : null}
+        {/* Figma W10.08: "Cancelled by the club on Tue 15 Dec", the club's reason in quotes, and the refunds. */}
+        <p className="ep-cancelled-title ep-band-title">{formatDay(c.cancelled_at) ? `Cancelled by the club on ${formatDay(c.cancelled_at)}` : CANCELLED_TITLE}</p>
         <p className="ep-cancelled-text">
-          {cancelledLine(c)}. Tickets for it are no longer valid, and anyone who paid online is being refunded in full — it goes back the way they paid,
-          usually within 5–7 working days.
+          {c.reason ? `“${c.reason}” ` : null}
+          {event.has_fee
+            ? `Refunds${event.fee ? ` of ${formatPrice(true, event.fee)}` : ""} are on their way to everyone (3–5 working days).`
+            : c.reason
+              ? null
+              : `${cancelledLine(c)}. Tickets for it are no longer valid.`}
         </p>
       </div>
     </div>

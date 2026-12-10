@@ -2410,3 +2410,27 @@ a.ep-chip:hover {
 :root[data-theme="dark"] .ep .ep-agenda-now {
   box-shadow: none;
 }
+
+/* ---------- Figma W10.08 Cancelled (measured 10 Dec) ---------- */
+/* The band: two 20px lines (66 tall on a desk). */
+.ep .ep-band--cancelled .ep-band-title,
+.ep .ep-band--cancelled .ep-cancelled-text {
+  line-height: 20px;
+}
+/* "● Cancelled": no outline, only the pill's shadow. */
+.ep .ep-chips .ep-chip--state.dc-pill--cancelled {
+  align-self: center;
+  border: 0;
+  padding: 6px 10.5px;
+}
+/* The card's "Want the new date?" is ink, as every panel title. */
+.ep .ep-cta--cancelled .ep-cta-price.ep-cta-title,
+:root[data-theme="dark"] .dc-page:has([data-dark]) .ep-cta--cancelled .ep-cta-price.ep-cta-title {
+  color: var(--dc-ink);
+}
+/* W10.08 desk: the organiser card opens the body, 51 under the tabs' rule. */
+@media (min-width: 1024px) {
+  .ep.ep--cancelled .ep-body {
+    padding-top: 48px;
+  }
+}

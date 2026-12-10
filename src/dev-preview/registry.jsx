@@ -4,7 +4,7 @@ import { eventsHead, eventsPageState } from "@/seo/listings";
 import { HomeView } from "@/components/discover/homepage";
 import { SitePage } from "@/components/discover/chrome";
 import { EventView } from "@/components/discover/eventpage";
-import { geminiHackathon, geminiLive } from "./eventFixtures";
+import { geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
 import Register from "@/components/register/register";
@@ -53,4 +53,6 @@ export const PREVIEWS = {
   "w10-05": eventPage(geminiHackathon({ registration_open: false, going: 475, seats_left: null, interests: [] }), null),
   // W10.06 Live now (343:47451…): the room's banner line comes from the browser (e2e/tools/api-stubs.json).
   "w10-06": eventPage(geminiLive(), null),
+  // W10.08 Cancelled (343:49434…).
+  "w10-08": eventPage(startupLegalCancelled(), null),
 };
