@@ -442,7 +442,7 @@ describe("Following", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Following" })).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Circuit Society" })).toHaveAttribute("href", "/clubs/circuit-society");
     expect(screen.getByRole("link", { name: "Yukthi" })).toHaveAttribute("href", "/clubs/yukthi");
-    expect(screen.getByText("1.2K", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText("1,241")).toBeInTheDocument();
     expect(screen.getByText("Robotics")).toBeInTheDocument();
     // The list doesn't say what's coming up, so the card doesn't guess "0 upcoming".
     expect(screen.queryByText(/upcoming/)).toBeNull();
