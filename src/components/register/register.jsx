@@ -66,6 +66,7 @@ import MerchPicker from "./merchpicker";
 import { Lines, Summary } from "./summary";
 import Requested from "./requested";
 import Success from "./success";
+import SignInStep from "./signinstep";
 import {
   DiscountCodeField,
   keyFor,
@@ -129,10 +130,26 @@ import {
  */
 
 const DETAIL_KEYS = ["name", "email", "phone"];
-const EMPTY = { name: "", email: "", phone: "" };
+const EMPTY = { name: "", email: "", phone: "", organisation: "" };
+
+/** W11.3's ways to pay; Razorpay's checkout opens on the one picked (its `method` prefill). */
+const METHODS = {
+  upi: { label: "UPI", short: "UPI", sub: "Google Pay, PhonePe, Paytm or any UPI app" },
+  card: { label: "Card", short: "card", sub: "Debit or credit card" },
+  netbanking: { label: "Net banking", short: "net banking", sub: "All major banks" },
+};
+
+/** "+91 98••• ••210": an Indian mobile from the account, until the field is used. Anything else as it is. */
+export function maskPhone(phone) {
+  const d = String(phone || "").replace(/\D/g, "");
+  const n = d.length === 12 && d.startsWith("91") ? d.slice(2) : d.length === 11 && d.startsWith("0") ? d.slice(1) : d;
+  if (n.length !== 10) return phone;
+  return `+91 ${n.slice(0, 2)}••• ••${n.slice(7)}`;
+}
 
 /** What was typed, with the account's email (always) and its name and phone where nothing was typed. */
-const withAccount = (v, email, name, phone) => (email ? { ...v, name: v.name || name || "", email, phone: v.phone || phone || "" } : v);
+const withAccount = (v, email, name, phone, org = null) =>
+  email ? { ...v, name: v.name || name || "", email, phone: v.phone || phone || "", organisation: v.organisation || org || "" } : v;
 
 /** One Tap is offered once a tab, on a desk, on the details step: never over a phone's action bar. */
 const ONE_TAP_KEY = "moa.onetap";
@@ -147,16 +164,15 @@ function oneTapWelcome() {
   }
 }
 
+// Figma W11.2: the club's questions sit on the details step, under "From the club".
 const ownsKey = (stepId, key) =>
   stepId === "details"
-    ? DETAIL_KEYS.includes(key)
-    : stepId === "questions"
-      ? key.startsWith("q:")
-      : stepId === "ticket"
-        ? key === "ticket_type"
-        : stepId === "review"
-          ? key === "discount_code"
-          : false;
+    ? DETAIL_KEYS.includes(key) || key === "organisation" || key.startsWith("q:")
+    : stepId === "ticket"
+      ? key === "ticket_type"
+      : stepId === "pay"
+        ? key === "discount_code"
+        : false;
 
 function focusField(key) {
   const el = typeof document !== "undefined" ? document.getElementById(fieldId(key)) : null;
@@ -179,7 +195,7 @@ const scrollTop = () => {
 
 /* ---------- small parts ---------- */
 
-function Progress({ steps, index, onJump }) {
+function Progress({ steps, index, onJump, locked = [] }) {
   return (
     <ol className="rg-progress" aria-label="Registration steps">
       {steps.map((s, i) => {
@@ -190,7 +206,7 @@ function Progress({ steps, index, onJump }) {
             <span className="rg-progress-dot" aria-hidden="true">
               {state === "done" ? <EpIcon name="check" size={14} /> : null}
             </span>
-            {state === "done" ? (
+            {state === "done" && !locked.includes(s.id) ? (
               <button type="button" className="rg-progress-label" onClick={() => onJump(s.id)}>
                 {s.label}
                 <span className="dc-sr"> (done — go back to this step)</span>
@@ -326,7 +342,8 @@ function Problem({ problem, event, signedIn, onRetry, onChangeEmail, onSignIn, o
       </button>
     );
   } else if (problem.kind === "fields") {
-    title = problem.step === "details" ? "Check your details" : "Check the highlighted answers";
+    // The answers share the details step now (Figma W11.2): said by what the server pointed at.
+    title = problem.answers ? "Check the highlighted answers" : "Check your details";
     text = problem.message || null;
   }
   return (
@@ -721,10 +738,11 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   const accountEmail = account?.email || null;
   const accountName = account?.name || null;
   const accountPhone = account?.phone || null;
+  const accountOrg = account?.organisation || null;
 
   const [items, setItems] = useState(null);
   const [draft] = useState(() => loadDraft(eventId));
-  const [values, setValues] = useState(() => withAccount(draft?.values || EMPTY, accountEmail, accountName, accountPhone));
+  const [values, setValues] = useState(() => withAccount(draft?.values || EMPTY, accountEmail, accountName, accountPhone, accountOrg));
   const [answers, setAnswers] = useState(() => draft?.answers || {});
   // Questions an answer has just brought in (they drop in), and what a screen reader is told about the change.
   const [revealed, setRevealed] = useState(() => new Set());
@@ -734,6 +752,15 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   const [whatsapp, setWhatsapp] = useState(() => draft?.whatsapp === true);
   // "Get updates from <club> on WhatsApp": the same, for a club that offers its own updates.
   const [clubUpdates, setClubUpdates] = useState(() => draft?.clubUpdates === true);
+  // Figma W11.2's two boxes: follow the club (ticked to start with, as drawn) and share with sponsors (never ticked for you).
+  const [followClub, setFollowClub] = useState(() => draft?.followClub !== false);
+  const [sponsors, setSponsors] = useState(() => draft?.sponsors === true);
+  // Signed out, "Continue as guest" on the sign-in step (Figma W11.1, owner Q41): sign-in stays optional.
+  const [guest, setGuest] = useState(() => draft?.guest === true);
+  // W11.3: how they mean to pay; Razorpay's checkout opens on it.
+  const [method, setMethod] = useState("upi");
+  // The phone the account gave, shown masked until the field is used (Figma W11.2 "+91 98••• ••210").
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const [touched, setTouched] = useState({});
   const [serverErrors, setServerErrors] = useState({});
   const [phase, setPhase] = useState("idle");
@@ -767,8 +794,8 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   useEffect(() => {
     if (!accountEmail) return;
     setValues((v) => {
-      const next = withAccount(v, accountEmail, accountName, accountPhone);
-      return next.name === v.name && next.email === v.email && next.phone === v.phone ? v : next;
+      const next = withAccount(v, accountEmail, accountName, accountPhone, accountOrg);
+      return next.name === v.name && next.email === v.email && next.phone === v.phone && next.organisation === v.organisation ? v : next;
     });
     setServerErrors((e) => {
       if (!("email" in e)) return e;
@@ -776,7 +803,7 @@ function Flow({ event, club, info, onDone, earlier = null }) {
       delete rest.email;
       return rest;
     });
-  }, [accountEmail, accountName, accountPhone]);
+  }, [accountEmail, accountName, accountPhone, accountOrg]);
 
   // The shelf. Nothing on it (or no answer) means no add-ons step.
   useEffect(() => {
@@ -792,8 +819,8 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   // What was typed, kept for the tab (and the ticket chosen, once there is a choice).
   useEffect(() => {
     const keepType = typeId ?? draft?.ticketType ?? null;
-    saveDraft(eventId, { values, answers, picks, whatsapp, clubUpdates, ...(keepType !== null ? { ticketType: keepType } : {}) });
-  }, [eventId, values, answers, picks, whatsapp, clubUpdates, typeId, draft]);
+    saveDraft(eventId, { values, answers, picks, whatsapp, clubUpdates, followClub, sponsors, guest, ...(keepType !== null ? { ticketType: keepType } : {}) });
+  }, [eventId, values, answers, picks, whatsapp, clubUpdates, followClub, sponsors, guest, typeId, draft]);
 
   const ready = info.status === "ready" && items !== null && tix.ready;
   const questions = useMemo(() => parseQuestions(info.data?.additional_details), [info.data]);
@@ -807,7 +834,6 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   // A registration under review carries no add-ons (the API keeps none with it), so the shelf isn't offered.
   const shelf = useMemo(() => (approval ? [] : items || []), [items, approval]);
   const chooseTicket = needsPicker(ticketing);
-  const steps = useMemo(() => stepsFor({ questions: shownQuestions, items: shelf, chooseTicket }), [shownQuestions, shelf, chooseTicket]);
 
   // The ticket and what it costs: the type picked, else the one a link names, the one picked before this
   // reload (the draft) or the event's only one; on an older server, the event's fee.
@@ -837,6 +863,11 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   const pays = total === null || total > 0;
   // Paid now, at the end of the form: never under review (a confirmed paid ticket gets a link to pay).
   const paysNow = pays && !approval;
+  // The Pay step (W11.3) is there for anything that costs something before a code takes it off, so a code
+  // that makes it free leaves the step in place (it then registers).
+  const payStep = !approval && (fee === null || fee > 0 || addOns > 0);
+  const signInStep = auth.enabled;
+  const steps = useMemo(() => stepsFor({ items: shelf, chooseTicket, signIn: signInStep, pays: payStep }), [shelf, chooseTicket, signInStep, payStep]);
   const ticketLabel = chooseTicket || namesType ? chosen?.name || null : null;
   const lines = useMemo(
     () => orderLines({ fee, items: shelf, picks, ticket: ticketLabel, discount: discount > 0 ? { code: applied.code, amount: discount } : null }),
@@ -868,16 +899,22 @@ function Flow({ event, club, info, onDone, earlier = null }) {
       : !onSale(chosen)
         ? { ticket_type: "This ticket isn't on sale now. Choose another." }
         : {};
-  const errorsOf = (stepId) => (stepId === "details" ? detailErrors : stepId === "questions" ? answerErrors : stepId === "ticket" ? ticketErrors : {});
-  const orderOf = (stepId) =>
-    stepId === "details" ? DETAIL_KEYS : stepId === "questions" ? shownQuestions.map((q) => `q:${q.key}`) : stepId === "ticket" ? ["ticket_type"] : [];
+  const errorsOf = (stepId) => (stepId === "details" ? { ...detailErrors, ...answerErrors } : stepId === "ticket" ? ticketErrors : {});
+  const orderOf = (stepId) => (stepId === "details" ? [...DETAIL_KEYS, ...shownQuestions.map((q) => `q:${q.key}`)] : stepId === "ticket" ? ["ticket_type"] : []);
 
   // The step: the one the address names, but never past a step that still needs something.
   const want = params.get("step");
   const firstBad = steps.findIndex((s) => Object.keys(errorsOf(s.id)).length > 0);
-  let index = Math.max(0, steps.findIndex((s) => s.id === want));
+  let index = Math.max(0, steps.findIndex((s) => s.id === want && !s.end));
   if (firstBad !== -1 && index > firstBad) index = firstBad;
+  // Sign-in: signed in (or going on as a guest) is past it; signed out, nothing comes before it.
+  const pastSignIn = Boolean(accountEmail) || guest;
+  if (signInStep && pastSignIn && index === 0) index = 1;
+  if (signInStep && !pastSignIn) index = 0;
   const step = steps[index];
+  // The step that registers: the last one before "Done", or Pay.
+  const lastIndex = steps[steps.length - 1].end ? steps.length - 2 : steps.length - 1;
+  const registers = index === lastIndex;
 
   /** This page's address with the step `id` in it (the first step has none). */
   const hrefFor = useCallback(
@@ -999,6 +1036,11 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   const back = () => {
     const prev = steps[index - 1];
     if (!prev) return;
+    // A guest going back to sign in: the choice is undone, so the sign-in step shows.
+    if (prev.id === "signin") {
+      if (accountEmail) return;
+      setGuest(false);
+    }
     // Opened from the step before: back through history, so the phone's back button agrees.
     if (openedFrom.current[step.id] === prev.id) {
       delete openedFrom.current[step.id];
@@ -1008,6 +1050,11 @@ function Flow({ event, club, info, onDone, earlier = null }) {
 
   const changeEmail = () => {
     setProblem(null);
+    // Already on the details (a free event registers from them): just the field.
+    if (step.id === "details") {
+      setTimeout(() => focusField("email"), 0);
+      return;
+    }
     focusNext.current = "email";
     goTo("details", { edit: true });
   };
@@ -1068,11 +1115,12 @@ function Flow({ event, club, info, onDone, earlier = null }) {
     if (p.ticketTypes || p.kind === "full") tix.reload();
     if (p.kind === "fields" && p.fields.discount_code) code.refuse(p.fields.discount_code);
     // A ticket refused where there was no choice of tickets: said on the review, with its waiting list when it has one.
+    const lastStep = steps[lastIndex].id;
     if (p.kind === "fields" && p.fields.ticket_type && !steps.some((s) => s.id === "ticket")) {
       setProblem(
         p.waitlist
-          ? { kind: "full", title: "Tickets just sold out", message: "Join the waiting list and we'll email you if a place opens up.", waitlist: true }
-          : { kind: "message", message: p.fields.ticket_type },
+          ? { kind: "full", step: lastStep, title: "Tickets just sold out", message: "Join the waiting list and we'll email you if a place opens up.", waitlist: true }
+          : { kind: "message", step: lastStep, message: p.fields.ticket_type },
       );
       return;
     }
@@ -1081,25 +1129,25 @@ function Flow({ event, club, info, onDone, earlier = null }) {
       setItems(next.items);
       setPicks(next.picks);
       const onShelf = steps.some((s) => s.id === "addons") && shelf.some((i) => String(i.id) === p.itemId);
-      setProblem({ ...p, step: onShelf ? "addons" : "review" });
+      setProblem({ ...p, step: onShelf ? "addons" : lastStep });
       if (onShelf) goTo("addons", { edit: true });
       return;
     }
     if (p.kind !== "fields") {
-      setProblem(p);
+      setProblem({ ...p, step: lastStep });
       return;
     }
     setServerErrors(p.fields);
     const keys = Object.keys(p.fields);
     const target = steps.find((s) => keys.some((k) => ownsKey(s.id, k)));
     if (!target) {
-      setProblem({ kind: "message", message: p.message || Object.values(p.fields)[0] });
+      setProblem({ kind: "message", step: lastStep, message: p.message || Object.values(p.fields)[0] });
       return;
     }
     const firstKey = orderOf(target.id).find((k) => p.fields[k]) || keys[0];
-    setProblem({ kind: "fields", step: target.id, message: p.message });
+    setProblem({ kind: "fields", step: target.id, message: p.message, answers: keys.every((k) => k.startsWith("q:")) });
     if (target.id === step.id) {
-      // On this step already (a discount code refused on the review): no new history entry, just the field.
+      // On this step already (a discount code refused on Pay): no new history entry, just the field.
       setTimeout(() => focusField(firstKey), 0);
       return;
     }
@@ -1107,7 +1155,7 @@ function Flow({ event, club, info, onDone, earlier = null }) {
     goTo(target.id, { edit: true });
   };
 
-  const paymentProblem = (outcome, error = null) => ({ kind: "payment", ...describePayment(outcome, error, { email: values.email }) });
+  const paymentProblem = (outcome, error = null) => ({ kind: "payment", step: steps[lastIndex].id, ...describePayment(outcome, error, { email: values.email }) });
 
   const submit = async () => {
     if (busy.current) return;
@@ -1135,6 +1183,9 @@ function Flow({ event, club, info, onDone, earlier = null }) {
       ticketTypeId: sendType,
       ticketKey: keyFor(linked, linkedKey, sendType),
       discountCode: showCode ? code.toSend : null,
+      organisation: values.organisation,
+      followClub: Boolean(clubName) && followClub,
+      sponsors,
     });
     let stage = "register";
     let responseData = null;
@@ -1164,7 +1215,7 @@ function Flow({ event, club, info, onDone, earlier = null }) {
         release();
         return;
       }
-      const result = await payOrder(order, { name: values.name, email: values.email, phone: values.phone });
+      const result = await payOrder(order, { name: values.name, email: values.email, phone: values.phone, method });
       if (result.outcome === "paid") {
         finish(responseData, true);
         return;
@@ -1183,10 +1234,6 @@ function Flow({ event, club, info, onDone, earlier = null }) {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (step.id === "review") {
-      submit();
-      return;
-    }
     const errs = errorsOf(step.id);
     const bad = orderOf(step.id).filter((k) => errs[k]);
     if (bad.length) {
@@ -1194,8 +1241,12 @@ function Flow({ event, club, info, onDone, earlier = null }) {
       focusField(bad[0]);
       return;
     }
+    if (registers) {
+      submit();
+      return;
+    }
     const allGood = steps.every((s) => Object.keys(errorsOf(s.id)).length === 0);
-    if (editing && allGood) goTo("review");
+    if (editing && allGood) goTo(steps[lastIndex].id);
     else goTo(steps[index + 1].id, { edit: editing });
   };
 
@@ -1228,59 +1279,83 @@ function Flow({ event, club, info, onDone, earlier = null }) {
     );
   }
 
-  const isReview = step.id === "review";
-  const title = isReview ? (approval ? "Review and register" : pays ? "Review and pay" : "Review and confirm") : step.title;
+  const onPay = step.id === "pay";
+  const firstShown = signInStep ? 1 : 0;
+  const title = onPay ? (total === null ? "Pay" : total > 0 ? `Pay ${rupees(total)}` : "Confirm your ticket") : step.title;
   const reviews = approvalNote(confirmerClub);
   const ledes = {
+    signin: "So we can send your ticket. No password — we email you a code.",
     ticket: `${club?.name || "The organisers"} sell${club?.name ? "s" : ""} more than one kind of ticket for this event. Pick yours.`,
     details: approval
       ? `It takes a minute. ${reviews}`
       : accountEmail
-        ? "It takes a minute. Your ticket comes by email and lands in your MyOtherApp app."
+        ? "Filled in from your profile — check and continue."
         : "It takes a minute. Your ticket comes by email.",
-    questions: `${club?.name || "The organisers"} would like to know a little more. Questions marked * need an answer.`,
     addons: "Paid together with your registration and collected at the event. Skip it if you don't want anything.",
-    review: approval
-      ? `Check everything is right, then register. ${reviews}${pays ? " You pay only if yours is confirmed." : ""}`
-      : "Check everything is right before you go ahead.",
+    pay: null,
   };
   const suggestion = touched.email ? suggestEmail(values.email) : null;
   const busyNow = phase !== "idle";
-  const go = isReview
-    ? approval
-      ? "Register"
-      : pays
-        ? total === null
-          ? "Continue to payment"
-          : `Pay ${rupees(total)}`
-        : "Confirm registration"
-    : editing
-      ? "Save and review"
-      : "Continue";
+  const go = registers ? (onPay && total !== 0 ? (total === null ? "Continue to payment" : `Pay ${rupees(total)} with ${METHODS[method].short}`) : "Register") : "Continue";
   const busyLabel = phase === "paying" ? "Opening payment…" : "Registering…";
-  const problemHere = problem && (problem.step || "review") === step.id;
+  // A problem said on a step that has since gone (Pay, once the club reviews registrations) is said on the last one.
+  const problemStep = problem && steps.some((s) => s.id === problem.step) ? problem.step : steps[lastIndex].id;
+  const problemHere = problem && problemStep === step.id;
+  // Back, except to the sign-in a signed-in person is already past.
+  const prev = steps[index - 1];
+  const canBack = Boolean(prev) && !(prev.id === "signin" && accountEmail);
+  const sponsorBox = Boolean(event.has_sponsors);
+  // The account's phone, masked until the field is used (Figma W11.2).
+  const phoneShown = !phoneOpen && accountPhone && values.phone === accountPhone ? maskPhone(values.phone) : values.phone;
+
+  const head = (
+    <>
+      <Progress steps={steps} index={index} locked={accountEmail ? ["signin"] : []} onJump={(id) => (id === "signin" ? back() : goTo(id, { edit: true }))} />
+      <header key={step.id} className="rg-step-head">
+        <h1 id="rg-step-title" className="rg-h1" ref={heading} tabIndex={-1}>
+          <span className="dc-sr">
+            Step {index + 1} of {steps.length}:{" "}
+          </span>
+          {title}
+        </h1>
+        {ledes[step.id] ? <p className="rg-lede">{ledes[step.id]}</p> : null}
+      </header>
+    </>
+  );
+
+  if (step.id === "signin") {
+    return (
+      <div className="rg-layout">
+        {summary}
+        <div className="rg-main">
+          <div className={`rg-form${stepping ? " is-stepping" : ""}`} aria-labelledby="rg-step-title" role="group">
+            {head}
+            <SignInStep
+              email={values.email}
+              name={values.name}
+              onEmail={(email) => setValues((v) => ({ ...v, email }))}
+              onGuest={() => {
+                setGuest(true);
+                goTo(steps[1].id);
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rg-layout">
       {summary}
       <div className="rg-main">
         <form className={`rg-form${stepping ? " is-stepping" : ""}`} noValidate onSubmit={onSubmit} aria-labelledby="rg-step-title">
-          <Progress steps={steps} index={index} onJump={(id) => goTo(id, { edit: isReview })} />
-
-          <header key={step.id} className="rg-step-head">
-            <h1 id="rg-step-title" className="rg-h1" ref={heading} tabIndex={-1}>
-              <span className="dc-sr">
-                Step {index + 1} of {steps.length}:{" "}
-              </span>
-              {title}
-            </h1>
-            <p className="rg-lede">{ledes[step.id]}</p>
-          </header>
+          {head}
 
           {/* Signed in, registered before and cancelled (or it expired): said once, on the first step. */}
-          {earlier && index === 0 ? <EarlierNote note={earlier} /> : null}
+          {earlier && index === firstShown ? <EarlierNote note={earlier} /> : null}
           {/* A link to a ticket the list doesn't have (an old link, or the ticket is gone): said on the first step. */}
-          {index === 0 ? <LinkedTicketGone ticketing={ticketing} linked={linked} className="rg-tt-note" /> : null}
+          {index === firstShown ? <LinkedTicketGone ticketing={ticketing} linked={linked} className="rg-tt-note" /> : null}
 
           {step.id === "ticket" ? (
             <div className="rg-fields">
@@ -1309,28 +1384,6 @@ function Flow({ event, club, info, onDone, earlier = null }) {
             </div>
           ) : null}
 
-          {step.id === "details" && auth.enabled && !accountEmail ? (
-            <p className="ac-haveapp">
-              <GoogleMark size={16} />
-              <span>
-                Have the app?{" "}
-                <button type="button" className="ac-linkbtn" onClick={() => auth.openSignIn({ reason: "register" })}>
-                  Sign in with Google
-                </button>{" "}
-                or{" "}
-                <button
-                  type="button"
-                  className="ac-linkbtn"
-                  aria-label="Sign in with your email"
-                  onClick={() => auth.openSignIn({ reason: "register", view: "email", email: values.email })}
-                >
-                  your email
-                </button>{" "}
-                to keep this ticket in your account.
-              </span>
-            </p>
-          ) : null}
-
           {step.id === "details" ? (
             <div className="rg-fields">
               <TextField
@@ -1347,20 +1400,13 @@ function Flow({ event, club, info, onDone, earlier = null }) {
                 name="email"
                 label="Email"
                 required
-                hint={accountEmail ? null : "Your ticket is sent here."}
+                hint="Your ticket goes here"
                 value={values.email}
                 onChange={setValue("email")}
                 onBlur={leave("email", values.email)}
                 error={errorFor("email")}
                 extra={
-                  accountEmail ? (
-                    <p className="ac-signedas">
-                      Signed in as <strong>{accountEmail}</strong> · Not you?{" "}
-                      <button type="button" className="ac-linkbtn" onClick={auth.signOut}>
-                        Sign out
-                      </button>
-                    </p>
-                  ) : suggestion ? (
+                  !accountEmail && suggestion ? (
                     <p className="rg-suggest">
                       Did you mean{" "}
                       <button type="button" onClick={() => setValue("email")(suggestion)}>
@@ -1379,19 +1425,26 @@ function Flow({ event, club, info, onDone, earlier = null }) {
                   spellCheck: false,
                   enterKeyHint: "next",
                   placeholder: "you@example.com",
-                  ...(accountEmail ? { readOnly: true, "aria-readonly": true } : {}),
+                  ...(accountEmail ? { readOnly: true, "aria-readonly": true, title: `Signed in as ${accountEmail}` } : {}),
                 }}
               />
               <TextField
                 name="phone"
-                label="Phone number"
+                label="Phone (WhatsApp)"
                 required
-                hint="WhatsApp, if you have it."
-                value={values.phone}
+                hint="Only for event-day updates"
+                value={phoneShown}
                 onChange={setValue("phone")}
                 onBlur={leave("phone", values.phone)}
                 error={errorFor("phone")}
-                inputProps={{ type: "tel", autoComplete: "tel", inputMode: "tel", enterKeyHint: "done", placeholder: "98765 43210" }}
+                inputProps={{
+                  type: "tel",
+                  autoComplete: "tel",
+                  inputMode: "tel",
+                  enterKeyHint: "next",
+                  placeholder: "98765 43210",
+                  onFocus: () => setPhoneOpen(true),
+                }}
               />
               {values.phone.trim() ? (
                 <CheckField
@@ -1417,11 +1470,16 @@ function Flow({ event, club, info, onDone, earlier = null }) {
                   }}
                 />
               ) : null}
-            </div>
-          ) : null}
-
-          {step.id === "questions" ? (
-            <div className="rg-fields">
+              <TextField
+                name="organisation"
+                label="College or company"
+                optionalMark={false}
+                value={values.organisation || ""}
+                onChange={setValue("organisation")}
+                error={errorFor("organisation")}
+                inputProps={{ type: "text", autoComplete: "organization", enterKeyHint: "next", maxLength: 120 }}
+              />
+              {shownQuestions.length ? <p className="rg-from">From the club</p> : null}
               {shownQuestions.map((q) => (
                 <QuestionField
                   key={q.key}
@@ -1438,109 +1496,49 @@ function Flow({ event, club, info, onDone, earlier = null }) {
                   {revealSaid}
                 </p>
               ) : null}
+              {clubName || sponsorBox ? (
+                <div className="rg-boxes">
+                  {clubName ? (
+                    <CheckField
+                      name="follow_club"
+                      label={`Keep me posted about ${clubName} events`}
+                      value={followClub ? "Yes" : ""}
+                      option="Yes"
+                      onChange={(v) => setFollowClub(v === "Yes")}
+                    />
+                  ) : null}
+                  {sponsorBox ? (
+                    <CheckField
+                      name="sponsors"
+                      label="Share my name and email with this event’s sponsors"
+                      value={sponsors ? "Yes" : ""}
+                      option="Yes"
+                      onChange={(v) => setSponsors(v === "Yes")}
+                    />
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           ) : null}
 
           {step.id === "addons" ? <MerchPicker items={shelf} picks={picks} onChange={setShelfPicks} /> : null}
 
-          {isReview ? (
-            <div className="rg-review">
-              {chooseTicket && chosen ? (
-                <ReviewBlock title="Your ticket" editLabel="Change your ticket" onEdit={() => goTo("ticket", { edit: true })}>
-                  <dl className="rg-dl">
-                    <div>
-                      <dt>Ticket</dt>
-                      <dd>
-                        {chosen.name} · {typePrice(chosen)}
-                      </dd>
-                    </div>
-                  </dl>
-                </ReviewBlock>
-              ) : null}
-              <ReviewBlock title="Your details" editLabel="Edit your details" onEdit={() => goTo("details", { edit: true })}>
-                <dl className="rg-dl">
-                  <div>
-                    <dt>Name</dt>
-                    <dd>{values.name}</dd>
-                  </div>
-                  <div>
-                    <dt>Email</dt>
-                    <dd>{values.email}</dd>
-                  </div>
-                  <div>
-                    <dt>Phone</dt>
-                    <dd>{values.phone}</dd>
-                  </div>
-                  {byWhatsapp ? (
-                    <div>
-                      <dt>WhatsApp</dt>
-                      <dd>Your ticket and reminders, there too</dd>
-                    </div>
-                  ) : null}
-                  {byClubUpdates ? (
-                    <div>
-                      <dt>Club updates</dt>
-                      <dd>From {clubName || "the club"} on WhatsApp</dd>
-                    </div>
-                  ) : null}
-                </dl>
-              </ReviewBlock>
-              {shownQuestions.length ? (
-                <ReviewBlock title="Your answers" editLabel="Edit your answers" onEdit={() => goTo("questions", { edit: true })}>
-                  <dl className="rg-dl rg-dl--stack">
-                    {shownQuestions.map((q) => (
-                      <div key={q.key}>
-                        <dt>{q.label}</dt>
-                        <dd className={kept[q.key] ? undefined : "is-empty"}>{kept[q.key] || "Not answered"}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </ReviewBlock>
-              ) : null}
-              <section className="rg-rblock rg-rblock--pay" aria-labelledby="rg-order-title">
-                <div className="rg-rblock-head">
-                  <h2 className="rg-h2" id="rg-order-title">
-                    Your order
-                  </h2>
-                  {shelf.length ? (
-                    <button type="button" className="rg-edit" onClick={() => goTo("addons", { edit: true })} aria-label="Edit your add-ons">
-                      Edit
-                    </button>
-                  ) : null}
+          {onPay ? (
+            <div className="rg-pay">
+              {total !== 0 ? (
+                <div className="rg-methods" role="radiogroup" aria-label="How you'll pay">
+                  {Object.entries(METHODS).map(([id, m]) => (
+                    <label key={id} className={`rg-method${method === id ? " is-on" : ""}`}>
+                      <input type="radio" name="method" value={id} checked={method === id} onChange={() => setMethod(id)} />
+                      <span className="rg-method-text">
+                        <strong>{m.label}</strong>
+                        <span>{m.sub}</span>
+                      </span>
+                    </label>
+                  ))}
                 </div>
-                {showCode ? <DiscountCodeField code={code} error={serverErrors.discount_code || null} onChanged={() => changed("discount_code")} /> : null}
-                <Lines lines={lines} total={total} />
-                {approval && items?.length ? (
-                  <p className="rg-mailnote">
-                    <Icon name="bag" size={16} />
-                    <span>Add-ons can&rsquo;t be picked when registrations are reviewed.</span>
-                  </p>
-                ) : null}
-                <p className="rg-mailnote">
-                  <Icon name="mail" size={16} />
-                  {approval ? (
-                    <span>
-                      If {clubLabel(confirmerClub, { start: false })} confirms your registration, we&rsquo;ll email <strong>{values.email}</strong>
-                      {pays ? " a link to pay." : " your ticket."}
-                    </span>
-                  ) : (
-                    <span>
-                      Your ticket goes to <strong>{values.email}</strong>
-                      {accountEmail ? " and into your MyOtherApp app" : ""}
-                      {pays ? " once the payment goes through." : "."}
-                    </span>
-                  )}
-                </p>
-                {paysNow ? (
-                  <p className="rg-paynote">
-                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
-                      <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-                      <path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" />
-                    </svg>
-                    Payment is handled securely by Razorpay.
-                  </p>
-                ) : null}
-              </section>
+              ) : null}
+              {showCode ? <DiscountCodeField code={code} error={serverErrors.discount_code || null} onChanged={() => changed("discount_code")} /> : null}
             </div>
           ) : null}
 
@@ -1583,14 +1581,14 @@ function Flow({ event, club, info, onDone, earlier = null }) {
 
           <div className="rg-bar">
             <div className="rg-bar-in">
-              {index > 0 ? (
+              {canBack ? (
                 <button type="button" className="rg-bar-back" onClick={back} disabled={busyNow}>
                   <Icon name="arrowLeft" size={18} />
                   <span className="rg-bar-back-text">Back</span>
-                  <span className="dc-sr"> to {steps[index - 1].title.toLowerCase()}</span>
+                  <span className="dc-sr"> to {prev.title.toLowerCase()}</span>
                 </button>
               ) : null}
-              <p className={`rg-bar-total${isReview ? " is-review" : ""}`}>
+              <p className={`rg-bar-total${registers ? " is-review" : ""}`}>
                 {/* Under review, nothing is paid now: what the ticket costs, once the club confirms. */}
                 <span>{approval ? "Price" : "Total"}</span>
                 <strong>{total === null ? "Paid" : total > 0 ? rupees(total) : "Free"}</strong>
@@ -1602,14 +1600,13 @@ function Flow({ event, club, info, onDone, earlier = null }) {
                     {busyLabel}
                   </>
                 ) : (
-                  <>
-                    {go}
-                    {isReview ? null : <Icon name="arrowRight" size={18} />}
-                  </>
+                  go
                 )}
               </button>
             </div>
           </div>
+          {step.id === "details" && sponsorBox ? <p className="rg-after">Sponsors only get your details if you tick the box. You can change this later in Settings.</p> : null}
+          {onPay && total !== 0 ? <p className="rg-after">Payments are handled by Razorpay. We never see your card or UPI PIN.</p> : null}
           <p className="dc-sr" role="status">
             {busyNow ? busyLabel : ""}
           </p>
@@ -1687,10 +1684,6 @@ export default function Register({ event, club = null }) {
   return (
     <SitePage checkout>
       <div className="dc-wrap rg" data-dark="">
-        <Link className="rg-back" href={eventPath(event)}>
-          <Icon name="arrowLeft" size={16} />
-          Back to event
-        </Link>
         {body}
       </div>
     </SitePage>

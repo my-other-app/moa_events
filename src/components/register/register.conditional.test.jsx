@@ -50,19 +50,39 @@ function show(questions = CONDITIONAL_FORM) {
 const field = (re) => screen.getByLabelText(re);
 const go = () => fireEvent.click(document.querySelector(".rg-go"));
 const heading = (name) => screen.findByRole("heading", { level: 1, name });
+
+/** The details step (Figma W11.2): signed out with sign-in on, through "Continue as guest" first (W11.1). */
+async function toDetails() {
+  await screen.findByRole("heading", { level: 1, name: /Your details|Sign in to register/ });
+  const guest = screen.queryByRole("button", { name: "Continue as guest" });
+  if (guest) {
+    fireEvent.click(guest);
+    await screen.findByRole("heading", { level: 1, name: /Your details/ });
+  }
+}
+
+/** On to the step that registers: Pay for a paid ticket (W11.3); a free one registers from the details. */
+async function toLast() {
+  if (/Continue/.test(document.querySelector(".rg-go")?.textContent || "")) {
+    fireEvent.click(document.querySelector(".rg-go"));
+    await screen.findByRole("heading", { level: 1, name: /Pay|Confirm your ticket/ });
+  }
+}
 const radio = (name) => screen.getByRole("radio", { name });
-const shownLabels = () => [...document.querySelectorAll(".rg-fields > .rg-field :is(label.rg-label, legend.rg-label)")].map((l) => l.firstChild.textContent.trim());
+// The club's questions only (under "From the club" on the details step, Figma W11.2), not the details themselves.
+const shownLabels = () =>
+  [...document.querySelectorAll(".rg-fields > .rg-field")]
+    .filter((f) => f.querySelector('[id^="rg-f-q_"]'))
+    .map((f) => f.querySelector(":is(label.rg-label, legend.rg-label)").firstChild.textContent.trim());
 const note = () => screen.getByTestId("rg-reveal-note").textContent;
 const sent = () => eventsApi.registerForEvent.mock.calls[0][1].additional_details;
 
 async function toQuestions(questions) {
   show(questions);
-  await heading(/Your details/);
+  await toDetails();
   fireEvent.change(field(/^Full name/), { target: { value: "Asha Rao" } });
   fireEvent.change(field(/^Email/), { target: { value: "asha@example.org" } });
-  fireEvent.change(field(/^Phone number/), { target: { value: "98765 43210" } });
-  go();
-  await heading(/A few questions/);
+  fireEvent.change(field(/^Phone/), { target: { value: "98765 43210" } });
 }
 
 const choose = (key, value) => fireEvent.change(field(new RegExp(`^${LABELS[key]}`)), { target: { value } });
@@ -96,8 +116,9 @@ describe("a form with conditional questions", () => {
     expect(note()).toBe("3 new questions: College name, Year of study, Degree type.");
     // Sent as required: false on the wire, but required when shown.
     expect(field(/^College name/)).toHaveAttribute("aria-required", "true");
-    expect(field(/^College name/).closest(".rg-field").querySelector(".rg-req")).not.toBeNull();
-    expect(screen.queryAllByText("Optional")).toHaveLength(0);
+    // Needed: no "(optional)" after its label (Figma W11.2 marks only the optional ones).
+    expect(field(/^College name/).closest(".rg-field").querySelector(".rg-opt")).toBeNull();
+    expect(screen.queryAllByText(/\(optional\)/)).toHaveLength(0);
     // They drop in; the questions already there don't.
     expect(field(/^College name/).closest(".rg-field")).toHaveClass("is-revealed");
     expect(radio("Student").closest(".rg-field")).not.toHaveClass("is-revealed");
@@ -161,11 +182,10 @@ describe("a form with conditional questions", () => {
     expect(document.activeElement).toBe(field(/^Company/));
     type("company", "Acme");
     choose("experience", "3-5");
-    go();
-    await heading(/Review and confirm/);
+    await toLast();
   });
 
-  it("reviews and sends only the answers that apply, never a hidden one", async () => {
+  it("shows and sends only the answers that apply, never a hidden one", async () => {
     eventsApi.registerForEvent.mockReturnValue(new Promise(() => {}));
     await toQuestions();
     fireEvent.click(radio("Student"));
@@ -177,10 +197,9 @@ describe("a form with conditional questions", () => {
     type("company", "Acme");
     choose("experience", "3-5");
     choose("tshirt", "L");
-    go();
-    await heading(/Review and confirm/);
-    const review = screen.getByRole("region", { name: "Your answers" });
-    expect([...review.querySelectorAll("dt")].map((d) => d.textContent)).toEqual([LABELS.status, LABELS.company, LABELS.experience, LABELS.tshirt]);
+    await toLast();
+    // Only what applies is on the form when it is sent.
+    expect(shownLabels()).toEqual([LABELS.status, LABELS.company, LABELS.experience, LABELS.tshirt]);
     go();
     await waitFor(() => expect(eventsApi.registerForEvent).toHaveBeenCalled());
     expect(sent()).toEqual({ status: "Working", company: "Acme", experience: "3-5", tshirt: "L" });
@@ -195,8 +214,7 @@ describe("a form with conditional questions", () => {
     fireEvent.click(radio("PG"));
     type("pg_spec", "VLSI");
     choose("tshirt", "S");
-    go();
-    await heading(/Review and confirm/);
+    await toLast();
     go();
     await waitFor(() => expect(eventsApi.registerForEvent).toHaveBeenCalled());
     expect(sent()).toEqual({ status: "Student", college: "COEP", year: "4", degree_type: "PG", pg_spec: "VLSI", tshirt: "S" });
@@ -212,12 +230,9 @@ describe("a form with conditional questions", () => {
       }),
     );
     show();
-    await heading(/Your details/);
-    go();
-    await heading(/A few questions/);
+    await toDetails();
     expect(shownLabels()).toEqual([LABELS.status, LABELS.company, LABELS.experience, LABELS.tshirt]);
-    go();
-    await heading(/Review and confirm/);
+    await toLast();
     go();
     await waitFor(() => expect(eventsApi.registerForEvent).toHaveBeenCalled());
     expect(sent()).toEqual({ status: "Working", company: "Acme", experience: "0-2", tshirt: "M" });
@@ -232,14 +247,12 @@ describe("a form with conditional questions", () => {
       }),
     );
     show();
-    await heading(/Your details/);
-    go();
-    await heading(/A few questions/);
+    await toDetails();
     fireEvent.click(radio("Student"));
     expect(field(/^College name/)).toHaveValue("");
   });
 
-  it("puts the server's 400 beside the question it names, on the questions step", async () => {
+  it("puts the server's 400 beside the question it names, on the details step", async () => {
     eventsApi.registerForEvent.mockRejectedValue(
       Object.assign(new Error("x"), {
         status: 400,
@@ -253,10 +266,8 @@ describe("a form with conditional questions", () => {
     fireEvent.click(radio("PG"));
     type("pg_spec", "VLSI");
     choose("tshirt", "XL");
+    await toLast();
     go();
-    await heading(/Review and confirm/);
-    go();
-    await heading(/A few questions/);
     expect(await screen.findByText("Keep it under 2000 characters.")).toBeInTheDocument();
     expect(field(/^PG specialisation/)).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("Check the highlighted answers")).toBeInTheDocument();
@@ -283,8 +294,7 @@ describe("a form without conditions", () => {
     choose("experience", "5+");
     choose("tshirt", "M");
     expect(document.querySelectorAll(".is-revealed")).toHaveLength(0);
-    go();
-    await heading(/Review and confirm/);
+    await toLast();
     go();
     await waitFor(() => expect(eventsApi.registerForEvent).toHaveBeenCalled());
     expect(sent()).toEqual({ status: "Working", college: "COEP", year: "2", degree_type: "UG", pg_spec: "VLSI", company: "Acme", experience: "5+", tshirt: "M" });

@@ -86,20 +86,37 @@ function show(page, { ticketing = undefined, info = {}, path = null } = {}) {
 const field = (re) => screen.getByLabelText(re);
 const go = () => fireEvent.click(document.querySelector(".rg-go"));
 const heading = (name) => screen.findByRole("heading", { level: 1, name });
+
+/** The details step (Figma W11.2): signed out with sign-in on, through "Continue as guest" first (W11.1). */
+async function toDetails() {
+  await screen.findByRole("heading", { level: 1, name: /Your details|Sign in to register/ });
+  const guest = screen.queryByRole("button", { name: "Continue as guest" });
+  if (guest) {
+    fireEvent.click(guest);
+    await screen.findByRole("heading", { level: 1, name: /Your details/ });
+  }
+}
+
+/** On to the step that registers: Pay for a paid ticket (W11.3); a free one registers from the details. */
+async function toLast() {
+  if (/Continue/.test(document.querySelector(".rg-go")?.textContent || "")) {
+    fireEvent.click(document.querySelector(".rg-go"));
+    await screen.findByRole("heading", { level: 1, name: /Pay|Confirm your ticket/ });
+  }
+}
 const refuse = (status, message, error_code, errors = null) => Object.assign(new Error(message), { status, data: { message, errors, error_code } });
 
 function fillDetails() {
   fireEvent.change(field(/^Full name/), { target: { value: "Asha Rao" } });
   fireEvent.change(field(/^Email/), { target: { value: "asha@example.org" } });
-  fireEvent.change(field(/^Phone number/), { target: { value: "98765 43210" } });
+  fireEvent.change(field(/^Phone/), { target: { value: "98765 43210" } });
 }
 
 async function toReview(page, options) {
   show(page, options);
-  await heading(/Your details/);
+  await toDetails();
   fillDetails();
-  go();
-  await heading(/Review and/);
+  await toLast();
 }
 
 let razorpay;
@@ -144,7 +161,7 @@ describe("choosing a ticket", () => {
     show(paid, { ticketing: SEVERAL });
     expect(await heading(/Choose your ticket/)).toBeInTheDocument();
     const steps = screen.getByRole("list", { name: "Registration steps" });
-    expect(within(steps).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Ticket", "Details", "Review"]);
+    expect(within(steps).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Ticket", "Details", "Pay"]);
     expect(screen.getByRole("radio", { name: /Early bird/ })).toBeEnabled();
     expect(screen.getByText("Only 5 left")).toBeInTheDocument();
     // Sold out, with its waiting list open: can't be chosen, can be waited for.
@@ -157,13 +174,14 @@ describe("choosing a ticket", () => {
     fireEvent.click(screen.getByRole("radio", { name: /VIP/ }));
     expect(screen.queryByText("Choose a ticket.")).toBeNull();
     go();
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
-    go();
-    await heading(/Review and pay/);
-    const ticketBlock = screen.getByRole("region", { name: "Your ticket" });
-    expect(within(ticketBlock).getByText("VIP · ₹499")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pay ₹499" })).toBeInTheDocument();
+    await toLast();
+    // No review page (Figma W11.3): the event's card names the ticket and its price.
+    const summary = screen.getByRole("complementary", { name: "Your registration" });
+    expect(within(summary).getByText("VIP", { selector: ".rg-line-sub" })).toBeInTheDocument();
+    expect(within(summary).getAllByText("₹499").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Pay ₹499 with UPI" })).toBeInTheDocument();
     go();
     await waitFor(() => expect(window.Razorpay).toHaveBeenCalledTimes(1));
     const payload = eventsApi.registerForEvent.mock.calls[0][1];
@@ -199,11 +217,10 @@ describe("choosing a ticket", () => {
     expect(ticketingApi.types).toHaveBeenCalledWith("123", { ticketType: 15 });
     expect(screen.getByRole("radio", { name: /Sponsor/ })).toBeChecked();
     go();
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
-    go();
-    await heading(/Review and confirm/);
-    expect(screen.getByRole("button", { name: "Confirm registration" })).toBeInTheDocument();
+    await toLast();
+    expect(screen.getByRole("button", { name: "Register" })).toBeInTheDocument();
     go();
     expect(await heading(/You.re in/)).toBeInTheDocument();
     expect(eventsApi.registerForEvent.mock.calls[0][1].ticket_type_id).toBe(15);
@@ -223,11 +240,10 @@ describe("choosing a ticket", () => {
     expect(ticketingApi.types).toHaveBeenCalledWith("123", { ticketType: 16, ticketKey: KEY });
     expect(screen.getByRole("radio", { name: /Staff/ })).toBeChecked();
     go();
-    await heading(/Your details/);
+    await toDetails();
     expect(screen.getByTestId("where").textContent).toContain(`ticket_key=${KEY}`);
     fillDetails();
-    go();
-    await heading(/Review and/);
+    await toLast();
     expect(screen.getByTestId("where").textContent).toContain(`ticket_type=16&ticket_key=${KEY}`);
     fireEvent.change(field(/^Discount code/), { target: { value: "crew10" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
@@ -251,10 +267,9 @@ describe("choosing a ticket", () => {
     expect(screen.getByRole("radio", { name: /Sponsor/ })).toBeChecked();
     fireEvent.click(screen.getByRole("radio", { name: /Early bird/ }));
     go();
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
-    go();
-    await heading(/Review and/);
+    await toLast();
     go();
     await waitFor(() => expect(eventsApi.registerForEvent).toHaveBeenCalled());
     const payload = eventsApi.registerForEvent.mock.calls[0][1];
@@ -276,10 +291,9 @@ describe("choosing a ticket", () => {
     await heading(/Choose your ticket/);
     fireEvent.click(screen.getByRole("radio", { name: /VIP/ }));
     go();
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
-    go();
-    await heading(/Review and pay/);
+    await toLast();
     const reads = eventsApi.fetchEvent.mock.calls.length;
     go();
     expect(await heading(/Choose your ticket/)).toBeInTheDocument();
@@ -304,15 +318,15 @@ describe("a discount code", () => {
       is_paid: true,
     });
     await toReview(paid, { ticketing: ONE });
-    expect(screen.getByRole("button", { name: "Pay ₹199" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹199 with UPI" })).toBeInTheDocument();
     fireEvent.change(field(/^Discount code/), { target: { value: "early20" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText("applied", { exact: false })).toBeInTheDocument();
     expect(ticketingApi.checkCode).toHaveBeenCalledWith("123", { code: "early20", ticketTypeId: 12, email: "asha@example.org", phone: "98765 43210" });
-    const order = screen.getByRole("region", { name: "Your order" });
-    expect(within(order).getByText("Discount")).toBeInTheDocument();
+    // The order's lines are on the event's card (Figma W11.3), the code's share among them.
+    const order = screen.getByRole("complementary", { name: "Your registration" });
     expect(within(order).getByText("−₹199")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Confirm registration" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Register" })).toBeInTheDocument();
 
     go();
     expect(await heading(/You.re in/)).toBeInTheDocument();
@@ -332,22 +346,22 @@ describe("a discount code", () => {
     fireEvent.keyDown(field(/^Discount code/), { key: "Enter" });
     expect(await screen.findByText("That code has expired.")).toBeInTheDocument();
     expect(eventsApi.registerForEvent).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Pay ₹199" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹199 with UPI" })).toBeInTheDocument();
   });
 
-  it("a code the registration refuses is said beside the field, on the review", async () => {
+  it("a code the registration refuses is said beside the field, on the Pay step", async () => {
     ticketingApi.checkCode.mockResolvedValue({ code: "LAST1", ticket_type_id: 12, price: 199, discount: 50, amount: 149, free: false });
     eventsApi.registerForEvent.mockRejectedValue(refuse(409, "No uses left", "DISCOUNT_CODE_USED_UP"));
     await toReview(paid, { ticketing: ONE });
     fireEvent.change(field(/^Discount code/), { target: { value: "last1" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(await screen.findByRole("button", { name: "Pay ₹149" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Pay ₹149 with UPI" })).toBeInTheDocument();
     const before = screen.getByTestId("where").textContent;
     go();
     expect(await screen.findByText("That code has been used up.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: /Review and pay/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /Pay ₹/ })).toBeInTheDocument();
     expect(screen.getByTestId("where").textContent).toBe(before);
-    expect(screen.getByRole("button", { name: "Pay ₹199" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹199 with UPI" })).toBeInTheDocument();
     expect(window.Razorpay).not.toHaveBeenCalled();
   });
 
@@ -374,7 +388,7 @@ describe("a full event", () => {
     const join = within(alert).getByRole("group", { name: "Join the waiting list" });
     fireEvent.change(within(join).getByLabelText(/^Name/), { target: { value: "Asha Rao" } });
     fireEvent.change(within(join).getByLabelText(/^Email/), { target: { value: "asha@example.org" } });
-    fireEvent.change(within(join).getByLabelText(/^Phone number/), { target: { value: "98765 43210" } });
+    fireEvent.change(within(join).getByLabelText(/^Phone/), { target: { value: "98765 43210" } });
     fireEvent.click(within(join).getByLabelText(/Tell me on WhatsApp too/));
     fireEvent.click(within(join).getByRole("button", { name: "Join the waiting list" }));
     expect(await screen.findByText("You're number 4 in line for Early bird")).toBeInTheDocument();

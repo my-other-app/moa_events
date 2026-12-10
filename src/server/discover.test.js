@@ -98,7 +98,7 @@ describe("the home page's data", () => {
     expect(data.near).toEqual([]);
     expect([...data.this_week, ...data.popular].map((e) => e.distance_km)).toEqual([null, null]);
     expect(data.clubs.map((c) => [c.slug, c.distance_km])).toEqual([["most-followed", null]]);
-    expect(data.stats).toEqual({ upcoming_events: 5, clubs: 4, cities: 7 });
+    expect(data.stats).toEqual({ upcoming_events: 5, clubs: 4, cities: 7, online_upcoming: 0 });
     expect(Object.fromEntries(new URL(fetch.calls[1].url).searchParams)).toEqual({ sort: "popular", radius_km: "0", offset: "0", limit: "8" });
     // Read for nobody: no point, no visitor; cached a minute with the lists.
     expect(new URL(fetch.calls[0].url).search).toBe("");

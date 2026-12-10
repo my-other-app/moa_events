@@ -64,12 +64,12 @@ export function reportOnlyPolicy({ apiOrigin = process.env.NEXT_PUBLIC_API_BASE_
   const media = "https://media.myotherapp.in https://*.amazonaws.com";
   const parts = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} https://checkout.razorpay.com https://accounts.google.com/gsi/client`,
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} https://checkout.razorpay.com https://accounts.google.com/gsi/client https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     `img-src 'self' data: blob: ${media} https://*.googleusercontent.com`,
     "font-src 'self' data:",
     `connect-src 'self' ${api} ${media} https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io https://api.razorpay.com https://lumberjack.razorpay.com https://accounts.google.com/gsi/`,
-    "frame-src https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://www.google.com https://maps.google.com",
+    "frame-src https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://www.google.com https://maps.google.com https://challenges.cloudflare.com",
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

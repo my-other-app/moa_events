@@ -7,4 +7,6 @@ export NEXT_PUBLIC_SOCIAL_LINKEDIN=${NEXT_PUBLIC_SOCIAL_LINKEDIN:-https://www.li
 # Figma's footer always has "Topics": don't let a slow API answer drop it from a capture.
 export PX_TOPICS=1
 export NEXT_PUBLIC_GOOGLE_CLIENT_ID=${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-pixel-preview.apps.googleusercontent.com}
+# Turnstile is not in any frame: never drawn in a capture.
+export NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 NODE_OPTIONS="--require $E/e2e/tools/freeze-clock.cjs" exec npx next dev -p ${PX_PORT:-3005}

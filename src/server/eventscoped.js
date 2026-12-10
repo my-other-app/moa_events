@@ -29,8 +29,10 @@ export async function eventFor({ params, searchParams, sub }) {
  * doesn't carry the event's whole description, guidelines and contacts
  * twice (in its HTML and in React's data).
  */
-export function registerEvent(e) {
+export function registerEvent(e, page = null) {
   return {
+    // Figma W11.2's "Share my name and email with this event's sponsors" box: only for an event that has sponsors.
+    ...(page?.sponsors?.length ? { has_sponsors: true } : {}),
     id: e.id,
     slug: e.slug,
     name: e.name,

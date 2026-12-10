@@ -132,6 +132,19 @@ export const accountApi = {
   /** The code typed back: {email_verified, email_verified_at, merged, registrations_transferred}. */
   verifyEmail: (code) => apiClient.post("/api/v1/auth/email/verify", { code }).then((r) => r.data),
 
+  /**
+   * Passwordless sign-in (Figma W11.1, owner Q41; contract in docs/WEBSITE_PIXEL.md "Email-code sign-in"):
+   * a six-digit code to any address, account or not. 204, nothing in the body.
+   */
+  sendLoginCode: (email, turnstileToken = null) =>
+    apiClient.post("/api/v1/auth/email/login-code", { email, ...(turnstileToken ? { turnstile_token: turnstileToken } : {}) }, SIGN_IN()).then(() => true),
+
+  /** The code typed back: the same session as POST /auth/token (an account is made for a new address). */
+  codeSignIn: ({ email, code, fullName = null, totpCode = null }) =>
+    apiClient
+      .post("/api/v1/auth/email/login", { email, code, ...(fullName ? { full_name: fullName } : {}), ...(totpCode ? { totp_code: totpCode } : {}) }, SIGN_IN())
+      .then((r) => r.data),
+
   /** A reset code to the address, if it has an account: {sent: true} either way. */
   forgotPassword: (email) => apiClient.post("/api/v1/auth/password/forgot", { email }, { skipAuth: true }).then((r) => r.data),
 

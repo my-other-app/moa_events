@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -216,6 +217,71 @@ describe("signing in with Google", () => {
     stubGoogle();
     fireEvent.click(within(sheet).getByRole("button", { name: "Try again" }));
     expect(await within(sheet).findByRole("button", { name: "Sign in with Google" })).toBeInTheDocument();
+  });
+});
+
+describe("signing in with an emailed code", () => {
+  function CodeProbe() {
+    const auth = useAuth();
+    const [said, setSaid] = useState("");
+    return (
+      <div>
+        <button type="button" onClick={() => auth.sendLoginCode("  Ravi@Example.org ").then(() => setSaid("sent"), (e) => setSaid(`refused ${e.response?.status ?? e.message}`))}>
+          Send code
+        </button>
+        <button type="button" onClick={() => auth.codeSignIn({ email: " Ravi@Example.org", code: "482 913" }).then(() => setSaid("in"), (e) => setSaid(`refused ${e.response?.status}`))}>
+          Use code
+        </button>
+        <output data-testid="said">{said}</output>
+      </div>
+    );
+  }
+  const showCode = () =>
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <Probe />
+          <CodeProbe />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+  const said = () => screen.getByTestId("said").textContent;
+
+  it("mails a code to the trimmed address, unsigned, and trades the code for the account's session, dropping the guest token", async () => {
+    const access = accessToken();
+    localStorage.setItem("access_token", "guest-token");
+    on("post", "/api/v1/auth/email/login-code", (c, auth) => {
+      expect(auth).toBeUndefined();
+      expect(JSON.parse(c.data)).toEqual({ email: "Ravi@Example.org" });
+      return reply(c, 204, "");
+    });
+    on("post", "/api/v1/auth/email/login", (c, auth) => {
+      expect(auth).toBeUndefined();
+      expect(JSON.parse(c.data)).toEqual({ email: "Ravi@Example.org", code: "482913" });
+      return reply(c, 200, { access_token: access, refresh_token: "refresh-1", token_type: "Bearer" });
+    });
+    showCode();
+    expect(status()).toBe("signed-out");
+
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+    await waitFor(() => expect(said()).toBe("sent"));
+    expect(status()).toBe("signed-out");
+
+    fireEvent.click(screen.getByRole("button", { name: "Use code" }));
+    await waitFor(() => expect(said()).toBe("in"));
+    await waitFor(() => expect(status()).toBe("signed-in"));
+    expect(getSession()).toMatchObject({ access_token: access, refresh_token: "refresh-1" });
+    expect(localStorage.getItem("access_token")).toBeNull();
+    expect(seen.filter((r) => r.method === "post").map((r) => r.url)).toEqual(["/api/v1/auth/email/login-code", "/api/v1/auth/email/login"]);
+  });
+
+  it("stays signed out when the code is refused", async () => {
+    on("post", "/api/v1/auth/email/login", (c) => reply(c, 400, { message: "That code isn't right.", error_code: "CODE_INVALID" }));
+    showCode();
+    fireEvent.click(screen.getByRole("button", { name: "Use code" }));
+    await waitFor(() => expect(said()).toBe("refused 400"));
+    expect(status()).toBe("signed-out");
+    expect(getSession()).toBeNull();
   });
 });
 

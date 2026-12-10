@@ -48,10 +48,10 @@ describe("the site-wide headers", () => {
     const enforced = SITE_HEADERS.filter((h) => h.key === "Content-Security-Policy").map((h) => h.value);
     expect(enforced).toEqual(["frame-ancestors 'none'"]);
     const report = reportOnlyPolicy({ apiOrigin: "https://api.myotherapp.in", dev: false, reportUri: null });
-    expect(report).toContain("script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://accounts.google.com/gsi/client;");
+    expect(report).toContain("script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://accounts.google.com/gsi/client https://challenges.cloudflare.com;");
     expect(report).toContain("connect-src 'self' https://api.myotherapp.in ");
     // Razorpay's checkout, Google's sign-in, and the venue's Google map on an event page.
-    expect(report).toContain("frame-src https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://www.google.com https://maps.google.com;");
+    expect(report).toContain("frame-src https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://www.google.com https://maps.google.com https://challenges.cloudflare.com;");
     expect(report).toContain("object-src 'none'; base-uri 'self'");
     expect(report).not.toContain("unsafe-eval");
     expect(report).not.toContain("report-uri");

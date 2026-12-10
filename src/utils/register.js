@@ -259,13 +259,15 @@ export function suggestEmail(email) {
  * beside the others), the details always, then its questions and its shelf
  * if it has them, then review.
  */
-export function stepsFor({ questions = [], items = [], chooseTicket = false } = {}) {
+export function stepsFor({ items = [], chooseTicket = false, signIn = false, pays = false } = {}) {
+  // Figma W11: Sign in → Details (the club's questions under it) → Pay, or Done for nothing to pay now.
+  // "Done" is only drawn: the step before it registers, and the page then shows the ticket.
   return [
+    signIn && { id: "signin", label: "Sign in", title: "Sign in to register" },
     chooseTicket && { id: "ticket", label: "Ticket", title: "Choose your ticket" },
     { id: "details", label: "Details", title: "Your details" },
-    questions.length > 0 && { id: "questions", label: "Questions", title: "A few questions" },
     items.length > 0 && { id: "addons", label: "Add-ons", title: "Add to your ticket" },
-    { id: "review", label: "Review", title: "Review" },
+    pays ? { id: "pay", label: "Pay", title: "Pay" } : { id: "done", label: "Done", title: "Done", end: true },
   ].filter(Boolean);
 }
 
@@ -312,6 +314,9 @@ export function buildPayload({
   ticketTypeId = null,
   ticketKey = null,
   discountCode = null,
+  organisation = "",
+  followClub = false,
+  sponsors = false,
 }) {
   let details = {};
   if (questions.length > 0) {
@@ -340,6 +345,11 @@ export function buildPayload({
   }
   const code = typeof discountCode === "string" ? discountCode.trim() : "";
   if (code) payload.discount_code = code;
+  // Figma W11.2 (contract: docs/WEBSITE_PIXEL.md "Register contract"): each only when there is something to say.
+  const org = typeof organisation === "string" ? organisation.trim() : "";
+  if (org) payload.organisation = org.slice(0, 120);
+  if (followClub) payload.follow_club = true;
+  if (sponsors) payload.share_with_sponsors = true;
   return payload;
 }
 
@@ -561,11 +571,15 @@ export function loadDraft(eventId) {
     if (!d || typeof d !== "object") return null;
     const strings = (o) => Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([, v]) => typeof v === "string"));
     return {
-      values: { name: "", email: "", phone: "", ...strings(d.values) },
+      values: { name: "", email: "", phone: "", organisation: "", ...strings(d.values) },
       answers: strings(d.answers),
       picks: d.picks && typeof d.picks === "object" ? d.picks : {},
       whatsapp: d.whatsapp === true,
       clubUpdates: d.clubUpdates === true,
+      // Figma W11.2's boxes (follow the club starts ticked) and "Continue as guest" (W11.1).
+      followClub: d.followClub !== false,
+      sponsors: d.sponsors === true,
+      guest: d.guest === true,
       // The ticket chosen, when the event sells more than one.
       ...(Number.isInteger(d.ticketType) && d.ticketType > 0 ? { ticketType: d.ticketType } : {}),
     };

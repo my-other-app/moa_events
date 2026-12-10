@@ -7,7 +7,7 @@ import { EventView } from "@/components/discover/eventpage";
 import { civicTechHackathon, introToRust, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
-import Register from "@/components/register/register";
+import RegisterPreview from "./registerPreview";
 import { registerClub, registerEvent } from "@/server/eventscoped";
 
 /** name → the page it renders (dev only; see app/dev-preview). */
@@ -42,9 +42,16 @@ export const PREVIEWS = {
       </SitePage>
     );
   },
+  // W11.1 Sign in first (344:51438…): signed out, the address typed.
+  "w11-1": () => {
+    const page = parseEventPage(geminiHackathon());
+    return <RegisterPreview event={registerEvent(page.event, page)} club={registerClub(page.club)} signedIn={false} draft={{ values: { email: "meera.i@example.com" } }} />;
+  },
+  // W11.2 Your details (344:51872…): Meera signed in, her answers typed (the form's questions: e2e/tools/api-stubs.json).
   "w11-2": () => {
     const page = parseEventPage(geminiHackathon());
-    return <Register event={registerEvent(page.event)} club={registerClub(page.club)} />;
+    const draft = { answers: { first_hackathon: "No — this is my first", build: "Something that helps my college bus timings…" } };
+    return <RegisterPreview event={registerEvent(page.event, { sponsors: [{}] })} club={registerClub(page.club)} draft={draft} />;
   },
   "w10-01": eventPage(geminiHackathon()),
   // W10.03 Sold out: every seat taken, 38 in line (the waitlist numbers come from the tickets, read in the browser).

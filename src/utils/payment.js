@@ -61,6 +61,8 @@ export const processPayment = async ({
       name: userDetails.name,
       email: userDetails.email,
       contact: userDetails.phone,
+      // The way picked on the Pay step (W11.3): Razorpay opens on it.
+      ...(userDetails.method ? { method: userDetails.method } : {}),
     },
     theme: {
       color: "#3399cc",

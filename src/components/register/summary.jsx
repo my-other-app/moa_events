@@ -84,7 +84,8 @@ export function Summary({ event, club, lines = null, total = null, picked = fals
             {brief ? <p className="rg-sum-brief">{brief}</p> : null}
             {sched ? (
               <p className="rg-sum-line">
-                <time dateTime={event.starts_at}>{sched.day}</time> · {sched.time}
+                {/* Figma W11: the start only ("Sun 20 Dec 2026 · 09:00 IST"); the event page has the rest. */}
+                <time dateTime={event.starts_at}>{sched.day}</time> · {sched.time.replace(/–\d\d:\d\d/, "")}
               </p>
             ) : null}
             {place ? <p className="rg-sum-line">{where}</p> : null}
@@ -133,7 +134,7 @@ export function Summary({ event, club, lines = null, total = null, picked = fals
       </div>
       {ask && club?.name ? (
         <p className="rg-sum-ask">
-          Questions about this event? Ask {club.name} on the <a href={eventPath(event)}>event page</a>.
+          Questions about this event? Message {club.name} from the <a href={eventPath(event)}>event page</a>.
         </p>
       ) : null}
     </aside>

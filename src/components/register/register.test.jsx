@@ -78,18 +78,35 @@ const field = (re) => screen.getByLabelText(re);
 const go = () => fireEvent.click(document.querySelector(".rg-go"));
 const heading = (name) => screen.findByRole("heading", { level: 1, name });
 
+/** The details step (Figma W11.2): signed out with sign-in on, through "Continue as guest" first (W11.1). */
+async function toDetails() {
+  await screen.findByRole("heading", { level: 1, name: /Your details|Sign in to register/ });
+  const guest = screen.queryByRole("button", { name: "Continue as guest" });
+  if (guest) {
+    fireEvent.click(guest);
+    await screen.findByRole("heading", { level: 1, name: /Your details/ });
+  }
+}
+
+/** On to the step that registers: Pay for a paid ticket (W11.3); a free one registers from the details. */
+async function toLast() {
+  if (/Continue/.test(document.querySelector(".rg-go")?.textContent || "")) {
+    fireEvent.click(document.querySelector(".rg-go"));
+    await screen.findByRole("heading", { level: 1, name: /Pay|Confirm your ticket/ });
+  }
+}
+
 function fillDetails({ name = "Asha Rao", email = "asha@example.org", phone = "98765 43210" } = {}) {
   fireEvent.change(field(/^Full name/), { target: { value: name } });
   fireEvent.change(field(/^Email/), { target: { value: email } });
-  fireEvent.change(field(/^Phone number/), { target: { value: phone } });
+  fireEvent.change(field(/^Phone/), { target: { value: phone } });
 }
 
 async function toReview(page, options) {
   show(page, options);
-  await heading(/Your details/);
+  await toDetails();
   fillDetails();
-  go();
-  await heading(/Review and/);
+  await toLast();
 }
 
 let razorpay;
@@ -117,15 +134,18 @@ describe("registering for a paid event", () => {
     expect(within(summary).getByText("by Circuit Society")).toBeInTheDocument();
     expect(within(summary).getAllByText("₹250").length).toBeGreaterThan(0);
     const steps = screen.getByRole("list", { name: "Registration steps" });
-    expect(within(steps).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Details", "Questions", "Add-ons", "Review"]);
+    // Figma W11: the club's questions sit on the details step; a paid ticket ends in Pay.
+    expect(within(steps).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Details", "Add-ons", "Pay"]);
     expect(within(steps).getByText("Details").closest("li")).toHaveAttribute("aria-current", "step");
-    // The way back to the event.
-    expect(screen.getByRole("link", { name: /Back to event/ })).toHaveAttribute("href", "/events/hack-night-04");
+    expect(screen.getByText("From the club")).toBeInTheDocument();
+    // The way back to the event: the card's "event page" link (Figma draws no "Back to event").
+    expect(screen.queryByRole("link", { name: /Back to event/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "event page" })).toHaveAttribute("href", "/events/hack-night-04");
     // The details have real input types and autofill hints.
     expect(field(/^Email/)).toHaveAttribute("type", "email");
     expect(field(/^Email/)).toHaveAttribute("autocomplete", "email");
-    expect(field(/^Phone number/)).toHaveAttribute("type", "tel");
-    expect(field(/^Phone number/)).toHaveAttribute("inputmode", "tel");
+    expect(field(/^Phone/)).toHaveAttribute("type", "tel");
+    expect(field(/^Phone/)).toHaveAttribute("inputmode", "tel");
     expect(field(/^Full name/)).toHaveAttribute("autocomplete", "name");
   });
 
@@ -134,7 +154,7 @@ describe("registering for a paid event", () => {
     paymentsApi.createPaymentOrder.mockResolvedValue({ amount: 25000, razorpay_order_id: "order_1" });
     paymentsApi.verifyPayment.mockResolvedValue({ status: "captured" });
     await toReview(paid);
-    expect(screen.getByRole("button", { name: "Pay ₹250" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹250 with UPI" })).toBeInTheDocument();
     go();
     await waitFor(() => expect(window.Razorpay).toHaveBeenCalledTimes(1));
 
@@ -144,6 +164,8 @@ describe("registering for a paid event", () => {
       phone: "98765 43210",
       additional_details: {},
       accepts_approval: true,
+      // "Keep me posted about Circuit Society events" (Figma W11.2) starts ticked.
+      follow_club: true,
     });
     expect(paymentsApi.createPaymentOrder).toHaveBeenCalledWith("123", "reg-1");
     expect(eventsApi.registerForEvent.mock.invocationCallOrder[0]).toBeLessThan(paymentsApi.createPaymentOrder.mock.invocationCallOrder[0]);
@@ -156,7 +178,8 @@ describe("registering for a paid event", () => {
       name: "Event Registration",
       description: "Complete your registration",
       handler: expect.any(Function),
-      prefill: { name: "Asha Rao", email: "asha@example.org", contact: "98765 43210" },
+      // The way picked on the Pay step (Figma W11.3; UPI to start with): Razorpay opens on it.
+      prefill: { name: "Asha Rao", email: "asha@example.org", contact: "98765 43210", method: "upi" },
       theme: { color: "#3399cc" },
       modal: { ondismiss: expect.any(Function) },
     });
@@ -179,7 +202,7 @@ describe("registering for a paid event", () => {
     act(() => razorpay.modal.ondismiss());
     expect(await screen.findByText("Payment not completed")).toBeInTheDocument();
     expect(screen.getByText(/nothing was charged/)).toBeInTheDocument();
-    const pay = screen.getByRole("button", { name: "Pay ₹250" });
+    const pay = screen.getByRole("button", { name: "Pay ₹250 with UPI" });
     expect(pay).not.toBeDisabled();
 
     go();
@@ -221,20 +244,19 @@ describe("registering for a paid event", () => {
     go();
     expect(await screen.findByText(/Update the MyOtherApp app to pay for this event, or pay on the website\./)).toBeInTheDocument();
     expect(window.Razorpay).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Pay ₹250" })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: "Pay ₹250 with UPI" })).not.toBeDisabled();
   });
 
   it("adds the shelf picks to the total and the payload", async () => {
     eventsApi.registerForEvent.mockReturnValue(new Promise(() => {}));
     show(paid, { items: [TEE] });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     go();
     await heading(/Add to your ticket/);
     fireEvent.click(screen.getByRole("radio", { name: /^M/ }));
-    go();
-    await heading(/Review and pay/);
-    expect(screen.getByRole("button", { name: "Pay ₹700" })).toBeInTheDocument();
+    await toLast();
+    expect(screen.getByRole("button", { name: "Pay ₹700 with UPI" })).toBeInTheDocument();
     go();
     await waitFor(() => expect(eventsApi.registerForEvent).toHaveBeenCalled());
     expect(eventsApi.registerForEvent.mock.calls[0][1].store).toEqual([{ item_id: "tee", variant_id: "m", qty: 1 }]);
@@ -243,25 +265,23 @@ describe("registering for a paid event", () => {
   it("sends an empty store when every pick is taken off before paying, so the order drops them", async () => {
     eventsApi.registerForEvent.mockReturnValue(new Promise(() => {}));
     show(paid, { items: [TEE] });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     go();
     await heading(/Add to your ticket/);
     fireEvent.click(screen.getByRole("radio", { name: /^M/ }));
     expect(screen.getByLabelText("Hack Night tee quantity")).toHaveTextContent("1");
-    go();
-    await heading(/Review and pay/);
-    expect(screen.getByRole("button", { name: "Pay ₹700" })).toBeInTheDocument();
-    // Back to the add-ons, and the pick taken off again.
-    fireEvent.click(screen.getByRole("button", { name: "Edit your add-ons" }));
+    await toLast();
+    expect(screen.getByRole("button", { name: "Pay ₹700 with UPI" })).toBeInTheDocument();
+    // Back to the add-ons (the stepper's done step), and the pick taken off again.
+    fireEvent.click(screen.getByRole("button", { name: /^Add-ons/ }));
     await heading(/Add to your ticket/);
     fireEvent.click(screen.getByRole("button", { name: "One less Hack Night tee" }));
     expect(screen.getByLabelText("Hack Night tee quantity")).toHaveTextContent("0");
     expect(screen.getByText("None yet")).toBeInTheDocument();
-    go();
-    await heading(/Review and pay/);
+    await toLast();
     // The total is the ticket alone, and the payload says "nothing" rather than nothing at all.
-    expect(screen.getByRole("button", { name: "Pay ₹250" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹250 with UPI" })).toBeInTheDocument();
     go();
     await waitFor(() => expect(eventsApi.registerForEvent).toHaveBeenCalled());
     expect(eventsApi.registerForEvent.mock.calls[0][1]).toHaveProperty("store", []);
@@ -269,13 +289,14 @@ describe("registering for a paid event", () => {
 });
 
 describe("registering for a free event", () => {
-  it("is two steps, and ends in a confirmation with the ticket, the calendar and the app", async () => {
+  it("is one step (Details, then Done), and ends in a confirmation with the ticket, the calendar and the app", async () => {
     eventsApi.registerForEvent.mockResolvedValue({ ticket_id: "MOA77", pay_amount: 0, full_name: "Asha Rao", email: "asha@example.org" });
     sessionStorage.setItem("moa.ref", "x7k2m9pq");
     await toReview(free);
     const steps = screen.getByRole("list", { name: "Registration steps" });
-    expect(within(steps).getAllByRole("listitem").map((li) => li.textContent.replace(/\s*\(done.*\)/, ""))).toEqual(["Details", "Review"]);
-    expect(screen.getByRole("heading", { level: 1, name: /Review and confirm/ })).toBeInTheDocument();
+    expect(within(steps).getAllByRole("listitem").map((li) => li.textContent.replace(/\s*\(done.*\)/, ""))).toEqual(["Details", "Done"]);
+    // Figma W11.2: a free ticket registers from the details.
+    expect(screen.getByRole("button", { name: "Register" })).toBeInTheDocument();
     go();
     expect(await heading(/You.re in/)).toBeInTheDocument();
 
@@ -286,6 +307,7 @@ describe("registering for a free event", () => {
       additional_details: {},
       accepts_approval: true,
       ref: "x7k2m9pq",
+      follow_club: true,
     });
     expect(paymentsApi.createPaymentOrder).not.toHaveBeenCalled();
     expect(window.Razorpay).not.toHaveBeenCalled();
@@ -309,7 +331,7 @@ describe("registering for a free event", () => {
 describe("checking what was typed", () => {
   it("won't move on until the details are right, and puts the cursor on the first problem", async () => {
     show(free);
-    await heading(/Your details/);
+    await toDetails();
     go();
     expect(await screen.findByText("Enter your full name.")).toBeInTheDocument();
     expect(screen.getByText("Enter your email address.")).toBeInTheDocument();
@@ -322,7 +344,7 @@ describe("checking what was typed", () => {
 
   it("checks a field when it is left, and offers the likely address for a typo", async () => {
     show(free);
-    await heading(/Your details/);
+    await toDetails();
     fireEvent.change(field(/^Email/), { target: { value: "asha@" } });
     fireEvent.blur(field(/^Email/));
     expect(await screen.findByText(/doesn't look like an email/)).toBeInTheDocument();
@@ -335,11 +357,9 @@ describe("checking what was typed", () => {
   it("asks the organiser's questions with the right control for each type, and checks them", async () => {
     eventsApi.registerForEvent.mockReturnValue(new Promise(() => {}));
     show(paid, { questions: QUESTIONS });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
-    go();
-    await heading(/A few questions/);
-
+    
     expect(field(/^College or organisation/)).toHaveAttribute("type", "text");
     expect(screen.getByRole("radio", { name: "Hardware" })).toBeInTheDocument();
     expect(field(/^Year of study/).tagName).toBe("SELECT");
@@ -355,9 +375,10 @@ describe("checking what was typed", () => {
     expect(field(/^Arrival time/)).toHaveAttribute("type", "time");
     expect(field(/^Preferred slot/)).toHaveAttribute("type", "datetime-local");
     expect(field(/^Something new/)).toHaveAttribute("type", "text");
-    // Required and optional are marked.
-    expect(screen.getAllByText("Optional").length).toBe(9);
-    expect(document.querySelectorAll(".rg-req").length).toBe(5);
+    // Figma W11.2: an optional question says "(optional)"; a needed one says nothing more (and is aria-required).
+    expect(document.querySelectorAll(".rg-fields .rg-opt").length).toBe(9);
+    expect(document.querySelectorAll(".rg-label .rg-req").length).toBe(0);
+    expect(screen.getByText("What will you build?", { exact: false }).textContent).toBe("What will you build? (optional)");
     expect(field(/^College or organisation/)).toHaveAttribute("aria-required", "true");
 
     go();
@@ -384,8 +405,7 @@ describe("checking what was typed", () => {
     fireEvent.change(field(/^Website/), { target: { value: "asha.dev" } });
     fireEvent.change(field(/^Age/), { target: { value: "20" } });
     fireEvent.change(field(/^Date of birth/), { target: { value: "2006-04-02" } });
-    go();
-    await heading(/Review and pay/);
+    await toLast();
     // Every answer, as a string, under its key; the blank optional ones left out.
     go();
     await waitFor(() => expect(eventsApi.registerForEvent).toHaveBeenCalled());
@@ -404,16 +424,13 @@ describe("checking what was typed", () => {
 
   it("keeps what was typed when going back a step", async () => {
     show(paid, { questions: QUESTIONS.slice(0, 1) });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails({ name: "Meera Pillai" });
-    go();
-    await heading(/A few questions/);
     fireEvent.change(field(/^College or organisation/), { target: { value: "COEP" } });
+    await toLast();
     fireEvent.click(screen.getByRole("button", { name: /^Back/ }));
     await heading(/Your details/);
     expect(field(/^Full name/)).toHaveValue("Meera Pillai");
-    go();
-    await heading(/A few questions/);
     expect(field(/^College or organisation/)).toHaveValue("COEP");
   });
 });
@@ -429,7 +446,7 @@ describe("when the server says no", () => {
     expect(within(alert).getByText(message)).toBeInTheDocument();
     expect(within(alert).getByRole("link", { name: /Google Play/ })).toBeInTheDocument();
     fireEvent.click(within(alert).getByRole("button", { name: /different email/ }));
-    await heading(/Your details/);
+    await toDetails();
     await waitFor(() => expect(document.activeElement).toBe(field(/^Email/)));
   });
 
@@ -451,7 +468,7 @@ describe("when the server says no", () => {
     eventsApi.registerForEvent.mockRejectedValue(Object.assign(new Error(message), { status: 400, data: { message, error_code: "CLUB_EMAIL" } }));
     await toReview(free);
     go();
-    await heading(/Your details/);
+    await toDetails();
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.getByText("Check your details")).toBeInTheDocument();
     await waitFor(() => expect(document.activeElement).toBe(field(/^Email/)));
@@ -465,15 +482,13 @@ describe("when the server says no", () => {
   it("puts field errors beside their fields, on their step", async () => {
     eventsApi.registerForEvent.mockRejectedValue(Object.assign(new Error("Registration failed"), { status: 400, data: { message: { college: "This field is required" } } }));
     show(paid, { questions: QUESTIONS.slice(0, 1) });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
-    go();
-    await heading(/A few questions/);
     fireEvent.change(field(/^College or organisation/), { target: { value: "COEP" } });
+    await toLast();
     go();
-    await heading(/Review and pay/);
-    go();
-    await heading(/A few questions/);
+    // Back to the details step, where the club's question is, beside it.
+    await heading(/Your details/);
     expect(await screen.findByText("This field is required")).toBeInTheDocument();
     expect(screen.getByText("Check the highlighted answers")).toBeInTheDocument();
     await waitFor(() => expect(document.activeElement).toBe(field(/^College or organisation/)));
@@ -493,7 +508,7 @@ describe("when the server says no", () => {
     await toReview(free);
     go();
     expect(await screen.findByText("We couldn't reach MyOtherApp")).toBeInTheDocument();
-    const confirm = screen.getByRole("button", { name: "Confirm registration" });
+    const confirm = screen.getByRole("button", { name: "Register" });
     expect(confirm).not.toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await heading(/You.re in/)).toBeInTheDocument();
@@ -551,14 +566,13 @@ describe("the refusals the server names by code", () => {
   it("SOLD_OUT goes back to the add-ons with that size marked sold out and the pick taken off", async () => {
     eventsApi.registerForEvent.mockRejectedValue(refuse(422, "Hack Night tee M is sold out", "SOLD_OUT", { item_id: "tee", variant_id: "m", available: 0 }));
     show(paid, { items: [TEE] });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     go();
     await heading(/Add to your ticket/);
     fireEvent.click(screen.getByRole("radio", { name: /^M/ }));
-    go();
-    await heading(/Review and pay/);
-    expect(screen.getByRole("button", { name: "Pay ₹700" })).toBeInTheDocument();
+    await toLast();
+    expect(screen.getByRole("button", { name: "Pay ₹700 with UPI" })).toBeInTheDocument();
     go();
     await heading(/Add to your ticket/);
     const alert = await screen.findByRole("alert");
@@ -571,7 +585,7 @@ describe("the refusals the server names by code", () => {
     expect(screen.getByText("None yet")).toBeInTheDocument();
     // Carrying on without it: back to the review, ticket only.
     go();
-    expect(await screen.findByRole("button", { name: "Pay ₹250" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Pay ₹250 with UPI" })).toBeInTheDocument();
   });
 
   it("INVALID_ANSWERS puts each answer's problem beside its question", async () => {
@@ -579,16 +593,13 @@ describe("the refusals the server names by code", () => {
       refuse(400, "Check your answers: College or organisation, Pick a track.", "INVALID_ANSWERS", { college: "This field is required", track: "Invalid option selected" }),
     );
     show(paid, { questions: QUESTIONS.slice(0, 2) });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
-    go();
-    await heading(/A few questions/);
     fireEvent.change(field(/^College or organisation/), { target: { value: "COEP" } });
     fireEvent.click(screen.getByRole("radio", { name: "IoT" }));
+    await toLast();
     go();
-    await heading(/Review and pay/);
-    go();
-    await heading(/A few questions/);
+    await heading(/Your details/);
     expect(await screen.findByText("This field is required")).toBeInTheDocument();
     expect(screen.getByText("Invalid option selected")).toBeInTheDocument();
     expect(screen.getByText("Check the highlighted answers")).toBeInTheDocument();
@@ -681,7 +692,7 @@ describe("the double-submit guard", () => {
     let resolveRegister;
     eventsApi.registerForEvent.mockReturnValue(new Promise((resolve) => (resolveRegister = resolve)));
     await toReview(free);
-    const button = screen.getByRole("button", { name: "Confirm registration" });
+    const button = screen.getByRole("button", { name: "Register" });
     fireEvent.click(button);
     fireEvent.click(button);
     fireEvent.click(button);
@@ -697,7 +708,7 @@ describe("the double-submit guard", () => {
     eventsApi.registerForEvent.mockRejectedValueOnce(Object.assign(new Error("Network error"), { status: 0, network: true }));
     await toReview(free);
     go();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Confirm registration" })).not.toBeDisabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Register" })).not.toBeDisabled());
     expect(eventsApi.registerForEvent).toHaveBeenCalledTimes(1);
   });
 });
@@ -755,28 +766,27 @@ describe("the WhatsApp box", () => {
   it("shows once a phone number is typed, unticked, and sends nothing extra while it stays so", async () => {
     eventsApi.registerForEvent.mockResolvedValue({ ticket_id: "MOA77", pay_amount: 0, full_name: "Asha Rao", email: "asha@example.org" });
     show(free);
-    await heading(/Your details/);
+    await toDetails();
     expect(box()).toBeNull();
     fillDetails();
     expect(box()).not.toBeChecked();
-    go();
-    await heading(/Review and/);
+    await toLast();
     expect(screen.queryByText("WhatsApp")).toBeNull();
     go();
     await heading(/You.re in/);
     expect(eventsApi.registerForEvent.mock.calls[0][1]).not.toHaveProperty("whatsapp_opt_in");
   });
 
-  it("ticked, says so on the review and asks for WhatsApp with the registration", async () => {
+  it("ticked, stays ticked up to registering and asks for WhatsApp with the registration", async () => {
     eventsApi.registerForEvent.mockResolvedValue({ ticket_id: "MOA77", pay_amount: 0, full_name: "Asha Rao", email: "asha@example.org" });
     show(free);
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     fireEvent.click(box());
     expect(box()).toBeChecked();
-    go();
-    await heading(/Review and/);
-    expect(screen.getByText("WhatsApp")).toBeInTheDocument();
+    await toLast();
+    // No review page any more (Figma W11): the box itself says it, up to registering.
+    expect(box()).toBeChecked();
     go();
     await heading(/You.re in/);
     expect(eventsApi.registerForEvent).toHaveBeenCalledWith("124", {
@@ -786,29 +796,29 @@ describe("the WhatsApp box", () => {
       additional_details: {},
       accepts_approval: true,
       whatsapp_opt_in: true,
+      follow_club: true,
     });
   });
 
   it("goes when the number is cleared, and is not sent without one", async () => {
     show(free);
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     fireEvent.click(box());
-    fireEvent.change(field(/^Phone number/), { target: { value: "" } });
+    fireEvent.change(field(/^Phone/), { target: { value: "" } });
     expect(box()).toBeNull();
   });
 
   it("ticked, wants a number WhatsApp can reach before going on; unticked, any phone number will do", async () => {
     show(free);
-    await heading(/Your details/);
+    await toDetails();
     // A landline is a phone number; with WhatsApp asked for, it is not enough.
     fillDetails({ phone: "080 2233 445" });
     fireEvent.click(box());
     go();
     expect(await screen.findByText(/WhatsApp needs a mobile number/)).toBeInTheDocument();
     fireEvent.click(box());
-    go();
-    expect(await heading(/Review and/)).toBeInTheDocument();
+    await toLast();
     expect(eventsApi.registerForEvent).not.toHaveBeenCalled();
   });
 
@@ -820,13 +830,12 @@ describe("the WhatsApp box", () => {
       }),
     );
     show(free);
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     fireEvent.click(box());
+    await toLast();
     go();
-    await heading(/Review and/);
-    go();
-    await heading(/Your details/);
+    await toDetails();
     expect(await screen.findByText(/WhatsApp can't reach this number/)).toBeInTheDocument();
   });
 });
@@ -843,12 +852,11 @@ describe("the club's updates on WhatsApp", () => {
   it("stays hidden, and nothing is sent, for a club the API doesn't say offers it", async () => {
     registered();
     show(free);
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     expect(ticketBox()).toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: /Get updates from/ })).toBeNull();
-    go();
-    await heading(/Review and/);
+    await toLast();
     expect(screen.queryByText("Club updates")).toBeNull();
     go();
     await heading(/You.re in/);
@@ -858,7 +866,7 @@ describe("the club's updates on WhatsApp", () => {
   it("names the club, shows beside the WhatsApp box once a number is typed, unticked, and goes only when ticked", async () => {
     registered();
     show(free, { info: formClub(true) });
-    await heading(/Your details/);
+    await toDetails();
     expect(box()).toBeNull();
     fillDetails();
     expect(box()).not.toBeChecked();
@@ -866,12 +874,10 @@ describe("the club's updates on WhatsApp", () => {
     expect(ticketBox().compareDocumentPosition(box()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(box());
     expect(box()).toBeChecked();
-    go();
-    await heading(/Review and/);
-    expect(screen.getByText("Club updates")).toBeInTheDocument();
-    expect(screen.getByText("From Yasya on WhatsApp")).toBeInTheDocument();
+    await toLast();
+    expect(box()).toBeChecked();
     // The ticket's box stayed unticked: one is not the other.
-    expect(screen.queryByText("WhatsApp")).toBeNull();
+    expect(ticketBox()).not.toBeChecked();
     go();
     await heading(/You.re in/);
     expect(eventsApi.registerForEvent).toHaveBeenCalledWith("124", {
@@ -881,27 +887,28 @@ describe("the club's updates on WhatsApp", () => {
       additional_details: {},
       accepts_approval: true,
       club_updates_whatsapp: true,
+      follow_club: true,
     });
   });
 
   it("goes with the number: cleared, the box goes and nothing is sent", async () => {
     show(free, { info: formClub(true) });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     fireEvent.click(box());
-    fireEvent.change(field(/^Phone number/), { target: { value: "" } });
+    fireEvent.change(field(/^Phone/), { target: { value: "" } });
     expect(box()).toBeNull();
   });
 
   it("follows the event page's club until the form's own answer says otherwise", async () => {
     show(offering);
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     expect(box()).toBeInTheDocument();
     cleanup();
     sessionStorage.clear();
     show(offering, { info: formClub(false) });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     expect(ticketBox()).toBeInTheDocument();
     expect(box()).toBeNull();
@@ -909,14 +916,13 @@ describe("the club's updates on WhatsApp", () => {
 
   it("ticked, wants a number WhatsApp can reach before going on, as the ticket's box does", async () => {
     show(free, { info: formClub(true) });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails({ phone: "080 2233 445" });
     fireEvent.click(box());
     go();
     expect(await screen.findByText(/WhatsApp needs a mobile number/)).toBeInTheDocument();
     fireEvent.click(box());
-    go();
-    expect(await heading(/Review and/)).toBeInTheDocument();
+    await toLast();
     expect(eventsApi.registerForEvent).not.toHaveBeenCalled();
   });
 
@@ -932,13 +938,12 @@ describe("the club's updates on WhatsApp", () => {
       }),
     );
     show(free, { info: formClub(true) });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     fireEvent.click(box());
+    await toLast();
     go();
-    await heading(/Review and/);
-    go();
-    await heading(/Your details/);
+    await toDetails();
     expect(await screen.findByText(/WhatsApp can't reach this number/)).toBeInTheDocument();
     expect(box()).toBeChecked();
   });

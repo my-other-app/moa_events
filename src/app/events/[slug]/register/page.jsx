@@ -16,5 +16,5 @@ export function generateMetadata({ params }) {
 
 export default async function EventRegister({ params, searchParams }) {
   const page = await eventFor({ params, searchParams, sub: "register" });
-  return <Register event={registerEvent(page.event)} club={registerClub(page.club)} />;
+  return <Register event={registerEvent(page.event, page)} club={registerClub(page.club)} />;
 }

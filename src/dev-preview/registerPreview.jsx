@@ -1,0 +1,64 @@
+"use client";
+
+import { useState } from "react";
+import { AuthContext } from "@/auth/context";
+import Register from "@/components/register/register";
+
+const noop = () => {};
+const nothing = async () => null;
+
+/** Figma's reader, Meera, signed in (W11.2, W11.3); or nobody, with sign-in on (W11.1). */
+const MEERA = {
+  id: 7,
+  name: "Meera Iyer",
+  firstName: "Meera",
+  email: "meera.i@example.com",
+  phone: "+91 98765 43210",
+  organisation: "Govt. Engineering College, Thiruvananthapuram",
+  picture: null,
+  provider: "google",
+  emailVerified: true,
+};
+
+function fakeAuth(signedIn) {
+  return {
+    enabled: true,
+    ready: true,
+    status: signedIn ? "signed-in" : "signed-out",
+    user: signedIn ? MEERA : null,
+    attempt: { status: "idle", error: null },
+    openSignIn: noop,
+    openVerify: noop,
+    closeSignIn: noop,
+    signOut: noop,
+    tryOneTap: noop,
+    signInWithCredential: nothing,
+    passwordSignIn: nothing,
+    signUp: nothing,
+    forgotPassword: nothing,
+    resetPassword: nothing,
+    sendEmailCode: nothing,
+    verifyEmail: nothing,
+    sendLoginCode: nothing,
+    codeSignIn: nothing,
+  };
+}
+
+/** The register page as a frame draws it: who is reading, and what is already typed (the tab's draft). */
+export default function RegisterPreview({ event, club, signedIn = true, draft = null, search = "" }) {
+  // Before the form reads it: the draft, and the step in the address.
+  useState(() => {
+    if (typeof window === "undefined") return null;
+    sessionStorage.removeItem(`moa.register.${event.id}`);
+    sessionStorage.removeItem("moa.onetap");
+    sessionStorage.setItem("moa.onetap", "1");
+    if (draft) sessionStorage.setItem(`moa.register.${event.id}`, JSON.stringify(draft));
+    if (search && window.location.search !== search) window.history.replaceState(null, "", `${window.location.pathname}${search}`);
+    return null;
+  });
+  return (
+    <AuthContext.Provider value={fakeAuth(signedIn)}>
+      <Register event={event} club={club} />
+    </AuthContext.Provider>
+  );
+}

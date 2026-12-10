@@ -28,6 +28,8 @@ import { imageUrl } from "@/utils/format";
  *   signUp({name, email, password})              signs in; the sheet goes on to the code
  *   forgotPassword(email) / resetPassword({email, code, password})   the latter signs in
  *   sendEmailCode() / verifyEmail(code)
+ *   sendLoginCode(email, turnstileToken) / codeSignIn({email, code, fullName, totpCode})   passwordless: a mailed code
+ *                                        signs in (or makes the account, named fullName)
  */
 export const AuthContext = createContext(null);
 
@@ -53,6 +55,8 @@ const OFF = Object.freeze({
   resetPassword: nothing,
   sendEmailCode: nothing,
   verifyEmail: nothing,
+  sendLoginCode: nothing,
+  codeSignIn: nothing,
 });
 
 export function useAuth() {
@@ -75,6 +79,8 @@ export function userFromSession(session) {
     firstName: s(c.given_name) && !s(p.full_name) ? s(c.given_name) : name.split(/\s+/)[0],
     email,
     phone: s(p.phone) || s(extra.whatsapp),
+    // "College or company" on the register form (Figma W11.2); newer profiles send it.
+    organisation: s(p.organisation) || s(extra.organisation) || null,
     picture: imageUrl(extra.profile_pic, "thumbnail") || imageUrl(extra.avatar?.image, "thumbnail") || s(c.picture),
     provider: s(p.provider),
     // Google and Apple accounts always are; a password account once its owner typed back the mailed code.

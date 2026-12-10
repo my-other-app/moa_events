@@ -218,6 +218,22 @@ export function AuthProvider({ children }) {
     [accept, shut],
   );
 
+  /** Passwordless: a code to the address (any address; the server makes the account on first sign-in). */
+  const sendLoginCode = useCallback((email, turnstileToken = null) => accountApi.sendLoginCode(cleanEmail(email), turnstileToken), []);
+
+  /** The mailed code for a session. The code proves the address, as Google does, so guest tickets go to the account. */
+  const codeSignIn = useCallback(
+    async ({ email, code, fullName = null, totpCode = null }) => {
+      const address = cleanEmail(email);
+      const name = String(fullName || "").trim() || null;
+      const tokens = await accountApi.codeSignIn({ email: address, code: String(code || "").replace(/\D/g, ""), fullName: name, totpCode });
+      const signedIn = await accept(tokens, { claims: { email: address } });
+      shut();
+      return signedIn;
+    },
+    [accept, shut],
+  );
+
   /** The address is the account's now: say so at once, and fetch the rest. */
   const markVerified = useCallback(() => {
     const now = getSession();
@@ -314,6 +330,8 @@ export function AuthProvider({ children }) {
       resetPassword,
       sendEmailCode,
       verifyEmail,
+      sendLoginCode,
+      codeSignIn,
     }),
     [
       enabled,
@@ -333,6 +351,8 @@ export function AuthProvider({ children }) {
       resetPassword,
       sendEmailCode,
       verifyEmail,
+      sendLoginCode,
+      codeSignIn,
     ],
   );
 

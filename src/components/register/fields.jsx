@@ -6,18 +6,13 @@ import { fieldId, questionControl } from "@/utils/register";
  * real input, so autofill, the phone's keyboards and screen readers just work.
  */
 
-function Label({ htmlFor, required, children, as = "label", id }) {
+// Figma W11.2: a needed field says nothing more (its input is aria-required); one that isn't says "(optional)".
+function Label({ htmlFor, required, children, as = "label", id, optionalMark = true }) {
   const Tag = as;
   return (
     <Tag className="rg-label" htmlFor={as === "label" ? htmlFor : undefined} id={id}>
       {children}
-      {required ? (
-        <span className="rg-req" aria-hidden="true">
-          *
-        </span>
-      ) : (
-        <span className="rg-opt">Optional</span>
-      )}
+      {!required && optionalMark ? <span className="rg-opt"> (optional)</span> : null}
     </Tag>
   );
 }
@@ -42,7 +37,7 @@ export function ErrorText({ id, error }) {
 const describedBy = (...ids) => ids.filter(Boolean).join(" ") || undefined;
 
 /** A text box (or a textarea), with its label, hint and error. `extra` sits under the hint (the email typo fix). */
-export function TextField({ name, label, required, hint, error, value, onChange, onBlur, multiline = false, extra = null, inputProps = {}, className = "" }) {
+export function TextField({ name, label, required, hint, error, value, onChange, onBlur, multiline = false, extra = null, inputProps = {}, className = "", optionalMark = true }) {
   const id = fieldId(name);
   const hintId = hint ? `${id}-hint` : null;
   const errId = `${id}-err`;
@@ -59,7 +54,7 @@ export function TextField({ name, label, required, hint, error, value, onChange,
   };
   return (
     <div className={`rg-field${error ? " is-invalid" : ""}${className ? ` ${className}` : ""}`}>
-      <Label htmlFor={id} required={required}>
+      <Label htmlFor={id} required={required} optionalMark={optionalMark}>
         {label}
       </Label>
       {multiline ? <textarea className="rg-input rg-textarea" rows={4} {...common} {...inputProps} /> : <input className="rg-input" {...common} {...inputProps} />}
@@ -177,11 +172,6 @@ export function CheckField({ name, label, required, error, value, option, onChan
         <span className="rg-choice-text">
           <span className="rg-check-label">
             {label}
-            {required ? (
-              <span className="rg-req" aria-hidden="true">
-                *
-              </span>
-            ) : null}
           </span>
           {!sameText ? <span className="rg-check-option">{option}</span> : null}
         </span>

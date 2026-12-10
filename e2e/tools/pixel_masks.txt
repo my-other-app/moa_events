@@ -123,3 +123,9 @@ W10.09-390 both cut:594,644 cut:1139,1293 keep:750,842,872 # Figma slip: W10.09 
 W10.09-390 both 18,1258,330,1288 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")
 W10.09-390 both 0,2733,390,2734 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
 W1.1-390 both 0,6415,390,6416 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (6415.6), so that row is a half-blended row
+W11.2-1440 both cut:598,639 # Q42 (pending): the "Send my ticket and event reminders on WhatsApp" box (WhatsApp's own opt-in) under the phone; Figma's "Phone (WhatsApp)" draws none
+W11.2-834 both cut:737,778 # Q42 (pending): the WhatsApp opt-in box under the phone
+W11.2-390 both cut:683,739 # Q42 (pending): the WhatsApp opt-in box under the phone (two lines on a phone)
+W11.2-390 both cut:1134,1155 cut:1190,1211 50,1057,390,1078 50,1092,390,1113 # Q43 (pending): Figma slip — the two checkbox labels run past the phone frame (clipped at 390); the site wraps them to a second line
+W11.2-834 both 0,1381,834,2186 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16 (as on W1.1, W2.1 and W10 834); the site keeps the 48 margin
+W11.2-390 dark 0,2290,390,2291 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (2290.6), so that row is a half-blended row

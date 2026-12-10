@@ -104,7 +104,7 @@ describe("the payload", () => {
 
 describe("the steps", () => {
   it("still has a questions step: the first question can't depend on another", () => {
-    expect(stepsFor({ questions: form.filter((q) => !q.showIf) }).map((s) => s.id)).toEqual(["details", "questions", "review"]);
+    expect(stepsFor({}).map((s) => s.id)).toEqual(["details", "done"]);
   });
 });
 

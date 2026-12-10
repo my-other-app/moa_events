@@ -243,7 +243,16 @@ function CheckoutHeader() {
  * `checkout`: the quiet bar of registering and paying (CheckoutHeader).
  */
 export function SiteHeader({ checkout = false }) {
-  if (checkout) return <CheckoutHeader />;
+  // Figma W11: the quiet bar on a desk; on a tablet or phone the frames draw the site's own header.
+  if (checkout)
+    return (
+      <>
+        <CheckoutHeader />
+        <div className="dc-checkout-alt">
+          <FullHeader />
+        </div>
+      </>
+    );
   return <FullHeader />;
 }
 

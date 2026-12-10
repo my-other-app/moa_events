@@ -11,6 +11,8 @@ const base = process.env.PX_BASE || "http://localhost:3005";
 const now = process.env.PX_NOW || "2026-12-14T09:00:00+05:30";
 // A frame drawn at another time of Figma's day: the browser's clock for that preview (the server's stays on PX_NOW).
 const clocks = { "w10-06": "2026-12-14T15:00:00+05:30" };
+// A field the frame draws focused (its dark border and halo).
+const focus = { "w11-2": "#rg-f-q_build" };
 const cache = `${homedir()}/Library/Caches/ms-playwright`;
 const shell = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")).sort().pop();
 const exe = `${cache}/${shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
@@ -42,6 +44,7 @@ try {
       await page.goto(`${base}/dev-preview/${preview}`, { waitUntil: "networkidle", timeout: 120000 });
       await page.evaluate(() => document.fonts.ready);
       await page.addStyleTag({ content: "nextjs-portal{display:none!important} *{caret-color:transparent!important}" });
+      if (focus[preview]) await page.evaluate((sel) => (document.querySelector(sel)?.focus({ preventScroll: true }), window.scrollTo(0, 0)), focus[preview]);
       // QUALITY_BAR_PIXEL §5: a page shorter than its frame is drawn in a window as tall as the frame, so its
       // min-height:100vh layout puts the footer at the frame's bottom as Figma does; anything still short is padded
       // with the page's own background.

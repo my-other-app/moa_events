@@ -64,20 +64,37 @@ function show(page, { info = {}, items = [] } = {}) {
 const field = (re) => screen.getByLabelText(re);
 const go = () => fireEvent.click(document.querySelector(".rg-go"));
 const heading = (name) => screen.findByRole("heading", { level: 1, name });
+
+/** The details step (Figma W11.2): signed out with sign-in on, through "Continue as guest" first (W11.1). */
+async function toDetails() {
+  await screen.findByRole("heading", { level: 1, name: /Your details|Sign in to register/ });
+  const guest = screen.queryByRole("button", { name: "Continue as guest" });
+  if (guest) {
+    fireEvent.click(guest);
+    await screen.findByRole("heading", { level: 1, name: /Your details/ });
+  }
+}
+
+/** On to the step that registers: Pay for a paid ticket (W11.3); a free one registers from the details. */
+async function toLast() {
+  if (/Continue/.test(document.querySelector(".rg-go")?.textContent || "")) {
+    fireEvent.click(document.querySelector(".rg-go"));
+    await screen.findByRole("heading", { level: 1, name: /Pay|Confirm your ticket/ });
+  }
+}
 const refuse = (status, message, error_code, errors = null) => Object.assign(new Error(message), { status, data: { message, errors, error_code } });
 
 function fillDetails() {
   fireEvent.change(field(/^Full name/), { target: { value: "Asha Rao" } });
   fireEvent.change(field(/^Email/), { target: { value: "asha@example.org" } });
-  fireEvent.change(field(/^Phone number/), { target: { value: "98765 43210" } });
+  fireEvent.change(field(/^Phone/), { target: { value: "98765 43210" } });
 }
 
 async function toReview(page, options) {
   show(page, options);
-  await heading(/Your details/);
+  await toDetails();
   fillDetails();
-  go();
-  await heading(/Review and/);
+  await toLast();
 }
 
 beforeEach(() => {
@@ -105,22 +122,16 @@ describe("a paid event whose club reviews every registration", () => {
   it("says so on the way, says Register, and pays nothing", async () => {
     eventsApi.registerForEvent.mockResolvedValue({ ...APPROVAL, auth_token: { access_token: "guest-a", refresh_token: "guest-r" } });
     show(paid, { info: { requires_approval: true }, items: [TEE] });
-    await heading(/Your details/);
+    await toDetails();
     expect(screen.getByText(/reviews every registration/, { selector: ".rg-lede" })).toHaveTextContent(
       "It takes a minute. Circuit Society reviews every registration and emails tickets to the people it confirms.",
     );
-    // No add-ons when registrations are reviewed: Details, then Review.
-    expect(within(screen.getByRole("list", { name: "Registration steps" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Details", "Review"]);
+    // No add-ons and nothing to pay now when registrations are reviewed: Details registers (Figma W11: Details, then Done).
+    expect(within(screen.getByRole("list", { name: "Registration steps" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Details", "Done"]);
+    expect(screen.queryByRole("heading", { name: /Add to your ticket/ })).toBeNull();
     fillDetails();
-    go();
-    expect(await heading(/Review and register/)).toBeInTheDocument();
-    expect(screen.getByText(/then register/)).toHaveTextContent(
-      "Check everything is right, then register. Circuit Society reviews every registration and emails tickets to the people it confirms. You pay only if yours is confirmed.",
-    );
-    expect(screen.getByText(/confirms your registration/, { selector: ".rg-mailnote span" })).toHaveTextContent(
-      "If Circuit Society confirms your registration, we’ll email asha@example.org a link to pay.",
-    );
-    expect(screen.getByText(/Add-ons can.t be picked/)).toHaveTextContent("Add-ons can’t be picked when registrations are reviewed.");
+    await toLast();
+    expect(screen.queryByRole("radiogroup", { name: "How you'll pay" })).toBeNull();
     expect(screen.queryByText(/handled securely by Razorpay/)).toBeNull();
     expect(document.querySelector(".rg-bar-total")).toHaveTextContent("Price₹250");
     expect(screen.getByRole("button", { name: "Register" })).toBeInTheDocument();
@@ -129,7 +140,7 @@ describe("a paid event whose club reviews every registration", () => {
     go();
     expect(await heading("You’re registered!")).toBeInTheDocument();
     const [, payload] = eventsApi.registerForEvent.mock.calls[0];
-    expect(payload).toEqual({ full_name: "Asha Rao", email: "asha@example.org", phone: "98765 43210", additional_details: {}, accepts_approval: true });
+    expect(payload).toEqual({ full_name: "Asha Rao", email: "asha@example.org", phone: "98765 43210", additional_details: {}, accepts_approval: true, follow_club: true });
     expect(paymentsApi.createPaymentOrder).not.toHaveBeenCalled();
     expect(window.Razorpay).not.toHaveBeenCalled();
 
@@ -174,7 +185,7 @@ describe("a paid event whose club reviews every registration", () => {
 
   it("goes by the form's own read over the event page's", async () => {
     await toReview(reviewing(paid), { info: { requires_approval: false } });
-    expect(screen.getByRole("button", { name: "Pay ₹250" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹250 with UPI" })).toBeInTheDocument();
   });
 });
 
@@ -278,7 +289,7 @@ describe("signed in, with an earlier registration and none open", () => {
     expect(screen.getByRole("link", { name: "See your registration" })).toHaveAttribute("href", `/requests/${TOKEN}`);
     expect(screen.getByRole("link", { name: "Find other events" })).toHaveAttribute("href", "/events");
     expect(screen.queryByLabelText(/^Full name/)).toBeNull();
-    expect(screen.queryByLabelText(/^Phone number/)).toBeNull();
+    expect(screen.queryByLabelText(/^Phone/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Register" })).toBeNull();
     expect(main).not.toHaveTextContent(OLD_WORDS);
     expect(eventsApi.registerForEvent).not.toHaveBeenCalled();
@@ -297,7 +308,7 @@ describe("signed in, with an earlier registration and none open", () => {
     expect(await heading("Your registration wasn't confirmed")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "See your registration" })).toBeNull();
     expect(screen.getByRole("link", { name: "Find other events" })).toBeInTheDocument();
-    expect(screen.queryByLabelText(/^Phone number/)).toBeNull();
+    expect(screen.queryByLabelText(/^Phone/)).toBeNull();
   });
 
   it("withdrawn: says they cancelled, then the form, and registering goes through", async () => {
@@ -307,11 +318,10 @@ describe("signed in, with an earlier registration and none open", () => {
     expect(earlierNote()).toHaveTextContent("You cancelled your registration");
     expect(earlierNote()).toHaveTextContent("If you've changed your mind, you can register again.");
     expect(earlierNote()).not.toHaveTextContent(/can.t register/);
-    fireEvent.change(field(/^Phone number/), { target: { value: "98765 43210" } });
-    go();
-    await heading(/Review and register/);
-    // Said once, on the first step.
-    expect(earlierNote()).toBeNull();
+    fireEvent.change(field(/^Phone/), { target: { value: "98765 43210" } });
+    await toLast();
+    // Said on the first step, which (nothing to pay now) is also the one that registers.
+    expect(earlierNote()).toHaveTextContent("You cancelled your registration");
     go();
     expect(await heading("You’re registered!")).toBeInTheDocument();
     expect(eventsApi.registerForEvent).toHaveBeenCalledTimes(1);
@@ -322,7 +332,7 @@ describe("signed in, with an earlier registration and none open", () => {
     expect(await heading(/Your details/)).toBeInTheDocument();
     expect(earlierNote()).toHaveTextContent("Your registration expired: it wasn't paid in time");
     expect(earlierNote()).toHaveTextContent("You can register again.");
-    expect(screen.getByLabelText(/^Phone number/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Phone/)).toBeInTheDocument();
   });
 
   it("closed because the event was cancelled: says so, and no form", async () => {
@@ -330,14 +340,14 @@ describe("signed in, with an earlier registration and none open", () => {
     expect(await heading("This registration is closed")).toBeInTheDocument();
     expect(document.querySelector(".rg-main")).toHaveTextContent("Hack Night 04 was cancelled.");
     expect(screen.getByRole("link", { name: "See your registration" })).toHaveAttribute("href", `/requests/${TOKEN}`);
-    expect(screen.queryByLabelText(/^Phone number/)).toBeNull();
+    expect(screen.queryByLabelText(/^Phone/)).toBeNull();
   });
 
   it("closed because the event ended first: says so, and no form", async () => {
     show(reviewing(paid), withLast(lastRequest("closed", { closed_reason: "event_ended" })));
     expect(await heading("This registration is closed")).toBeInTheDocument();
     expect(document.querySelector(".rg-main")).toHaveTextContent("Hack Night 04 ended before Circuit Society could confirm your registration.");
-    expect(screen.queryByLabelText(/^Phone number/)).toBeNull();
+    expect(screen.queryByLabelText(/^Phone/)).toBeNull();
   });
 
   it("closed by a ticket got another way: a note, then the form", async () => {
@@ -354,7 +364,7 @@ describe("signed in, with an earlier registration and none open", () => {
     expect(main).toHaveTextContent("Circuit Society couldn't confirm an earlier registration of yours for this event.");
     expect(main).toHaveTextContent("You can't register for this event again.");
     expect(screen.getByRole("link", { name: "See your registration" })).toHaveAttribute("href", `/requests/${TOKEN}`);
-    expect(screen.queryByLabelText(/^Phone number/)).toBeNull();
+    expect(screen.queryByLabelText(/^Phone/)).toBeNull();
   });
 
   it("an older server (no viewer_last_request): the form, and its REQUEST_DECLINED in the server's words", async () => {
@@ -362,9 +372,8 @@ describe("signed in, with an earlier registration and none open", () => {
     show(reviewing(paid), { info: { requires_approval: true, ticketing: { types: [], viewer_request: null } } });
     expect(await heading(/Your details/)).toBeInTheDocument();
     expect(earlierNote()).toBeNull();
-    fireEvent.change(field(/^Phone number/), { target: { value: "98765 43210" } });
-    go();
-    await heading(/Review and register/);
+    fireEvent.change(field(/^Phone/), { target: { value: "98765 43210" } });
+    await toLast();
     go();
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("You can't register again");
@@ -384,8 +393,9 @@ describe("a free event whose club reviews every registration", () => {
   it("registers, and the ticket follows by email if it is confirmed", async () => {
     eventsApi.registerForEvent.mockResolvedValue(APPROVAL);
     await toReview(reviewing(free));
-    expect(screen.getByText(/confirms your registration/, { selector: ".rg-mailnote span" })).toHaveTextContent(
-      "If Yasya confirms your registration, we’ll email asha@example.org your ticket.",
+    // Said on the details step that registers (Figma W11.2 has no review page).
+    expect(screen.getByText(/reviews every registration/, { selector: ".rg-lede" })).toHaveTextContent(
+      "It takes a minute. Yasya reviews every registration and emails tickets to the people it confirms.",
     );
     expect(screen.queryByText(/You pay only/)).toBeNull();
     expect(document.querySelector(".rg-bar-total")).toHaveTextContent("PriceFree");
@@ -399,10 +409,9 @@ describe("a free event whose club reviews every registration", () => {
     signInAs();
     eventsApi.registerForEvent.mockResolvedValue(APPROVAL);
     show(reviewing(free));
-    await heading(/Your details/);
-    fireEvent.change(field(/^Phone number/), { target: { value: "98765 43210" } });
-    go();
-    await heading(/Review and register/);
+    await toDetails();
+    fireEvent.change(field(/^Phone/), { target: { value: "98765 43210" } });
+    await toLast();
     go();
     expect(await heading("You’re registered!")).toBeInTheDocument();
     expect(screen.getByText(/too, under/)).toHaveTextContent("It’s in My tickets too, under “Under review”.");
@@ -439,14 +448,13 @@ describe("add-ons sent after the club turned reviewing on", () => {
   it("ADD_ONS_NOT_ALLOWED: the add-ons come off, and registering again sends none", async () => {
     eventsApi.registerForEvent.mockRejectedValueOnce(refuse(422, "Add-ons can't be picked when registrations are reviewed.", "ADD_ONS_NOT_ALLOWED")).mockResolvedValueOnce(APPROVAL);
     show(paid, { items: [TEE] });
-    await heading(/Your details/);
+    await toDetails();
     fillDetails();
     go();
     await heading(/Add to your ticket/);
     fireEvent.click(screen.getByRole("radio", { name: /^M/ }));
-    go();
-    await heading(/Review and pay/);
-    expect(screen.getByRole("button", { name: "Pay ₹700" })).toBeInTheDocument();
+    await toLast();
+    expect(screen.getByRole("button", { name: "Pay ₹700 with UPI" })).toBeInTheDocument();
     go();
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("This event reviews registrations now");
@@ -470,7 +478,8 @@ describe("an event without the setting", () => {
   it("is the form it always was, saying only that it understands reviewed registrations", async () => {
     eventsApi.registerForEvent.mockResolvedValue({ ticket_id: "MOA1", pay_amount: 0, full_name: "Asha Rao", email: "asha@example.org" });
     await toReview(free);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Review and confirm");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your details");
+    expect(screen.getByRole("button", { name: "Register" })).toBeInTheDocument();
     expect(screen.queryByText(/reviews every registration/)).toBeNull();
     expect(document.querySelector(".rg-bar-total")).toHaveTextContent("TotalFree");
     go();
@@ -481,7 +490,7 @@ describe("an event without the setting", () => {
   it("still shows the registration under review when the server answers with one (the club turned it on meanwhile)", async () => {
     eventsApi.registerForEvent.mockResolvedValue(APPROVAL);
     await toReview(paid);
-    expect(screen.getByRole("button", { name: "Pay ₹250" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹250 with UPI" })).toBeInTheDocument();
     go();
     expect(await heading("You’re registered!")).toBeInTheDocument();
     expect(paymentsApi.createPaymentOrder).not.toHaveBeenCalled();

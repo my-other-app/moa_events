@@ -86,8 +86,9 @@ afterAll(() => {
 });
 
 describe("the registration form", () => {
+  // A guest's draft (they chose "Continue as guest" on the sign-in step, Figma W11.1) reopens on the details.
   it("hydrates signed out with a draft in storage, and shows it once the questions come", async () => {
-    sessionStorage.setItem("moa.register.123", JSON.stringify({ values: { name: "Asha Rao", email: "asha@example.org", phone: "98765 43210" }, answers: {}, picks: {} }));
+    sessionStorage.setItem("moa.register.123", JSON.stringify({ values: { name: "Asha Rao", email: "asha@example.org", phone: "98765 43210" }, answers: {}, picks: {}, guest: true }));
     mounted = await hydrate(at("/events/hack-night-04/register", <Register event={page.event} club={page.club} />));
     expect(mounted.html).toContain("Loading the form");
     expect(mounted.problems).toEqual([]);

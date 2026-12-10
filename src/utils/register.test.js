@@ -96,9 +96,9 @@ describe("your details", () => {
 
 describe("the steps", () => {
   it("are only the ones the event has", () => {
-    expect(stepsFor({}).map((s) => s.id)).toEqual(["details", "review"]);
-    expect(stepsFor({ questions: [{}] }).map((s) => s.id)).toEqual(["details", "questions", "review"]);
-    expect(stepsFor({ questions: [{}], items: [{}] }).map((s) => s.id)).toEqual(["details", "questions", "addons", "review"]);
+    expect(stepsFor({}).map((s) => s.id)).toEqual(["details", "done"]);
+    expect(stepsFor({ pays: true }).map((s) => s.id)).toEqual(["details", "pay"]);
+    expect(stepsFor({ items: [{}], signIn: true }).map((s) => s.id)).toEqual(["signin", "details", "addons", "done"]);
   });
 });
 

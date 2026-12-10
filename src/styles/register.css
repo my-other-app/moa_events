@@ -2523,3 +2523,382 @@
 :root[data-theme="dark"] .dc-page:has([data-dark]) :is(.rg-merch-total.is-on, .rg-merch-total.is-on strong) {
   color: #111827;
 }
+
+/* ==========================================================================
+ * W11 v2 (11 Dec, tenth session): Figma W11.1–W11.3 to the pixel.
+ * Sign in → Details (the club's questions under "From the club") → Pay / Done.
+ * The form column is one stack: 20 apart on a desk and tablet, 14 on a phone.
+ * Figma lays text on whole-pixel lines (label 20, helper 20, checkbox 21).
+ * ========================================================================== */
+
+.rg {
+  --rg-gap: 20px;
+}
+@media (max-width: 767px) {
+  .rg {
+    --rg-gap: 14px;
+  }
+}
+.dc-page:has(.rg) .dc-main {
+  padding-bottom: 0;
+}
+.dc-page:has(.rg) .dc-footer {
+  margin-top: 0;
+}
+.dc-scope .rg.dc-wrap {
+  padding-top: 40px;
+  padding-bottom: 80px;
+}
+@media (max-width: 767px) {
+  .dc-scope .rg.dc-wrap {
+    padding-top: 16px;
+    padding-bottom: 40px;
+  }
+}
+.dc-scope .rg .rg-layout {
+  margin-top: 0;
+  gap: var(--rg-gap);
+}
+@media (min-width: 768px) and (max-width: 959px) {
+  .dc-scope .rg .rg-layout {
+    gap: 20px;
+  }
+}
+.dc-scope .rg .rg-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rg-gap);
+}
+.dc-scope .rg .rg-form > *,
+.dc-scope .rg .rg-signin > * {
+  margin: 0;
+}
+.dc-scope .rg .rg-step-head {
+  display: contents;
+}
+.dc-scope .rg .rg-progress {
+  margin: 0;
+  height: 28px;
+}
+.dc-scope .rg .rg-progress-label,
+.dc-scope .rg .rg-progress .is-on .rg-progress-label,
+.dc-scope .rg .rg-progress button.rg-progress-label {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dc-ink);
+}
+.dc-scope .rg .rg-progress .is-todo .rg-progress-label {
+  color: var(--dc-muted);
+}
+.dc-scope .rg .rg-progress-dot {
+  border-color: var(--dc-field-line);
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dc-muted);
+}
+.dc-scope .rg .is-on .rg-progress-dot {
+  border-color: var(--dc-primary);
+  background: var(--dc-primary);
+  color: var(--dc-on-primary);
+}
+.dc-scope .rg .is-done .rg-progress-dot {
+  border: 0;
+  background: var(--dc-accent);
+  color: #111827;
+}
+.dc-scope .rg .rg-progress li.is-done::after {
+  background: var(--dc-primary);
+}
+.dc-scope .rg .rg-h1 {
+  margin: 0;
+  font-size: 36px;
+  line-height: 36px;
+  letter-spacing: 0.02em;
+}
+@media (max-width: 1023px) {
+  .dc-scope .rg .rg-h1 {
+    font-size: 30px;
+    line-height: 30px;
+    letter-spacing: 0.01em;
+  }
+}
+.dc-scope .rg .rg-lede {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--dc-text);
+}
+
+/* Fields: label 20, 6, the 52 box, 6, helper 20. */
+.dc-scope .rg .rg-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rg-gap);
+}
+.dc-scope .rg .rg-fields > .rg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dc-scope .rg .rg-label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dc-ink);
+}
+.dc-scope .rg .rg-opt {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+.dc-scope .rg .rg-input {
+  min-height: 52px;
+  height: 52px;
+  padding: 13px 14px;
+  border: 1px solid var(--dc-field-line);
+  border-radius: 8px;
+  background: var(--dc-bg);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--dc-muted);
+}
+.dc-scope .rg textarea.rg-input {
+  height: 120px;
+  min-height: 120px;
+  padding-top: 12px;
+  color: var(--dc-text);
+}
+.dc-scope .rg .rg-input[readonly] {
+  border-color: var(--dc-field-line);
+  background: var(--dc-sunken);
+  color: color-mix(in srgb, var(--dc-muted) 55%, var(--dc-sunken));
+  opacity: 1;
+}
+.dc-scope .rg input.rg-input {
+  text-overflow: ellipsis;
+}
+.dc-scope .rg .rg-input:focus,
+.dc-scope .rg .rg-input:focus-visible {
+  border-color: var(--dc-ink);
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
+}
+.dc-scope .rg .rg-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dc-muted);
+}
+.dc-scope .rg .rg-error:empty {
+  display: none;
+}
+.dc-scope .rg .rg-from {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dc-muted);
+}
+
+/* Figma's Checkbox: a 20 box (radius 4, 1.5 line), 10 to a 14/21 label; no row around it. */
+.dc-scope .rg .rg-boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@media (max-width: 767px) {
+  .dc-scope .rg .rg-boxes {
+    gap: 14px;
+  }
+}
+.dc-scope .rg .rg-fields .rg-check,
+.dc-scope .rg .rg-fields .rg-check.is-on {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 21px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.dc-scope .rg .rg-fields .rg-check-mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0.5px 0 0;
+  border: 1.5px solid var(--dc-field-line);
+  border-radius: 4px;
+  background: var(--dc-bg);
+  color: transparent;
+}
+.dc-scope .rg .rg-fields .rg-check.is-on .rg-check-mark {
+  border-color: var(--border-primary);
+  background: var(--dc-accent);
+  color: #111827;
+}
+.dc-scope .rg .rg-fields .rg-check-label {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: var(--dc-ink);
+}
+
+/* The action: Figma's Button, lime, 44 tall, Bebas 20. */
+.dc-scope .rg .rg-bar {
+  margin: 0;
+}
+.dc-scope .rg .rg-go.dc-btn,
+.dc-scope .rg .rg-signin-google.dc-btn {
+  height: 44px;
+  min-height: 44px;
+  padding: 10px 20px 8px;
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  font-family: var(--dc-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dc-scope .rg .rg-signin-google.dc-btn {
+  width: 100%;
+  border-color: var(--dc-line);
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+}
+.dc-scope .rg .rg-after,
+.dc-scope .rg .rg-signin-terms {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dc-muted);
+}
+.dc-scope .rg .rg-signin-terms a {
+  color: inherit;
+}
+.dc-scope .rg .rg-signin {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.dc-scope .rg .rg-signin > .rg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dc-scope .rg .rg-signin-or {
+  font-size: 14px;
+  line-height: 21px;
+  text-align: center;
+  color: var(--dc-muted);
+}
+.dc-scope .rg .rg-signin-again,
+.dc-scope .rg .rg-signin-guest {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-muted);
+}
+
+/* The event's card (Figma "Order Summary"): 72×90 poster, 15/700 name, 13 lines, 14/600 price. */
+.dc-scope .rg .rg-sum-card {
+  padding: 20px;
+}
+.dc-scope .rg .rg-thumb {
+  width: 72px;
+  height: 90px;
+  margin: 0;
+}
+.dc-scope .rg .rg-sum-id {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dc-scope .rg .rg-sum-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+}
+.dc-scope .rg .rg-sum-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dc-text);
+}
+.dc-scope .rg .rg-sum-price {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.dc-scope .rg .rg-sum-ask {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dc-muted);
+}
+.dc-scope .rg .rg-sum-ask a {
+  text-decoration: none;
+}
+@media (min-width: 960px) {
+  .dc-scope .rg .rg-sum {
+    top: 104px;
+  }
+}
+@media (max-width: 767px) {
+  .dc-scope .rg .rg-sum-card {
+    padding: 14px;
+  }
+  .dc-scope .rg .rg-thumb {
+    width: 56px;
+    height: 70px;
+  }
+}
+
+/* The checkout bar on a desk; the site's own header below 1024 (Figma W11 834 / 390). */
+.dc-checkout-alt {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .dc-checkout-alt > * {
+    display: none !important;
+  }
+}
+@media (max-width: 1023px) {
+  .dc-header--checkout {
+    display: none !important;
+  }
+}
+.dc-scope.dc-header--checkout .dc-checkout-safe,
+.dc-scope.dc-header--checkout .dc-checkout-help {
+  font-size: 14px;
+  line-height: 20px;
+}
+.dc-scope.dc-header--checkout .dc-checkout-safe {
+  color: var(--vf-good-ink, #166534);
+}
+/* Stepper: each step hugs its words and the two lines share what is left equally (Figma's Stepper: 234 + 234 on a desk). */
+.dc-scope .rg .rg-progress li {
+  flex: 1 1 auto;
+}
+.dc-scope .rg .rg-progress li:last-child {
+  flex: 0 0 auto;
+}
+/* The W11 phone frames draw the footer's store buttons as the browser sets them (the W10 frames draw them 1px lower). */
+@media (max-width: 767px) {
+  .dc-page:has(.rg) .dc-footer-apps .dc-store.dc-store--sm .dc-store-glyph,
+  .dc-page:has(.rg) .dc-footer-apps .dc-store.dc-store--sm .dc-store-text {
+    top: 0;
+  }
+}

@@ -10,9 +10,9 @@ const VALUES = { name: "Asha Rao", email: "asha@example.org", phone: "98765 4321
 
 describe("the steps", () => {
   it("start with the ticket only when there is a choice of them", () => {
-    expect(stepsFor({ chooseTicket: true }).map((s) => s.id)).toEqual(["ticket", "details", "review"]);
-    expect(stepsFor({ chooseTicket: true, questions: [{}], items: [{}] }).map((s) => s.id)).toEqual(["ticket", "details", "questions", "addons", "review"]);
-    expect(stepsFor({}).map((s) => s.id)).toEqual(["details", "review"]);
+    expect(stepsFor({ chooseTicket: true }).map((s) => s.id)).toEqual(["ticket", "details", "done"]);
+    expect(stepsFor({ chooseTicket: true, items: [{}], pays: true, signIn: true }).map((s) => s.id)).toEqual(["signin", "ticket", "details", "addons", "pay"]);
+    expect(stepsFor({}).map((s) => s.id)).toEqual(["details", "done"]);
   });
 });
 
