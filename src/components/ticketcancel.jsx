@@ -61,7 +61,7 @@ function Skeleton() {
 function Refused({ reason, info }) {
   const words = refusalWords(reason, info?.organiserEmail || null);
   const href = info?.event && (info.event.slug || info.event.id !== null) ? eventPath(info.event) : null;
-  const mail = (reason === "paid" || reason === "not_allowed") && info?.organiserEmail;
+  const mail = (reason === "paid" || reason === "not_allowed" || reason === "transferred_paid" || reason === "deadline") && info?.organiserEmail;
   return (
     <div className={`rg-closed tc-refused is-${reason}`} role="status">
       <span className="rg-closed-icon" aria-hidden="true">
@@ -109,7 +109,7 @@ function Facts({ info }) {
   );
 }
 
-function GiveBack({ token, info, onDone, onRefused }) {
+function GiveBack({ token, mine = null, info, onDone, onRefused }) {
   const [asking, setAsking] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -125,7 +125,8 @@ function GiveBack({ token, info, onDone, onRefused }) {
     setBusy(true);
     setProblem(null);
     try {
-      await ticketCancelApi.cancel(token, reason.trim().slice(0, MAX_REASON));
+      if (mine) await ticketCancelApi.cancelMine(mine, reason.trim().slice(0, MAX_REASON));
+      else await ticketCancelApi.cancel(token, reason.trim().slice(0, MAX_REASON));
       onDone();
     } catch (error) {
       const p = describeCancelError(error);
@@ -204,17 +205,21 @@ function GiveBack({ token, info, onDone, onRefused }) {
   );
 }
 
-export default function TicketCancel({ token }) {
-  const [load, setLoad] = useState(token ? { status: "loading", info: null, problem: null } : { status: "invalid", info: null, problem: null });
+/**
+ * `mine`: the signed-in holder's ticket code (/tickets/{code}/cancel, from the ticket page's "Cancel my
+ * ticket"): the same page on GET/POST /tickets/cancel/mine/{code}, no email token.
+ */
+export default function TicketCancel({ token, mine = null }) {
+  const [load, setLoad] = useState(token || mine ? { status: "loading", info: null, problem: null } : { status: "invalid", info: null, problem: null });
   const [attempt, setAttempt] = useState(0);
   const [refused, setRefused] = useState(null);
   const [done, setDone] = useState(false);
   const heading = useRef(null);
 
   useEffect(() => {
-    if (!token) return undefined;
+    if (!token && !mine) return undefined;
     let alive = true;
-    ticketCancelApi.info(token).then(
+    (mine ? ticketCancelApi.mineInfo(mine) : ticketCancelApi.info(token)).then(
       (info) => alive && setLoad({ status: "ready", info, problem: null }),
       (error) => {
         if (!alive) return;
@@ -226,7 +231,7 @@ export default function TicketCancel({ token }) {
     return () => {
       alive = false;
     };
-  }, [token, attempt]);
+  }, [token, mine, attempt]);
 
   useEffect(() => {
     if (done) heading.current?.focus({ preventScroll: true });
@@ -259,7 +264,7 @@ export default function TicketCancel({ token }) {
       </div>
     );
   } else if (refused || !load.info.cancellable) main = <Refused reason={refused || load.info.reason} info={load.info} />;
-  else main = <GiveBack token={token} info={load.info} onDone={() => setDone(true)} onRefused={setRefused} />;
+  else main = <GiveBack token={token} mine={mine} info={load.info} onDone={() => setDone(true)} onRefused={setRefused} />;
 
   const info = load.info;
   return (

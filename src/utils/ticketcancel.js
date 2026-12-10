@@ -16,7 +16,7 @@
 const TOKEN = /^[A-Za-z0-9._~-]{16,600}$/;
 export const isCancelToken = (v) => TOKEN.test(String(v ?? ""));
 
-export const REASONS = ["paid", "started", "checked_in", "already_cancelled", "not_allowed", "invalid"];
+export const REASONS = ["paid", "started", "checked_in", "already_cancelled", "not_allowed", "transferred_paid", "deadline", "invalid"];
 export const MAX_REASON = 300;
 
 const str = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
@@ -85,6 +85,11 @@ export function refusalWords(reason, email = null) {
       return { title: "You've been checked in", text: "This ticket was used at the door, so it can't be given back." };
     case "already_cancelled":
       return { title: "You've given this ticket back", text: "It's cancelled already, and your seat is free for someone else. There's nothing more to do." };
+    case "transferred_paid":
+      // Owner (10 Dec): a transferred paid ticket is never given back by its holder; the organiser can cancel it.
+      return { title: "The organiser can cancel this ticket", text: `This paid ticket was transferred, so it can't be cancelled here. Write to ${to} and they can cancel it for you.` };
+    case "deadline":
+      return { title: "It's too late to give this ticket back", text: `The last day to cancel has passed. If you can't come, write to ${to} and let them know.` };
     case "not_allowed":
       return { title: "This event doesn't take tickets back here", text: `If you can't come, write to ${to} and let them know.` };
     default:

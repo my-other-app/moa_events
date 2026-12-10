@@ -31,4 +31,26 @@ export const ticketCancelApi = {
         throw apiFailure(error);
       },
     ),
+
+  /** The signed-in holder's own ticket, by its code (GET /tickets/cancel/mine/{code}): the same preview. */
+  mineInfo: (code) =>
+    apiClient.get(`/api/v1/tickets/cancel/mine/${at(code)}`).then(
+      (r) => {
+        const info = parseCancelInfo(r.data);
+        if (!info) throw apiFailure({ response: { status: 404, data: {} } });
+        return info;
+      },
+      (error) => {
+        throw apiFailure(error);
+      },
+    ),
+
+  /** The signed-in holder gives it back (POST /tickets/cancel/mine/{code}); same rules as the link. */
+  cancelMine: (code, reason = "") =>
+    apiClient.post(`/api/v1/tickets/cancel/mine/${at(code)}`, reason ? { reason } : {}).then(
+      (r) => r.data || { cancelled: true },
+      (error) => {
+        throw apiFailure(error);
+      },
+    ),
 };

@@ -7,7 +7,7 @@ import { MemoryRouter } from "react-router-dom";
  * are mocked (the module answers with what it parses): nothing leaves. Every
  * refusal is said in words; a paid ticket points to the organiser.
  */
-vi.mock("@/api/ticketcancel", () => ({ ticketCancelApi: { info: vi.fn(), cancel: vi.fn() } }));
+vi.mock("@/api/ticketcancel", () => ({ ticketCancelApi: { info: vi.fn(), cancel: vi.fn(), mineInfo: vi.fn(), cancelMine: vi.fn() } }));
 const { ticketCancelApi } = await import("@/api/ticketcancel");
 const { apiFailure } = await import("@/utils/ticketing");
 const { parseCancelInfo } = await import("@/utils/ticketcancel");
@@ -107,5 +107,33 @@ describe("giving a ticket back", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     await waitFor(() => expect(ticketCancelApi.info).toHaveBeenCalledTimes(2));
     expect(await heading("Can’t come?")).toBeInTheDocument();
+  });
+});
+
+describe("the signed-in holder's own ticket (/tickets/{code}/cancel)", () => {
+  it("reads and gives back by the ticket's code, no token", async () => {
+    ticketCancelApi.mineInfo.mockResolvedValue(info());
+    ticketCancelApi.cancelMine.mockResolvedValue({ cancelled: true });
+    render(
+      <MemoryRouter>
+        <TicketCancel mine="GH-0412" />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Give my ticket back" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, give it back" }));
+    expect(await heading("Your ticket is given back")).toBeInTheDocument();
+    expect(ticketCancelApi.cancelMine).toHaveBeenCalledWith("GH-0412", "");
+    expect(ticketCancelApi.info).not.toHaveBeenCalled();
+  });
+
+  it("a transferred paid ticket: the organiser can cancel it (409 transferred_paid)", async () => {
+    ticketCancelApi.mineInfo.mockResolvedValue(info({ cancellable: false, reason: "transferred_paid" }));
+    render(
+      <MemoryRouter>
+        <TicketCancel mine="GH-0412" />
+      </MemoryRouter>,
+    );
+    expect(await heading("The organiser can cancel this ticket")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Write to hello@circuit.example.org/ })).toBeInTheDocument();
   });
 });
