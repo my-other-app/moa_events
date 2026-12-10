@@ -91,6 +91,10 @@ export function CityTiles({ cities }) {
                 </span>
               </span>
               <Icon name="arrowRight" size={16} />
+              {/* The phone's compact tile (Figma City Tile, Compact) writes its arrow in Label/Chip. */}
+              <span className="hm-city-go" aria-hidden="true">
+                →
+              </span>
             </Link>
           </li>
         ))}

@@ -2449,13 +2449,15 @@ a.dc-store:active {
   font-weight: 400;
   font-size: 30px;
   line-height: 1;
-  letter-spacing: 0.02em;
+  /* Display/M (tablet and phone) tracks 1%; Display/L on a desk 2%. */
+  letter-spacing: 0.01em;
   color: var(--dc-ink);
 }
 @media (min-width: 1024px) {
   .hm-head h2,
   .hm .hm-band .dc-section-title {
     font-size: 36px;
+    letter-spacing: 0.02em;
   }
 }
 .hm-sub,
@@ -2563,6 +2565,9 @@ a.dc-store:active {
 .hm-city-detail {
   font-size: 14px;
   color: var(--dc-text);
+}
+.hm-city-go {
+  display: none;
 }
 
 /* How it works: three numbered steps. */
@@ -3127,13 +3132,15 @@ a.dc-store:active {
 .hm .hm-chip.is-on svg {
   flex: 0 0 auto;
 }
-/* Browse by type: a size smaller than the other heads (Figma: 30 on a desk, 26 below). */
+/* Browse by type: a size smaller than the other heads (Figma: 30 on a desk, Display/S 26 / 27 below). */
 .hm #by-type .hm-head h2 {
   font-size: 26px;
+  line-height: 27px;
 }
 @media (min-width: 1024px) {
   .hm #by-type .hm-head h2 {
     font-size: 30px;
+    line-height: 1;
   }
 }
 /* W1.1 types row: Chip Button, 38 tall, 14 apart inside, the count 12 semibold beside the name. */
@@ -3251,6 +3258,41 @@ a.dc-store:active {
   line-height: 20px;
   letter-spacing: 0;
 }
+/* W1.1 tablet (331:4593): bands 72 above and below (the types row 64; How it works keeps the
+   component's 96 and 40), 32 under a head, tiles and cards 20 apart, the for-clubs band 72,
+   the app band 72 above the footer. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hm .hm-band {
+    padding: 72px 0;
+  }
+  .hm .hm-band--tight {
+    padding: 64px 0;
+  }
+  .hm .hm-band .dc-section-head,
+  .hm .hm-head {
+    margin-bottom: 32px;
+  }
+  .hm .hm-band .dc-rail--cards {
+    padding-top: 0;
+    padding-bottom: 0;
+    row-gap: 20px;
+  }
+  .hm .hm-cities {
+    gap: 20px;
+  }
+  .hm #how {
+    padding: 96px 0;
+  }
+  .hm #how .hm-head {
+    margin-bottom: 40px;
+  }
+  .hm .hm-org {
+    padding: 72px 0;
+  }
+  .hm .dc-band {
+    margin-bottom: 72px;
+  }
+}
 /* W1.1 phone: a section's head stacks (title, line, then "See all"), and the card rows
    become a list — the week's first two events, every club — as the 390 frame draws them. */
 @media (max-width: 599px) {
@@ -3260,7 +3302,7 @@ a.dc-store:active {
     align-items: flex-start;
     gap: 12px;
   }
-  .hm .dc-rail--cards {
+  .hm .hm-band .dc-rail--cards {
     grid-auto-flow: row;
     grid-auto-columns: auto;
     grid-template-columns: minmax(0, 1fr);
@@ -3270,8 +3312,129 @@ a.dc-store:active {
     gap: 16px;
   }
   .hm #this-week .dc-rail--cards > :nth-child(n + 3),
-  .hm #near .dc-rail--cards > :nth-child(n + 3) {
+  .hm #clubs .dc-rail--cards > :nth-child(n + 3) {
     display: none;
+  }
+}
+/* W1.1 phone (331:5219): bands 48 above and below (the types row 40), 24 under a stacked head whose
+   "See all" sits 10 under its words on a 20 line; the search a 170 card (8 in and 8 apart: a 48 query
+   row, a 40 place row under a rule, a 48 pill); compact city tiles (Figma City Tile, Compact: 16 in,
+   DM Sans 15 bold over 13, the arrow in Label/Chip, 10 apart); two club cards and the steps 16 apart;
+   the for-clubs band 48 / 20 with its buttons 24 under the words; the app band 48 above the footer. */
+@media (max-width: 599px) {
+  .hm .hm-band .dc-section-head,
+  .hm .hm-head {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .hm .hm-band .dc-seeall,
+  .hm .hm-more {
+    line-height: 20px;
+  }
+  .hm .hm-band--tight {
+    padding: 40px 0;
+  }
+  /* Display/L: 36 / 1 with 2% tracking; the placeholder in the body text colour. */
+  .hm .dc-hero2-title {
+    letter-spacing: 0.72px;
+  }
+  .hm .dc-hero2-what input::placeholder {
+    color: var(--dc-text);
+  }
+  /* Bebas sits a pixel lower in Figma's 36 line than in Chrome's. */
+  .hm .dc-hero2-title {
+    position: relative;
+    top: 1px;
+  }
+  /* The week's cards are the Figma Event Card (478: body 12 / 27 / 8 / 44 / 4); Display/S on a whole-pixel 27 line. */
+  .hm .dc-evcard-title {
+    line-height: 27px;
+  }
+  .hm .dc-evcard:not(.dc-evcard--row) .dc-evcard-info {
+    padding-bottom: 5px;
+  }
+  /* FAQ Item: 20 / a 21 question line (15 × 1.4) / 20, the rule inside the 61. */
+  .hm-faq summary {
+    line-height: 21px;
+  }
+  .hm-faq details {
+    padding-bottom: 19px;
+  }
+  .hm .dc-hero2-search {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 16px;
+  }
+  .hm .dc-hero2-what {
+    height: 48px;
+    min-height: 0;
+    gap: 10px;
+    padding: 0 12px;
+    border: 0;
+  }
+  .dc-scope .hm .dc-hero2-what input,
+  .hm .dc-scope .dc-hero2-what input {
+    height: 48px;
+    padding-bottom: 2px;
+  }
+  .hm .dc-hero2-where {
+    height: 40px;
+    min-height: 0;
+    padding: 0 12px;
+    border-top: 1px solid var(--dc-line);
+  }
+  .hm .dc-scope .dc-hero2-go,
+  .dc-scope .hm .dc-hero2-go {
+    height: 48px;
+    min-height: 48px;
+    margin: 0;
+    padding: 2px 0 0;
+    border-radius: 999px;
+    font-size: 20px;
+    letter-spacing: 0.04em;
+  }
+  .hm .hm-cities {
+    gap: 10px;
+  }
+  .hm .hm-city {
+    padding: 16px;
+  }
+  .hm .hm-city > svg {
+    display: none;
+  }
+  .hm .hm-city-go {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--dc-link-text);
+  }
+  /* Figma draws the 19.5 lines with the name a pixel lower and the place a pixel higher than Chrome does. */
+  .hm .hm-city-name {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 20px;
+    letter-spacing: 0;
+  }
+  .hm .hm-city-detail {
+    padding-bottom: 1px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .hm .hm-steps {
+    gap: 16px;
+  }
+  .hm .hm-org {
+    padding: 48px 0;
+  }
+  .hm .hm-org-inner {
+    gap: 24px;
+  }
+  .hm .dc-band {
+    margin-bottom: 48px;
   }
 }
 /* W2.1 head (334:6862): crumbs 48 under the header, then a 24px stack; title Display/XL 60/0.95 on a desk. */
@@ -3480,12 +3643,13 @@ a.ev-pager-n:hover {
   }
 }
 
-/* Figma's phone Site Footer (W10.01 390, 342:40220): 16 from the edges, 40 on top; the blurb across the width;
-   the link columns 28 apart (32 under the brand); the legal lines 20 and 18 tall. */
+/* Figma's phone Site Footer (W10.01 390, 342:40220): 16 from the edges, 40 on top and 24 under; the blurb across the
+   width; the link columns 28 apart (32 under the brand); the legal lines 20 and 18 tall (1025.6 on W1.1/W2.1 390). */
 @media (max-width: 767px) {
   .dc-footer {
     --dc-gutter: 16px;
     padding-top: 40px;
+    padding-bottom: 24px;
   }
   .dc-brand--foot {
     min-height: 27px;

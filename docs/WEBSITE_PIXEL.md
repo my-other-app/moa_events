@@ -603,13 +603,53 @@ W10.09 390 light (2.08): everything is within a pixel, no edges off; the footer 
 footer alone is 0.9 of the 2.08. Not fixed: a per-state nudge would not be real. A later pass could make the
 section heads' heights whole pixels (the rail eyebrow is 16.9, Figma 17).
 
-#### Resume here (end of eighth session)
-- Done: W10.04 (6/6), W10.09 (5/6). Every previously passing state re-measured after the phone nudges.
-- Next, in order: W1.1, W11.1 (step-1 card with "Continue as guest"; ref on disk), W11.2, W11.3; then the W12 ticket
+### 6.2g Results (11 Dec, ninth session)
+
+| State | 1440 L / D | 834 L / D | 390 L / D | Notes |
+|---|---|---|---|---|
+| W1.1 Home — Signed out | 1.35 / 1.23 | 1.32 / 1.35 | 1.62 / 1.51 | **passes**, no edges off |
+| W10.01–.08, W2.1 | re-measured | | all still pass | no regressions |
+| W10.09 | | | **2.08 fail** / 1.80 | unchanged |
+
+**States fully passing: 9** (W1.1, W10.01, .02, .03, .04, .05, .06, .08, W2.1). **Frames passing: 59 of 66 measured**
+(W11.2 not reworked, 6 frames; W10.09 390 light).
+
+Finding: **Figma lays text out on whole-pixel line heights** (eyebrow 13 × 1.3 → 17, hero 104 × 0.88 → 92 a line,
+Display/S 26 × 1.02 → 27, FAQ answer 15 × 1.5 → 23, FAQ question 15 × 1.4 → 21 on a phone, club card lines 20).
+Where a frame drifts by a pixel, try the rounded line first.
+
+Built for W1.1:
+- Hero: one 4:5 poster (the home's first event, poster first) with its type tag, in place of the fan; with no event,
+  a cover and "Hackathons". Chips: "Near me" (pressed once placed; otherwise asks the browser), up to 4 cities (5+
+  events first, not the visitor's own), "Online". The place line is plain ("Thiruvananthapuram · Change").
+- "This week near you / Happening near {city} / Free and paid events in the next 7 days": this week's near events,
+  topped up to a row of 3 in the API's order (Q38). Signed-out with no place: "This week / Happening this week".
+- Browse by type keeps the API's order and adds "Online {n}" from `stats.online_upcoming` (new, optional).
+- Clubs sub: "Follow a club to hear about its next event first — by email or in the app" (Q39).
+- Club card 271 (93 cover, avatar ring in the page colour), FAQ 61 rows, for-clubs band on `--dc-hero`, app band
+  with download glyphs; the footer sits right under the app band.
+- Tablet: bands 72 / 64, heads 32 under, rails 20 apart, How it works 96. Phone: stacked heads (10 / 24), the 170
+  search card, compact city tiles, two week cards and two club cards 16 apart, band 48, footer 24 under its last line
+  (every phone frame; W2.1's capture was 8 taller and passed only because it is cropped to Figma's height).
+- Section titles track 1% (Display/M) below 1024 and 2% (Display/L) on a desk; this also took W1.1 834 from 1.8 to 1.3.
+
+Harness:
+- `pad:y,n` (new, pixel_masks.txt): n copies of capture row y put in at y, for a Q6 slip where Figma's section is
+  taller than ours (W1.1 834 How it works, +21). `cut:` and `pad:` rows are applied together, bottom first.
+- W1.1 390: the Q6 empty app band takes a `cut:5196,5283` (87 rows of our band's middle); the last row is the Q25
+  half-blended row.
+- Edge check: capture runs now count from 60% of the 48px run (a ref run needs 60% cover anyway). Chrome antialiases
+  a 16px corner a pixel further along than Figma, so a 75-tall city tile's side was 43 rows (Figma 49) and missed.
+- api-stubs.json "w1-1": /api/near (Thiruvananthapuram, 3 cards); capture.mjs and boxes.mjs route `/api/near`.
+
+#### Resume here (end of ninth session)
+- Done: W1.1 (6/6). Every previously passing state re-measured: no regressions.
+- Next, in order: W11.1 (step-1 card with "Continue as guest"; ref on disk), W11.2, W11.3; then the W12 ticket
   pages and the batch 14 transfer page (/tickets/transfer?t=…; spec moa_be_wt/scale-clubs-v2/docs/scale/BATCH14.md;
   owner rules: once only, by email, club can switch off, cutoff final, no speaker/staff tickets, a transferred paid
-  ticket can't be self-cancelled — 409 `transferred_paid` → say the organiser can cancel it). W10.09 390 light last.
-- Open questions: Q35–Q37 below.
+  ticket can't be self-cancelled — 409 `transferred_paid` → say the organiser can cancel it); then the Q37 join link
+  (BATCH17.md). W10.09 390 light last (try the whole-pixel section heads).
+- Open questions: Q38–Q40 below.
 
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
@@ -693,4 +733,14 @@ Open (new, 10 Dec, eighth session):
   backend's. Recommendation: keep the copy and have the backend lane confirm a 1-hour reminder for online events;
   the site shows the link on the page for signed-in ticket holders from 15 minutes before (a follow-up), or change
   the line to "The join link is sent in your ticket."
-
+- **Q38 W1.1 "Happening near {city}":** the frame's row holds an event 26 days out (9 Jan) under "Free and paid
+  events in the next 7 days". Built: this week's near events, topped up to three from the near list.
+  Recommendation: keep the top-up (the row never shows one lonely card) and change the line to "Free and paid events
+  coming up near you", or keep the line and show only this week's events.
+- **Q39 W1.1 clubs line "— by email or in the app":** Figma's words. Followers get an in-app inbox row and a push for
+  a club's new event today, not an email (backend notifications/triggers.py). Built with Figma's words.
+  Recommendation: keep the words and have the backend email followers about a new event (a digest is fine).
+- **Q40 W1.1 data and badges:** "Online 53" needs `stats.online_upcoming` on the home payload (read as optional;
+  the chip shows without a count until then) — backend to add it. The app band draws download glyphs, as the frame
+  does, though Figma's own note asks for the official store badges. Recommendation: backend adds the count; swap to
+  the official badges in the frames and on the site together.

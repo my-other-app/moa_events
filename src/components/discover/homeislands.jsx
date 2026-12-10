@@ -187,7 +187,7 @@ export function NearClubs({ clubs }) {
   return (
     <>
       {shown.length ? (
-        <Section id="clubs" className="hm-band" eyebrow="Clubs" title={local.length ? `Clubs near ${where}` : "Popular clubs"} sub="Follow a club to hear about its next event first" seeAll="/clubs" seeAllLabel="Browse clubs">
+        <Section id="clubs" className="hm-band" eyebrow="Clubs" title={local.length ? `Clubs near ${where}` : "Popular clubs"} sub="Follow a club to hear about its next event first — by email or in the app" seeAll="/clubs" seeAllLabel="Browse clubs">
           <ClubRail clubs={shown} />
         </Section>
       ) : null}

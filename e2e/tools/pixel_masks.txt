@@ -4,10 +4,10 @@ W10.01-834 both 68,793,766,804 # Q3 (owner 8 Dec): the seats bar fills by seats 
 W10.01-1440 both 1270,415,1308,453 # Q4 (owner 8 Dec): Share / Add to calendar in the register card's menu ("⋯"), not in the frame
 W10.01-834 both 736,683,774,721 # Q4 (owner 8 Dec): the register card's menu ("⋯")
 W10.01-390 both 325,80,363,118 # Q4 (owner 8 Dec): the card menu ("⋯") on the poster band's corner (the phone bar keeps Figma's layout)
-W1.1-834 both 0,2963,834,3402 # Q6 (owner 8 Dec): Figma slip — "How it works" drawn at x 60; the site keeps the 48 margin
-W1.1-834 both 48,4172,786,4436 # Q6: Figma slip — the app band's title is clipped ("IN YOUR POCKE")
+W1.1-834 both 0,2963,834,3402 pad:3370,21 # Q6 (owner 8 Dec): Figma slip — "How it works" is the desktop instance (120 sides, so its lines wrap to three; 439 tall); the site keeps the 48 margin (418): 21 rows of its bottom padding put in
+W1.1-834 both 48,4172,786,4436 cut:4400,4427 # Q6: Figma slip — the app band's title and words are clipped ("IN YOUR POCKE"), 266 tall; the site wraps its copy (293): 27 rows of its bottom padding taken out
 W1.1-834 both 0,4509,834,5314 # Q6: Figma slip — the tablet footer is drawn at x 8; the site keeps the 48 margin
-W1.1-390 both 20,5077,370,5342 # Q6: Figma slip — the phone app band is drawn empty; the site shows its copy and store buttons
+W1.1-390 both 20,5077,370,5342 cut:5196,5283 # Q6: Figma slip — the phone app band is drawn empty (266 tall); the site shows its copy and store buttons (353): 87 rows of its middle taken out
 W10.01-1440 both cut:1682,1845 # Q10 (owner 9 Dec, build the FAQ): the FAQ section; Figma draws the FAQ tab but no frame draws the section (Q15)
 W10.01-834 both cut:1996,2159 # Q10: the FAQ section (no frame draws it; Q15, owner 9 Dec: cut it from the comparison); keep: the register bar is fixed to the window, so the cuts must not move it
 W10.01-1440 both 800,364,912,390 # Q13 (owner 9 Dec): keep "· 86 seats left" after Figma's facts line
@@ -122,3 +122,4 @@ W10.09-390 both 325,80,363,118 # Q4 (owner 8 Dec): the card menu ("⋯") on the 
 W10.09-390 both cut:594,644 cut:1139,1293 keep:750,842,872 # Figma slip: W10.09 390 draws the tab bar without its second row (FAQ · Organiser), as W10.02/.04/.06 390; Q15: the FAQ section; keep: the fixed bar
 W10.09-390 both 18,1258,330,1288 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")
 W10.09-390 both 0,2733,390,2734 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
+W1.1-390 both 0,6415,390,6416 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (6415.6), so that row is a half-blended row

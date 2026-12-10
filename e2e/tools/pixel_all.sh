@@ -6,6 +6,7 @@
 # PX_EDGES=1 adds the ±1px box-edge check (pass rule, WEBSITE_PIXEL §6.1).
 # Masks: e2e/tools/pixel_masks.txt ("<state>-<width> <theme|both> x0,y0,x1,y1 ... # reason"); "cut:y0,y1" takes
 # those capture rows out first (a section the site has that no frame draws; mask boxes are in the frame's numbers);
+# "pad:y,n" puts n copies of capture row y in at y (a masked Figma slip drawn taller than the site's section);
 # "keep:y0,y1" leaves those capture rows in place through the cuts (a bar fixed to the window).
 set -u
 E=$(cd "$(dirname "$0")/.." && pwd); OUT=${PX_OUT:-/tmp/moa-px}; mkdir -p "$OUT"
@@ -16,7 +17,7 @@ for j in $jobs; do
   for theme in light dark; do
     b="$name-$width-$theme"
     [ -f "$E/figma-refs/$b.png" ] || { printf "%-24s %-5s no ref\n" "$name-$width" "$theme"; continue; }
-    masks=$(awk -v n="$name-$width" -v t="$theme" '$1==n && ($2==t || $2=="both") { for (i=3;i<=NF;i++) { if ($i=="#") break; if ($i ~ /^cut:/) printf "--cut %s ", substr($i,5); else if ($i ~ /^keep:/) printf "--keep %s ", substr($i,6); else printf "--mask %s ", $i } }' "$E/tools/pixel_masks.txt" 2>/dev/null)
+    masks=$(awk -v n="$name-$width" -v t="$theme" '$1==n && ($2==t || $2=="both") { for (i=3;i<=NF;i++) { if ($i=="#") break; if ($i ~ /^cut:/) printf "--cut %s ", substr($i,5); else if ($i ~ /^pad:/) printf "--pad %s ", substr($i,5); else if ($i ~ /^keep:/) printf "--keep %s ", substr($i,6); else printf "--mask %s ", $i } }' "$E/tools/pixel_masks.txt" 2>/dev/null)
     printf "%-24s %-5s " "$name-$width" "$theme"; ${PY:-/usr/bin/python3} -E "$E/tools/pixel_compare.py" "$E/figma-refs/$b.png" "$OUT/$b.png" $masks ${PX_EDGES:+--edges} | cut -c1-150
   done
 done

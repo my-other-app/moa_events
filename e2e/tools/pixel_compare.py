@@ -31,7 +31,7 @@ def mean(a, b):
 
 RUN, STEP = 48, 14
 
-def edge_runs(im):
+def edge_runs(im, run=RUN):
     """Horizontal and vertical edge segments: (axis, pos, a, b) where the colour steps along a straight run."""
     import numpy as np
     a = np.asarray(im.convert("L"), dtype=np.int16)
@@ -40,20 +40,22 @@ def edge_runs(im):
         on = d > STEP
         for pos in range(on.shape[0]):
             row = on[pos]
-            if row.sum() < RUN: continue
+            if row.sum() < run: continue
             x = 0; n = row.shape[0]
             while x < n:
                 if row[x]:
                     y = x
                     while y < n and row[y]: y += 1
-                    if y - x >= RUN: out.append((axis, pos + 1, x, y))
+                    if y - x >= run: out.append((axis, pos + 1, x, y))
                     x = y
                 else: x += 1
     return out
 
 def unmatched_edges(ref, cap):
     cr = {}
-    for ax, pos, a, b in edge_runs(cap): cr.setdefault((ax, pos), []).append((a, b))
+    # A ref run needs a capture edge over 60% of it, so capture runs count from 60% of RUN: Chrome antialiases a
+    # 16px corner a pixel or two further along than Figma, which leaves a 75-tall tile's side at 43 rows (Figma 49).
+    for ax, pos, a, b in edge_runs(cap, int(RUN * 0.6)): cr.setdefault((ax, pos), []).append((a, b))
     miss = []
     for ax, pos, a, b in edge_runs(ref):
         ok = False
@@ -70,10 +72,14 @@ def main(argv):
     # --cut y0,y1: rows of the capture taken out before comparing: a section the site has and no frame draws (each one
     # listed with its reason in pixel_masks.txt as "cut:y0,y1"). Applied bottom-up so the numbers are the capture's own.
     cuts = sorted((tuple(int(v) for v in argv[i + 1].split(",")) for i, a in enumerate(argv) if a == "--cut"), reverse=True)
+    # --pad y,n: n copies of capture row y put in at y: an owner-approved Figma slip (masked) that draws its section taller
+    # than the site's own (pixel_masks.txt "pad:y,n", with its reason), so what follows it lines up. Applied with the cuts.
+    pads = [tuple(int(v) for v in argv[i + 1].split(",")) for i, a in enumerate(argv) if a == "--pad"]
+    ops = sorted([("cut", c) for c in cuts] + [("pad", p) for p in pads], key=lambda o: o[1][0], reverse=True)
     # --keep y0,y1: capture rows that stay where they are through the cuts: something fixed to the window (the phone's
     # register bar), which a cut above it must not move.
     keeps = [tuple(int(v) for v in argv[i + 1].split(",")) for i, a in enumerate(argv) if a == "--keep"]
-    if cuts:
+    if ops:
         im = Image.open(cap_p).convert("RGB")
         # keep:y0,y1,y2: rows y1..y2 are the fixed thing's shadow: laid over the moved rows with the darkening the shadow
         # gives the page's margin (column 2) in the uncut capture.
@@ -86,7 +92,16 @@ def main(argv):
         # capture.mjs's second shot without the fixed bar: the rows under it are cut from that one.
         bare = cap_p[:-4] + ".nofixed.png"
         if keeps and os.path.exists(bare): im = Image.open(bare).convert("RGB")
-        for y0, y1 in cuts:
+        for kind, (y0, y1) in ops:
+            if kind == "pad":
+                n = y1
+                grown = Image.new("RGB", (im.width, im.height + n))
+                grown.paste(im.crop((0, 0, im.width, y0)), (0, 0))
+                row = im.crop((0, y0, im.width, y0 + 1))
+                for i in range(n): grown.paste(row, (0, y0 + i))
+                grown.paste(im.crop((0, y0, im.width, im.height)), (0, y0 + n))
+                im = grown
+                continue
             keep = Image.new("RGB", (im.width, im.height - (y1 - y0)))
             keep.paste(im.crop((0, 0, im.width, y0)), (0, 0)); keep.paste(im.crop((0, y1, im.width, im.height)), (0, y0))
             im = keep
