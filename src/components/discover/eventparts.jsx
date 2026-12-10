@@ -112,7 +112,10 @@ export function cadencePhrase(perMonth) {
   return null;
 }
 
-function panelOf(kind, event, club = null) {
+/** "Jan": the month of the club's next event, for the phone bar's "Next one: Jan" (Figma W10.05 390). */
+const monthOf = (iso) => (iso ? new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: "Asia/Kolkata" }).format(new Date(iso)) : null);
+
+function panelOf(kind, event, club = null, clubNextAt = null) {
   const id = String(event.id);
   if (kind === "full") {
     return {
@@ -126,7 +129,9 @@ function panelOf(kind, event, club = null) {
     return {
       title: day ? `Closed on ${day}` : "Registration closed",
       line: "Already registered? Your ticket is in your email and under My tickets.",
-      next: { label: "Get told about the next one", done: "We'll email you when the club posts its next event." },
+      // The phone's bar (Figma W10.05 390): "Closed", "Next one: Jan" when the club's next event is known, "Alert me".
+      bar: { title: "Closed", line: clubNextAt ? `Next one: ${monthOf(clubNextAt)}` : null },
+      next: { label: "Get told about the next one", short: "Alert me", done: "We'll email you when the club posts its next event." },
       foot: club?.name && cadencePhrase(club.events_per_month) ? <p className="ep-cta-foot">{`${club.name} runs ${cadencePhrase(club.events_per_month)}.`}</p> : null,
     };
   }
@@ -134,7 +139,9 @@ function panelOf(kind, event, club = null) {
     return {
       title: "Want the new date?",
       line: "We’ll email you when the club reschedules.",
-      next: { label: "Tell me the new date", done: "We'll email you when the club sets a new date." },
+      // The phone's bar (Figma W10.08 390): "Cancelled", "Refunds sent" once refunds went out, a ghost "New date".
+      bar: { title: "Cancelled", line: event.cancellation?.refunds === "sent" ? "Refunds sent" : null },
+      next: { label: "Tell me the new date", short: "New date", ghost: true, done: "We'll email you when the club sets a new date." },
     };
   }
   return null;
@@ -145,7 +152,7 @@ function panelOf(kind, event, club = null) {
  * facts on a tablet or desk; a bar fixed to the bottom of a phone (the
  * price, a line, the button).
  */
-export function RegisterCard({ event, club = null, menu = null }) {
+export function RegisterCard({ event, club = null, menu = null, clubNextAt = null }) {
   const state = registerState(event);
   // The club reviews every registration (registration approval): said beside the button while registration is open.
   const approval = event.requires_approval === true && (state.kind === "open" || (state.kind === "live" && Boolean(state.also)));
@@ -169,7 +176,7 @@ export function RegisterCard({ event, club = null, menu = null }) {
   const quick = state.kind === "open" && event.requires_approval !== true;
   // Figma W10.03 / .05 / .08: a sold-out, closed or cancelled event's card says what to do next (a title, a line,
   // one button, a foot line) instead of the price.
-  const panel = panelOf(state.kind, event, club);
+  const panel = panelOf(state.kind, event, club, clubNextAt);
   return (
     <div className={`ep-cta ep-cta--${state.kind}`} role="region" aria-label="Registration">
       {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" ? " is-live" : ""}`}>{eyebrow}</p> : null}
@@ -177,8 +184,18 @@ export function RegisterCard({ event, club = null, menu = null }) {
         <div className="ep-cta-info">
           {panel ? (
             <>
-              <p className="ep-cta-price ep-cta-title">{panel.title}</p>
+              <p className="ep-cta-price ep-cta-title">
+                {panel.bar ? (
+                  <>
+                    <span className="ep-cta-long">{panel.title}</span>
+                    <span className="ep-cta-short">{panel.bar.title}</span>
+                  </>
+                ) : (
+                  panel.title
+                )}
+              </p>
               <p className="ep-cta-note ep-cta-line">{panel.line}</p>
+              {panel.bar?.line ? <p className="ep-cta-note ep-cta-note--bar">{panel.bar.line}</p> : null}
             </>
           ) : (
             <>

@@ -8,7 +8,7 @@ W1.1-834 both 0,2963,834,3402 # Q6 (owner 8 Dec): Figma slip — "How it works" 
 W1.1-834 both 48,4172,786,4436 # Q6: Figma slip — the app band's title is clipped ("IN YOUR POCKE")
 W1.1-834 both 0,4509,834,5314 # Q6: Figma slip — the tablet footer is drawn at x 8; the site keeps the 48 margin
 W1.1-390 both 20,5077,370,5342 # Q6: Figma slip — the phone app band is drawn empty; the site shows its copy and store buttons
-W10.01-1440 both cut:1683,1847 # Q10 (owner 9 Dec, build the FAQ): the FAQ section; Figma draws the FAQ tab but no frame draws the section (Q15)
+W10.01-1440 both cut:1682,1845 # Q10 (owner 9 Dec, build the FAQ): the FAQ section; Figma draws the FAQ tab but no frame draws the section (Q15)
 W10.01-834 both cut:1996,2160 # Q10: the FAQ section (no frame draws it; Q15, owner 9 Dec: cut it from the comparison); keep: the register bar is fixed to the window, so the cuts must not move it
 W10.01-1440 both 800,364,912,390 # Q13 (owner 9 Dec): keep "· 86 seats left" after Figma's facts line
 W10.01-834 both 320,632,432,658 # Q13: "· 86 seats left"
@@ -24,3 +24,20 @@ W10.01-390 both 18,1872,330,1902 # Q13: "Similar events" heading (Figma: "Simila
 W10.01-390 dark 0,3347,390,3348 # not a design difference: Figma's frame is 3347.6 tall, so its last row is a half-blended row
 W2.1-834 both 0,2262,834,3067 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 17 (as on W1.1 and W10.01 834); the site keeps the 48 margin
 W2.1-390 both 0,2554,390,2555 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row, so that row is a half-blended row
+W10.05-1440 both 1270,415,1308,453 # Q4 (owner 8 Dec): the register card's menu ("⋯")
+W10.05-1440 both cut:1663,1827 # Q15 (owner 9 Dec): the FAQ section (no frame draws it)
+W10.05-1440 both 424,971,503,995 424,1037,503,1061 # Q13 (owner 9 Dec): PARALLEL tags
+W10.05-1440 both 118,1796,420,1834 # Q13: "Similar events" heading (Figma: "Similar events nearby")
+W10.05-1440 both 121,1387,1319,1605 # owner 9 Dec: the map tile's inside (the map is data; Figma draws a placeholder)
+W10.05-834 both 736,683,774,721 # Q4 (owner 8 Dec): the register card's menu ("⋯")
+W10.05-834 both cut:1976,2140 # Q15 (owner 9 Dec): the FAQ section (no frame draws it)
+W10.05-834 both 352,1263,431,1287 352,1329,431,1353 # Q13 (owner 9 Dec): PARALLEL tags
+W10.05-834 both 46,2109,350,2147 # Q13: "Similar events" heading
+W10.05-834 both 0,2727,834,3532 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 17; the site keeps the 48 margin
+W10.05-834 both 49,1678,785,1896 # owner 9 Dec: the map tile's inside (the map is data)
+W10.05-390 both 325,80,363,118 # Q4 (owner 8 Dec): the card menu ("⋯") on the poster band's corner
+W10.05-390 both cut:1680,1834 keep:750,842,872 # Q15 (owner 9 Dec): the FAQ section; keep: the fixed register bar
+W10.05-390 both 212,1021,286,1042 228,1088,302,1109 # Q13 (owner 9 Dec): PARALLEL tags
+W10.05-390 both 18,1872,330,1902 # Q13: "Similar events" heading
+W10.05-390 both 21,1447,369,1605 # owner 9 Dec: the map tile's inside (the map is data)
+W10.05-390 both 0,3347,390,3348 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row

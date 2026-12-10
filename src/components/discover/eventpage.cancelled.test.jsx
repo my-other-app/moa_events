@@ -43,10 +43,11 @@ describe("a cancelled event's page", () => {
     expect(document.querySelector(".ep-chips .dc-pill--cancelled")).toHaveTextContent("Cancelled");
     const card = screen.getByRole("region", { name: "Registration" });
     expect(card).toHaveClass("ep-cta--cancelled");
-    expect(within(card).getByText("Cancelled")).toBeInTheDocument();
+    // The eyebrow, and the phone bar's short title (CSS shows one or the other).
+    expect(within(card).getAllByText("Cancelled").length).toBeGreaterThan(0);
     // Figma W10.08: "Want the new date?" and one button for the club's next date (batch 5 club_next alert).
     expect(within(card).getByText("Want the new date?")).toBeInTheDocument();
-    expect(within(card).getByRole("button", { name: "Tell me the new date" })).toBeEnabled();
+    expect(within(card).getByRole("button", { name: /^Tell me the new date/ })).toBeEnabled();
     expect(within(card).queryByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toBeNull();
     expect(within(card).getByText("We’ll email you when the club reschedules.")).toBeInTheDocument();
     // Nothing to put in a calendar, no seats to count, and no live room to look for.

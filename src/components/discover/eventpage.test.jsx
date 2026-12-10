@@ -158,7 +158,7 @@ describe("an event's page", () => {
         { registration_open: false, reg_opens_at: "2099-10-25T10:00:00+05:30" },
         (s) => expect(s.getByRole("button", { name: "Registration opens 25 Oct" })).toBeDisabled(),
       ],
-      ["closed", { registration_open: false, reg_opens_at: "2026-01-01T10:00:00+05:30" }, (s) => expect(s.getByRole("button", { name: "Get told about the next one" })).toBeEnabled()],
+      ["closed", { registration_open: false, reg_opens_at: "2026-01-01T10:00:00+05:30" }, (s) => expect(s.getByRole("button", { name: /^Get told about the next one/ })).toBeEnabled()],
       ["full", { status: "full", registration_open: true, capacity: 50, going: 50, seats_left: 0 }, (s) => expect(s.getByRole("button", { name: "Event full" })).toBeDisabled()],
       [
         "live",

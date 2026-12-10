@@ -198,15 +198,31 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
   );
 }
 
-/** The pills over the title: the event's state, the club's label, its type, free or paid, its topics, the prize. */
+/**
+ * The pills over the title, as Figma's W10 frames: live first ("● Live"); then the type; then the state of
+ * registration — while it's open "Online" for an online event and Free, "🔥 Paid" or "🔥 Apply" (the club reviews
+ * each registration); otherwise "● Sold out", "Registration closed" or "● Cancelled" in its place — the club's
+ * tags, its topics, the prize.
+ */
 function Chips({ event, prize, topics, demand }) {
+  const kind = registerState(event).kind;
   const pill = statusPill(event);
-  // "Free" has its own pill below; this one says the rest (Live now, Ended, Cancelled, Full, Closing soon).
-  const state = pill && pill.tone !== "free" ? pill : null;
-  const cancelled = event.status === "cancelled";
+  const cancelled = kind === "cancelled";
+  const open = kind === "open" || kind === "soon";
+  const STATE = {
+    live: { label: "Live", tone: "live" },
+    full: { label: "Sold out", tone: "soldout" },
+    closed: { label: "Registration closed", tone: "muted" },
+    cancelled: { label: "Cancelled", tone: "cancelled" },
+    ended: pill && pill.tone !== "free" ? pill : null,
+  };
+  // An open event can still carry "Closing soon" (warn): said beside the price, as before.
+  const state = STATE[kind] || (pill && pill.tone === "warn" ? pill : null);
+  const stateChip = state ? <span className={`ep-chip ep-chip--state dc-pill dc-pill--${state.tone}`}>{state.label}</span> : null;
+  const apply = event.requires_approval === true;
   return (
     <p className="ep-chips">
-      {state ? <span className={`ep-chip ep-chip--state dc-pill dc-pill--${state.tone}`}>{state.label}</span> : null}
+      {kind === "live" || kind === "cancelled" ? stateChip : null}
       {demand ? (
         <span className="ep-chip ep-chip--demand">
           <Icon name="zap" size={14} />
@@ -214,7 +230,18 @@ function Chips({ event, prize, topics, demand }) {
         </span>
       ) : null}
       {event.category ? <span className="ep-chip ep-chip--cat">{event.category.name}</span> : null}
-      {cancelled ? null : event.has_fee ? <span className="ep-chip ep-chip--paid">Paid</span> : <span className="ep-chip ep-chip--free">Free</span>}
+      {open && event.is_online ? <span className="ep-chip ep-chip--cat">Online</span> : null}
+      {open ? (
+        apply || event.has_fee ? (
+          <span className="ep-chip ep-chip--paid">
+            <EpIcon name="flame" size={14} />
+            {apply ? "Apply" : "Paid"}
+          </span>
+        ) : (
+          <span className="ep-chip ep-chip--free">Free</span>
+        )
+      ) : null}
+      {kind !== "live" && !cancelled ? stateChip : null}
       {/* Its interests ("Beginners welcome"): quiet pills beside the type, as in Figma W10. */}
       {event.interests.map((t) => (
         <span key={t} className="ep-chip ep-chip--cat ep-chip--interest">
@@ -317,6 +344,12 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
   const menu = (
     <CardMenu title={event.name} text={club ? `${event.name} — ${hostNames(hosts)}` : event.name} url={url} event={cancelled ? null : calendarEvent(event)} />
   );
+  // The club's next event still to come (its other events, or one of the similar ones it runs): "Next one: Jan".
+  const clubNextAt =
+    [...(more || []), ...(similar || [])]
+      .filter((e) => e && e.id !== event.id && e.starts_at && (!club || !e.club || e.club.id === club.id) && Date.parse(e.starts_at) > Date.parse(event.starts_at))
+      .map((e) => e.starts_at)
+      .sort()[0] || null;
   // The club's "High demand" label (no numbers), while the event is still to come or on.
   const demand = showsHighDemand(event);
 
@@ -341,7 +374,7 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
           </h1>
           <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} viewerPreview={viewerPreview} />
           {/* Share and Add to calendar sit in the register card's menu (owner, Q4 8 Dec); on a phone, on the poster's corner. */}
-          <RegisterCard event={event} club={club} menu={menu} />
+          <RegisterCard event={event} club={club} menu={menu} clubNextAt={clubNextAt} />
 
           {/* Its ticket types and waiting list, read in the browser (nothing for a single ticket with no line). */}
           <EventTickets

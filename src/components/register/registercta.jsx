@@ -328,8 +328,18 @@ export function ClubNext({ eventId, next }) {
           onChange={(e) => setEmail(e.target.value)}
         />
       ) : null}
-      <button type="submit" className="dc-btn dc-btn--ghost ep-cta-btn" disabled={s.busy}>
-        {s.busy ? "Saving…" : next.label}
+      {/* Desk and tablet: a ghost button with the long words; the phone's bar: Figma's short ones (lime, or ghost for "New date"). */}
+      <button type="submit" className={`dc-btn dc-btn--ghost ep-cta-btn${next.ghost ? " is-ghost" : ""}`} disabled={s.busy}>
+        {s.busy ? (
+          "Saving…"
+        ) : next.short ? (
+          <>
+            <span className="ep-cta-long">{next.label}</span>
+            <span className="ep-cta-short">{next.short}</span>
+          </>
+        ) : (
+          next.label
+        )}
       </button>
       {s.error ? (
         <p className="ep-cta-mine ep-next-error" role="alert">

@@ -597,6 +597,33 @@ a.ep-chip:hover {
   background: var(--dc-ink);
   color: var(--dc-bg);
 }
+/* Figma W10.05 "Registration closed": a borderless ink pill, 26 tall, centred on the row. */
+.ep .ep-chips .ep-chip--state.dc-pill--muted {
+  align-self: center;
+  border: 0;
+  padding: 6px 10.5px;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .ep .ep-chips .ep-chip--state.dc-pill--muted {
+  background: var(--dc-hero);
+  color: var(--dc-ink);
+}
+/* Figma W10.06 "● Live" (a red dot on lime) and W10.03 "● Sold out" (an amber dot, as Cancelled). */
+.ep .ep-chips .dc-pill--live::before,
+.ep .ep-chips .dc-pill--soldout::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--dc-danger, #dc2626);
+}
+.ep .ep-chips .dc-pill--soldout::before {
+  background: var(--dc-warn);
+}
+.ep .ep-chips .dc-pill--soldout {
+  background: var(--ep-card);
+  color: var(--dc-ink);
+}
 .ep .ep-chips .dc-pill--cancelled::before {
   content: "";
   width: 7px;
@@ -2078,7 +2105,7 @@ a.ep-chip:hover {
 }
 @media (min-width: 1024px) {
   .ep .ep-body {
-    padding-top: 51px;
+    padding-top: 50px; /* the first label 56 under the tabs' rule (W10.01 and W10.05 1440) */
   }
   .ep #about.ep-section {
     gap: 5px;
@@ -2134,13 +2161,41 @@ a.ep-chip:hover {
     display: none;
   }
 }
+/* The phone's bar says it short (Figma W10.05 / .08 390): "Closed" + "Alert me" (lime), "Cancelled" + "New date" (ghost). */
+.ep .ep-cta-short {
+  display: none;
+}
+@media (max-width: 767px) {
+  .ep .ep-cta-long {
+    display: none;
+  }
+  .ep .ep-cta-short {
+    display: inline;
+  }
+  .dc-scope .ep .ep-cta .ep-next .ep-cta-btn:not(.is-ghost),
+  .ep .ep-cta .ep-next .dc-btn.ep-cta-btn:not(.is-ghost) {
+    background: var(--dc-accent);
+    box-shadow: inset 0 0 0 1px var(--ep-accent-line);
+    color: #111827;
+  }
+}
+/* Figma W10.03 / .05 / .08 cards (1440 and 834, measured 10 Dec): the title Display 30, the line 14, the foot 13. */
 @media (min-width: 768px) {
   .ep .ep-cta-title {
-    font-size: 24px;
-    line-height: 1.1;
+    font-size: 30px;
+    line-height: 31px;
   }
   .ep .ep-cta-line {
+    margin-top: -1px;
+    font-size: 14px;
+  }
+  .ep .ep-cta-foot {
     font-size: 13px;
+  }
+}
+@media (min-width: 1024px) {
+  .ep .ep-cta-foot {
+    margin-bottom: 1px;
   }
 }
 
@@ -2244,6 +2299,12 @@ a.ep-chip:hover {
 @media (min-width: 768px) and (max-width: 1023px) {
   .ep .ep-verified {
     line-height: 16px;
+  }
+  /* Figma's tablet pills and club row sit 1px lower (W10.01 / W10.05 834; the ink pill's edge shows it). */
+  .ep .ep-intro > .ep-chips,
+  .ep .ep-intro > .ep-club {
+    position: relative;
+    top: 1px;
   }
 }
 @media (max-width: 767px) {

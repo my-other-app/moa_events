@@ -47,4 +47,6 @@ export const PREVIEWS = {
     return <Register event={registerEvent(page.event)} club={registerClub(page.club)} />;
   },
   "w10-01": eventPage(geminiHackathon()),
+  // W10.05 Registration closed (334:5530…): closed on Sat 19 Dec, 475 going, no reader line.
+  "w10-05": eventPage(geminiHackathon({ registration_open: false, going: 475, seats_left: null, interests: [] }), null),
 };
