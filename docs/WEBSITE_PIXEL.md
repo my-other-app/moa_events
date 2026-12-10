@@ -652,6 +652,67 @@ Harness:
 - W11.1 is blocked on Q41 (no passwordless sign-in in the API); W11.2 can go first.
 - Open questions: Q38–Q41 below.
 
+### 6.2h Results (11 Dec, tenth session)
+
+| State | 1440 L / D | 834 L / D | 390 L / D | Notes |
+|---|---|---|---|---|
+| W11.1 Register — Sign in first | 1.18 / 1.03 | 0.35 / 0.36 | 1.86 / 1.65 | **passes**, no edges off (Q41 guest line cut) |
+| W11.2 Register — Your details | 0.98 / 0.84 | 0.59 / 0.53 | 1.86 / 1.62 | **passes**, no edges off, with the Q42 / Q43 cuts (pending the owner) |
+
+**States fully passing: 11** (W1.1, W10.01, .02, .03, .04, .05, .06, .08, W2.1, W11.1, W11.2; W11.2 counts once Q42 and
+Q43 are approved). **Frames passing: 71 of 78 measured** (W10.09 390 light; W11.3 not measured yet, 6 frames).
+
+The register flow is now Figma's (G16, G17 closed by Q41):
+- Steps: **Sign in** (when sign-in is on) → [Ticket, when there is a choice] → **Details** → [Add-ons, when the club
+  has a shelf] → **Pay** (anything costing something before a code; not under review) or **Done** (drawn only: the
+  details or add-ons step registers). The Review step is gone; its order lines are on the card.
+- Sign in (W11.1): email → "Email me a code" → the six boxes → signed in, and the flow moves on to the details by
+  itself; "Continue with Google" opens the sheet; "Continue as guest" under the card (G16, masked). Back from the
+  details undoes the guest choice; a signed-in reader's "Sign in" step is done and can't be reopened.
+- Details (W11.2): "Filled in from your profile — check and continue." when signed in; Full name, Email (read-only
+  when signed in, "Your ticket goes here"), "Phone (WhatsApp)" ("Only for event-day updates"; the account's phone is
+  shown "+91 98••• ••210" until the field is used), "College or company" (optional, unmarked), "FROM THE CLUB" and
+  the club's questions ("(optional)" after the ones that are; no stars anywhere), "Keep me posted about {club}
+  events" (ticked to start with), "Share my name and email with this event's sponsors" (only for an event with
+  sponsors) and its note under the button.
+- Pay (W11.3, not yet measured): "Pay ₹N", UPI / Card / Net banking radios (Razorpay opens on the one picked,
+  `prefill.method`), the discount code, "Pay ₹N with UPI", "Payments are handled by Razorpay. We never see your
+  card or UPI PIN."
+- The checkout header is the desk's; below 1024 the site's own header shows (as the 834 / 390 frames). The "Back to
+  event" link is gone (no frame draws it); the card's "event page" link stays.
+- Cloudflare Turnstile (owner, batch 19) renders before "Email me a code" only when NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  is set; its token goes as `turnstile_token`. The pixel server blanks the key, so no capture draws it. CSP
+  (report-only) allows challenges.cloudflare.com for scripts and frames.
+
+#### Register contract (for the backend; batch 19 landed the sign-in half)
+- `POST /api/v1/auth/email/login-code` `{email, turnstile_token?}` → **204, no body**, for any address. The site
+  keeps its own 60-second "Send again" timer (a resend inside a minute is silent on the server).
+- `POST /api/v1/auth/email/login` `{email, code, full_name?, totp_code?}` → the same tokens / cookies as
+  `/auth/token`. `full_name` is the details' name when typed. Refusals read as the other doors: `CODE_INVALID`
+  (`errors.attempts_left`), `CODE_LOCKED`, `CODE_EXPIRED`, 401 `TOTP_REQUIRED` / `TOTP_INVALID` (the step then asks
+  for the authenticator code and sends it as `totp_code` with the same mailed code), 403 `ACCOUNT_SUSPENDED`, 429.
+  A 404 (an API without it) says signing in by code isn't available and offers Google or the guest path.
+- `GET /user/profile/me` may send `organisation` (string): it fills "College or company".
+- `POST /events/registration/{id}/register` gains three optional fields, each sent only when there is something to
+  say: `organisation` (string, ≤ 120, trimmed), `follow_club: true` (the "Keep me posted" box; follow the club for
+  the email if signed out), `share_with_sponsors: true` (the sponsor box). Unknown fields must be ignored by an older
+  API (they are today).
+
+Harness: `focus` map in capture.mjs (a field the frame draws focused, focused without scrolling); `probe.mjs` prints
+any expression on a preview; RegisterPreview (dev-preview) gives a fake signed-in Meera (or nobody) and seeds the
+tab's draft. The W11 band art (`band-W11.{1,2}-{834,390}-*.png`) is the card's poster cut from the frames.
+
+Findings: Figma's phone footer store buttons are a pixel lower on W11.1 (as W10) — the site-wide nudge stays. The
+card's 15/700 name sits a pixel lower in its 19px line than Chrome sets it (nudged on every width).
+
+#### Resume here (end of tenth session)
+- Done: W11.1, W11.2 (6/6 each). Not re-measured this session: W1.1, W2.1, W10 (no shared CSS changed except the
+  header split, which only applies on register pages).
+- Next: W11.3 (fixture: Flutter Forward Kochi, student ticket ₹299, code EARLYGDG −₹100; title and card lines per
+  the frame; "Free cancellation until … — refund policy" needs the cancel cutoff), then the W12 pages and the batch
+  14 transfer page, the Q37 join link, Q38/Q40 on W1.1 (stats.online_upcoming is live in batch 19), W10.09 390 light.
+- Open questions: Q42, Q43 below.
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
@@ -752,3 +813,18 @@ Open (new, 10 Dec, eighth session):
   (reusing the verification-code machinery: 6 digits, 10 minutes, once a minute, ten a day); the site then builds
   W11.1 with "Continue as guest" under the card (G16 keeps sign-in optional; that line is masked with its reason).
   Until then W11.1 stays unbuilt and the register page keeps its quiet sign-in line.
+
+Open (new, 11 Dec, tenth session):
+- **Q42 WhatsApp opt-in box on the details:** Figma labels the phone "Phone (WhatsApp) — Only for event-day updates"
+  and draws no box; the site keeps "Send my ticket and event reminders on WhatsApp" (unticked) under the phone once a
+  number is in, because WhatsApp needs an explicit opt-in. Cut from the comparison (W11.2, all widths).
+  Recommendation: keep the box (consent), approve the cut; or treat the label as consent and drop it.
+- **Q43 W11.2 390 checkbox labels:** Figma's two box labels run past the phone frame and are clipped at 390 ("…Trivandrum
+  event"). The site wraps them to a second line (21 rows each, cut and masked). Recommendation: approve as a Figma slip.
+- **Q44 "College or company":** drawn without "(optional)", but nothing says it's needed. Built optional and unmarked,
+  sent as `organisation`, filled from the profile. Recommendation: keep it optional; the backend stores it on the
+  registration and the profile.
+- **Q45 W11.3 title "Pay ₹299" over a ₹199 total:** the frame's title is the ticket's price while the button and the
+  card say ₹199 after the code. Recommendation: title shows what is paid (₹199) and the card keeps the ₹299 line and
+  the code; approve as a difference (masked) — or build the frame's words.
+
