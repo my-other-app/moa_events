@@ -22,7 +22,7 @@ try {
   for (const job of jobs) {
     const [name, preview, width, only] = job.split(":");
     for (const theme of only ? [only] : ["light", "dark"]) {
-      const ctx = await browser.newContext({ viewport: { width: +width, height: +width < 600 ? 842 : 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
+      const ctx = await browser.newContext({ timezoneId: "Asia/Kolkata", viewport: { width: +width, height: +width < 600 ? 842 : 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date(clocks[preview] || now));
       // The live API is not part of a fixture: the browser's own calls (near you, suggestions…) get nothing.

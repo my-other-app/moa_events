@@ -148,37 +148,27 @@ describe("the event's page", () => {
   const cta = () => screen.getByRole("region", { name: "Registration" });
   const meter = () => document.querySelector(".ep-meter");
 
-  it("says how many applied in the facts and on the register card, and no seats left", () => {
+  // Figma W10.04: while applications are open the card is "Apply to join"; the facts keep how many applied.
+  it("says how many applied in the facts, and no seats left anywhere", () => {
     show({ ...review, going: 1, capacity: 200, seats_left: 199 });
-    expect(facts()).toHaveTextContent("108 applied");
+    expect(facts()).toHaveTextContent("108 applied · applications reviewed by the club");
     expect(facts()).not.toHaveTextContent(/going|seats? left/);
-    expect(meter().querySelector(".ep-meter-text")).toHaveTextContent(/^108 applied$/);
-    expect(meter().querySelector(".ep-meter-bar")).toBeNull();
+    expect(meter()).toBeNull();
     expect(cta()).not.toHaveTextContent(/seats? (left|taken)|going/);
-    // The note by the button stays, and so does when registration closes.
-    expect(within(cta()).getByText(/reviews every registration/)).toHaveTextContent("Circuit Society reviews every registration and emails tickets to the people it confirms.");
-    expect(cta()).toHaveTextContent(/Registration closes /);
+    expect(cta()).toHaveTextContent("Apply to join");
+    expect(cta()).toHaveTextContent(/Applications close /);
   });
 
   it("never says Only N seats left on a review event", () => {
     show({ ...review, going: 117, capacity: 120, seats_left: 3 });
     expect(cta()).not.toHaveTextContent(/Only 3 seats left/);
-    expect(cta()).toHaveTextContent(/Registration closes /);
     expect(facts()).toHaveTextContent("108 applied");
   });
 
-  it("says the club reviews every registration while nobody has applied", () => {
+  it("says applications are reviewed while nobody has applied", () => {
     show({ requires_approval: true, applied_count: 0, going: 0, capacity: 120, seats_left: 120 });
-    expect(meter()).toHaveTextContent(/^Circuit Society reviews every registration$/);
-    expect(facts()).toHaveTextContent("Circuit Society reviews every registration");
-    expect(facts()).not.toHaveTextContent(/seats left/);
-  });
-
-  it("is as before from an older API without applied_count", () => {
-    show({ requires_approval: true, going: 12, capacity: 120, seats_left: 100 });
-    expect(meter()).toHaveTextContent("12 going · 100 seats left");
-    expect(meter().querySelector(".ep-meter-bar")).not.toBeNull();
-    expect(facts()).toHaveTextContent("12 going · 100 seats left");
+    expect(facts()).toHaveTextContent("· applications reviewed by the club");
+    expect(facts()).not.toHaveTextContent(/seats left|applied/);
   });
 
   it("is as before on a normal event", () => {

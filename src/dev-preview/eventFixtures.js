@@ -239,3 +239,47 @@ export function civicTechHackathon() {
     },
   };
 }
+
+const campusCoders = { id: 9, name: "Campus Coders", slug: "campus-coders", logo: null, tagline: null, followers: 1240, location_name: null, verified: true, events_count: 9, events_last_year: 12, events_per_month: 1, message: { kind: "mailbox", address: "campus-coders@myotherapp.in" } };
+
+/** W10.09 Online (343:50318…): Intro to Rust — hands-on workshop, Campus Coders, Wed 16 Dec 17:30–19:00 on Google Meet. */
+export function introToRust() {
+  const at = (hm) => `2026-12-16T${hm}:00+05:30`;
+  const base = geminiHackathon({
+    id: 506,
+    slug: "intro-to-rust-hands-on-workshop",
+    name: "Intro to Rust — hands-on workshop",
+    about: "Write and run your first Rust program in 90 minutes. Bring a laptop with Rust installed — the setup guide is in your ticket email.",
+    starts_at: at("17:30"),
+    ends_at: at("19:00"),
+    duration_hours: 1.5,
+    is_online: true,
+    online_platform: "Google Meet",
+    location_name: null,
+    location_link: null,
+    city: null,
+    venue_address: null,
+    venue_notes: null,
+    lat: null,
+    lng: null,
+    capacity: 0,
+    going: 212,
+    seats_left: null,
+    reg_closes_at: "2026-12-16T17:00:00+05:30",
+    category: { id: 3, name: "Workshop" },
+    interests: [],
+  });
+  return {
+    ...base,
+    club: campusCoders,
+    speakers: [{ id: 31, name: "Rohan P.", designation: "Systems developer", photo: null, bio: null, link: null }],
+    agenda: {
+      timezone: "Asia/Kolkata",
+      items: [
+        { id: "a", starts_at: at("17:30"), ends_at: null, title: "Setup check", description: null, speaker: null, location: "Online", parallel: false },
+        { id: "b", starts_at: at("17:45"), ends_at: null, title: "Ownership, borrowing, and why it matters", description: null, speaker: "Rohan P.", location: "Online", parallel: false },
+        { id: "c", starts_at: at("18:45"), ends_at: null, title: "Build a tiny CLI together", description: null, speaker: null, location: "Online", parallel: false },
+      ],
+    },
+  };
+}

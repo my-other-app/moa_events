@@ -3583,3 +3583,19 @@ a.ev-pager-n:hover {
     margin-top: 48px;
   }
 }
+/* Figma's phone wordmark (header and footer, every W10 phone frame): the letters sit a pixel lower than the line box
+   puts them (measured 10 Dec: ink 17–34 in the header, 1751 vs 1750 in the footer). */
+@media (max-width: 767px) {
+  .dc-word {
+    position: relative;
+    top: 1px;
+  }
+}
+/* Figma's phone footer Store Buttons: glyph and words a pixel lower inside the button (W10 phone frames, 10 Dec). */
+@media (max-width: 767px) {
+  .dc-footer-apps .dc-store.dc-store--sm .dc-store-glyph,
+  .dc-footer-apps .dc-store.dc-store--sm .dc-store-text {
+    position: relative;
+    top: 1px;
+  }
+}

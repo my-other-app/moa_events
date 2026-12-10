@@ -2605,16 +2605,32 @@ a.ep-chip:hover {
 .ep .ep-agenda-wday {
   color: var(--dc-muted);
 }
-/* Figma W10.04 (343:46427): a row with no meta line is the two-line time's height (61 with its rule); on the desk
-   the label sits 2 higher than W10.01's rhythm gives, 14 over the first rule. */
+/* Figma W10.04 (343:46427): a row with no meta line is the two-line time's height (61 with its rule). On the desk,
+   an open event whose card says what to do (W10.04 apply, W10.09 online) has its Agenda label 2 higher than W10.01's
+   rhythm gives, 14 over the first rule (both frames measured 10 Dec). */
 .ep .ep-agenda-item:has(.ep-agenda-wday):not(:has(.ep-agenda-meta)) {
   padding-bottom: 12px;
 }
 @media (min-width: 1024px) {
-  .ep .ep-agenda:has(.ep-agenda-wday) {
+  .ep:has(.ep-cta--open.ep-cta--panel) .ep-agenda {
     margin-top: -2px;
   }
-  .ep .ep-agenda:has(.ep-agenda-wday) > .ep-h2 {
+  .ep:has(.ep-cta--open.ep-cta--panel) .ep-agenda > .ep-h2 {
     margin-bottom: 1px;
+  }
+}
+/* Figma's phone Organiser Card: the club's name sits 22 under the card's rule (every W10 phone frame), a pixel lower
+   than its line box puts it; the meta line stays. */
+@media (max-width: 767px) {
+  .ep .ep-org-name {
+    position: relative;
+    top: 1.5px;
+  }
+}
+/* Figma's Mobile CTA Bar: the line under the price starts at 795 in every W10 phone frame, a pixel above ours. */
+@media (max-width: 767px) {
+  .ep .ep-cta-note--bar {
+    position: relative;
+    top: -1px;
   }
 }

@@ -522,3 +522,33 @@ export function OrganiserActions({ club }) {
     </span>
   );
 }
+
+const IST_ZONES = new Set(["Asia/Kolkata", "Asia/Calcutta"]);
+
+/**
+ * Figma W10.09: an online event's time line ends "(your time)" for a reader in India; elsewhere it adds the reader's
+ * own clock (" · 13:00–14:30 your time"). Read in the browser (the server can't know the reader's zone): nothing in
+ * the HTML.
+ */
+export function YourTime({ startsAt, endsAt = null }) {
+  const [text, setText] = useState(null);
+  useEffect(() => {
+    let zone = null;
+    try {
+      zone = Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+    } catch {
+      zone = null;
+    }
+    if (!zone || !startsAt) return;
+    if (IST_ZONES.has(zone)) {
+      setText(" (your time)");
+      return;
+    }
+    const f = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone });
+    const start = new Date(startsAt);
+    const end = endsAt ? new Date(endsAt) : null;
+    if (Number.isNaN(start.getTime())) return;
+    setText(` · ${f.format(start)}${end && !Number.isNaN(end.getTime()) ? `–${f.format(end)}` : ""} your time`);
+  }, [startsAt, endsAt]);
+  return text ? <span className="ep-fact-sub ep-yourtime">{text}</span> : null;
+}

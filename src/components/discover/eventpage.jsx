@@ -1,5 +1,5 @@
 import { Link } from "@/lib/router";
-import { eventUrl, peopleLine, registerState, scheduleLines, seatsLeft, summary } from "@/utils/eventpage";
+import { appliedCount, eventUrl, peopleLine, registerState, scheduleLines, seatsLeft, summary } from "@/utils/eventpage";
 import { EventTickets } from "../register/eventtickets";
 import { WaitlistCount } from "../register/registercta";
 import { EventQuests } from "../quests/questcard";
@@ -36,8 +36,25 @@ import {
   Venue,
 } from "./eventparts";
 import Icon from "./icons";
-import { FromYourCollege } from "./eventislands";
+import { FromYourCollege, YourTime } from "./eventislands";
 import { topicTone } from "./topicbits";
+
+/** "Google Meet": the platform an online event runs on (Q36 `online_platform`, else its link's host when public). */
+const PLATFORMS = [
+  [/(^|\.)meet\.google\.com$/, "Google Meet"],
+  [/(^|\.)zoom\.us$/, "Zoom"],
+  [/(^|\.)teams\.(microsoft|live)\.com$/, "Teams"],
+  [/(^|\.)(youtube\.com|youtu\.be)$/, "YouTube"],
+];
+function onlinePlatform(event) {
+  if (event.online_platform) return event.online_platform;
+  try {
+    const host = new URL(event.location_link || "").host.replace(/^www\./, "");
+    return PLATFORMS.find(([re]) => re.test(host))?.[1] || null;
+  } catch {
+    return null;
+  }
+}
 
 const rupees = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 
@@ -100,10 +117,11 @@ function ClubRow({ club, cohosts }) {
 /** Figma's Verified tag beside the club (batch 5 `club.verified`, set by the platform's admins; waits on deploy). */
 const Verified = () => <span className="ep-club-meta ep-verified">Verified</span>;
 
-function Crumbs({ topics, city }) {
+function Crumbs({ topics, city, online = false }) {
   // Figma W10: Events › {city} › This event. The city (batch 5, waits on deploy) links to its page only when the site
-  // has one (`known`); an older API sends none, and the event's first topic stands there as before.
-  const topic = city ? null : topics[0] || null;
+  // has one (`known`); an older API sends none, and the event's first topic stands there as before. An online event
+  // (W10.09): Events › Online › This event.
+  const topic = city || online ? null : topics[0] || null;
   return (
     <nav className="ep-crumbs" aria-label="Breadcrumb">
       <ol>
@@ -114,6 +132,12 @@ function Crumbs({ topics, city }) {
         {city ? (
           <li>
             {city.known ? <Link to={`/events/in/${encodeURIComponent(city.slug)}`}>{city.name}</Link> : <span>{city.name}</span>}
+            <Icon name="chevronRight" size={14} />
+          </li>
+        ) : null}
+        {online && !city ? (
+          <li>
+            <Link to="/events?type=online">Online</Link>
             <Icon name="chevronRight" size={14} />
           </li>
         ) : null}
@@ -149,7 +173,9 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
   const cancelled = event.status === "cancelled";
   // Figma W10.04: while applications are open, "Free · applications reviewed by the club" (the card says how many it picks).
   const applying = event.requires_approval === true && registerState(event).kind === "open";
-  const people = cancelled ? "" : applying ? "applications reviewed by the club" : peopleLine(event) || confirms || "";
+  // How many applied (`applied_count`) stays in front of it when the API sends it.
+  const applied = applying && appliedCount(event) ? peopleLine(event) : null;
+  const people = cancelled ? "" : applying ? [applied, "applications reviewed by the club"].filter(Boolean).join(" · ") : peopleLine(event) || confirms || "";
   // Kept by the owner beside Figma's line (Q13, 9 Dec), after the reader's "N from your college".
   const seats = !cancelled && !applying && left !== null && left > 0 ? `${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : "";
   const checkedIn = event.status === "live" && Number.isFinite(event.checked_in) ? event.checked_in : null;
@@ -162,6 +188,8 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
           </time>
           <Dot />
           <span className="ep-fact-sub">{lines.time}</span>
+          {/* Figma W10.09: an online event says the time is the reader's own ("(your time)"), or gives theirs. */}
+          {event.is_online && !cancelled ? <YourTime startsAt={event.starts_at} endsAt={event.ends_at} /> : null}
           {/* Batch 5 (10c): a published event moved by the club keeps its first date, said beside the new one. */}
           {event.rescheduled?.from && !cancelled ? (
             <>
@@ -176,7 +204,7 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
         {event.is_online ? (
           <>
             <Dot />
-            <span className="ep-fact-sub">The joining link comes with your ticket</span>
+            <span className="ep-fact-sub">{`${onlinePlatform(event) || "Join"} link in your ticket`}</span>
           </>
         ) : venueLink && !cancelled ? (
           <>
@@ -349,10 +377,10 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
     hasAbout && ["about", "About"],
     prize && ["prizes", "Prizes"],
     agenda.items.length > 0 && ["agenda", "Agenda"],
-    speakers.length > 0 && ["speakers", speakers.length === 1 ? "Speaker" : "Speakers"],
+    speakers.length > 0 && ["speakers", "Speakers"],
     sponsors.length > 0 && ["sponsors", sponsors.length === 1 ? "Sponsor" : "Sponsors"],
     partners.length > 0 && ["partners", partners.length === 1 ? "Partner" : "Partners"],
-    hasVenue && ["venue", event.is_online ? "Online" : "Venue"],
+    hasVenue && ["venue", "Venue"],
     event.guidelines && ["guidelines", "Guidelines"],
     faq.length > 0 && ["faq", "FAQ"],
     hosts.length > 0 && ["organiser", hosts.length === 1 ? "Organiser" : "Organisers"],
@@ -397,7 +425,7 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
         <div className="ep-bandmenu">{menu}</div>
 
         <header className="ep-intro">
-          <Crumbs topics={topics} city={event.city || null} />
+          <Crumbs topics={topics} city={event.city || null} online={event.is_online} />
           <Chips event={event} prize={prize} topics={topics} demand={demand} />
           {club ? <ClubRow club={club} cohosts={cohosts} /> : null}
           <h1 id="ep-title" className="ep-title">
@@ -447,7 +475,7 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
           ) : null}
 
           {faq.length && !cancelled ? <Faq items={faq} /> : null}
-          {hosts.length ? <Organisers hosts={hosts} club={club} /> : null}
+          {hosts.length ? <Organisers hosts={hosts} club={club} anchor={event.is_online && !cancelled ? "venue" : null} /> : null}
           {showTeam ? <Team team={team} source={teamSource} club={club} /> : null}
           {contact ? <Contact contact={contact} /> : null}
           {cancelled ? null : <ShareRow row={shareRow} />}

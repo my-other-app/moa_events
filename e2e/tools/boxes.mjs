@@ -10,7 +10,7 @@ const shell = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_s
 const [preview, width, theme, ...sels] = process.argv.slice(2);
 const browser = await chromium.launch({ executablePath: `${cache}/${shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell` });
 try {
-  const ctx = await browser.newContext({ viewport: { width: +width, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ timezoneId: "Asia/Kolkata", viewport: { width: +width, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date(process.env.PX_NOW || "2026-12-14T09:00:00+05:30"));
   // The browser's own API calls get what capture.mjs gives them (api-stubs.json), else nothing.

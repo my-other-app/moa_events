@@ -839,6 +839,8 @@ export function parseEventDetail(e) {
       // Q34 (owner, 10 Dec; waits on the backend): an event that reviews applications says when applicants hear back,
       // how big a team may be and how many questions the form asks (Figma W10.04). Each line shows only when sent.
       decide_by: isoOrNull,
+      // Q36 (waits on the backend): the online event's platform by name ("Google Meet"), never its link (W10.09).
+      online_platform: (v, all) => (all.is_online ? str(v)?.trim().slice(0, 40) || null : null),
       team_max: (v) => (Number.isInteger(v) && v > 1 ? v : null),
       questions_count: (v) => (Number.isInteger(v) && v > 0 ? v : null),
       // The link-preview picture (feature-register/social-posting-contract.md): an https address, or nothing.

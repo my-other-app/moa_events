@@ -111,3 +111,14 @@ W10.04-390 both cut:582,632 cut:1432,1586 keep:750,842,872 # Figma slip: W10.04 
 W10.04-390 both 21,1169,369,1327 # owner 9 Dec: the map tile's inside (the map is data)
 W10.04-390 both 18,1574,330,1604 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")
 W10.04-390 both 0,3048,390,3049 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
+W10.09-1440 both 1270,415,1308,453 # Q4 (owner 8 Dec): the register card's menu ("⋯"), not in the frame
+W10.09-1440 both cut:1159,1323 # Q15 (owner 9 Dec): the FAQ section (no frame draws it)
+W10.09-1440 both 118,1288,420,1326 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")
+W10.09-834 both 736,682,774,720 # Q4 (owner 8 Dec): the register card's menu ("⋯")
+W10.09-834 both cut:1449,1612 # Q15 (owner 9 Dec): the FAQ section (no frame draws it)
+W10.09-834 both 46,1574,350,1612 # Q13: "Similar events" heading
+W10.09-834 both 0,2196,834,3001 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn off the 48 margin; the site keeps it
+W10.09-390 both 325,80,363,118 # Q4 (owner 8 Dec): the card menu ("⋯") on the poster band's corner
+W10.09-390 both cut:594,644 cut:1139,1293 keep:750,842,872 # Figma slip: W10.09 390 draws the tab bar without its second row (FAQ · Organiser), as W10.02/.04/.06 390; Q15: the FAQ section; keep: the fixed bar
+W10.09-390 both 18,1258,330,1288 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")
+W10.09-390 both 0,2733,390,2734 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row

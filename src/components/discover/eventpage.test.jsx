@@ -110,10 +110,11 @@ describe("an event's page", () => {
     expect(html).not.toMatch(/s3\.example|cdn\.example/);
   });
 
-  it("an online event points at the ticket", () => {
-    show(fullEvent({ event: { ...fullEvent().event, is_online: true, location_name: null, lat: null, lng: null } }));
-    expect(h2("Online event")).toBeInTheDocument();
-    expect(screen.getByText(/joining link is on your ticket/)).toBeInTheDocument();
+  it("an online event points at the ticket (Figma W10.09)", () => {
+    show(fullEvent({ event: { ...fullEvent().event, is_online: true, online_platform: "Google Meet", location_name: null, lat: null, lng: null, registration_open: true, status: "upcoming" } }));
+    expect(document.querySelector(".ep-facts")).toHaveTextContent("Online · Google Meet link in your ticket");
+    expect(screen.getByRole("region", { name: "Registration" })).toHaveTextContent("The join link is sent in your ticket and shown here 15 minutes before it starts.");
+    expect(h2("Online event")).toBeNull();
     expect(screen.queryByTitle(/Map of/)).toBeNull();
   });
 

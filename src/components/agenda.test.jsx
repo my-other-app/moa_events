@@ -13,7 +13,7 @@ const agenda = {
 };
 
 describe("the agenda on the event page", () => {
-    it("prints times in the event's zone, marks parallel tracks and heads each day", () => {
+    it("prints times in the event's zone, marks parallel tracks and gives each row its day over two days (Figma W10.04)", () => {
         render(<Agenda agenda={agenda} />);
         expect(screen.getByRole("heading", { name: "Agenda" })).toBeInTheDocument();
         expect(screen.getByText("09:00")).toBeInTheDocument();
@@ -21,7 +21,8 @@ describe("the agenda on the event page", () => {
         expect(screen.getByText("Ananya Iyer · Main hall")).toBeInTheDocument();
         // Beside the title, and (shown on a phone instead) after the speaker · room line.
         expect(screen.getAllByText("Parallel").length).toBeGreaterThan(0);
-        expect(screen.getByText("Friday 20 November")).toBeInTheDocument();
-        expect(screen.getByText("Saturday 21 November")).toBeInTheDocument();
+        expect(screen.getAllByText("Fri").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Sat").length).toBeGreaterThan(0);
+        expect(screen.queryByRole("heading", { name: "Friday 20 November" })).toBeNull();
     });
 });

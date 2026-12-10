@@ -4,7 +4,7 @@ import { eventsHead, eventsPageState } from "@/seo/listings";
 import { HomeView } from "@/components/discover/homepage";
 import { SitePage } from "@/components/discover/chrome";
 import { EventView } from "@/components/discover/eventpage";
-import { civicTechHackathon, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
+import { civicTechHackathon, introToRust, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
 import Register from "@/components/register/register";
@@ -59,4 +59,6 @@ export const PREVIEWS = {
   "w10-02": eventPage(flutterForwardKochi(), null),
   // W10.04 Needs approval (343:46427…).
   "w10-04": eventPage(civicTechHackathon(), null),
+  // W10.09 Online (343:50318…).
+  "w10-09": eventPage(introToRust(), null),
 };

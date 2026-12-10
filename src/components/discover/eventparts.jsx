@@ -1,5 +1,5 @@
 import { Link } from "@/lib/router";
-import { formatCount, formatDay, formatPrice, formatTime, formatWhen, imageUrl } from "@/utils/format";
+import { formatCount, formatDay, formatPrice, formatTime, imageUrl } from "@/utils/format";
 import { safeHref } from "@/utils/linkify";
 import { appliedCount, peopleLine, registerState, seatsLeft } from "@/utils/eventpage";
 import { CANCELLED_TITLE, cancelledLine } from "@/utils/cancelled";
@@ -163,6 +163,17 @@ function panelOf(kind, event, club = null, clubNextAt = null, live = null) {
     };
   }
   if (kind === "open" && event.requires_approval === true) return approvalPanel(event);
+  if (kind === "open" && event.is_online) {
+    // Figma W10.09 Online: "Online / Free", how the join link arrives, "Register", the time zone and the reminder. The
+    // phone's bar: the price, "Online · 17:30", "Register".
+    return {
+      eyebrow: "Online",
+      title: formatPrice(event.has_fee, event.fee),
+      line: "The join link is sent in your ticket and shown here 15 minutes before it starts.",
+      bar: { title: formatPrice(event.has_fee, event.fee), line: formatTime(event.starts_at) ? `Online · ${formatTime(event.starts_at)}` : "Online" },
+      foot: <p className="ep-cta-foot">Times shown in India Standard Time. We’ll remind you 1 hour before.</p>,
+    };
+  }
   if (kind === "full") {
     return {
       title: <WaitlistTitle eventId={id} approval={event.requires_approval === true} />,
@@ -224,9 +235,9 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
   const note = spotsLine ? null : state.note;
   // Figma's open card (owner, Q2 8 Dec): "Register — takes 30 seconds" and the ticket line, where registering
   // gives a ticket straight away (not where the club reviews each registration first).
-  const quick = state.kind === "open" && event.requires_approval !== true;
+  const quick = state.kind === "open" && event.requires_approval !== true && !panel;
   const card = (
-    <div className={`ep-cta ep-cta--${state.kind}`} role="region" aria-label="Registration">
+    <div className={`ep-cta ep-cta--${state.kind}${panel ? " ep-cta--panel" : ""}`} role="region" aria-label="Registration">
       {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" && !panel?.eyebrow ? " is-live" : ""}`}>{eyebrow}</p> : null}
       <div className="ep-cta-row">
         <div className="ep-cta-info">
@@ -319,7 +330,7 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
     </div>
   );
   // Figma W10.02: an open event selling several tickets chooses one in the card (read in the browser; this card until then).
-  return state.kind === "open" && state.href && !panel ? (
+  return state.kind === "open" && state.href && !(panel && event.requires_approval === true) ? (
     <TicketChoice event={event} registerHref={state.href}>
       {card}
     </TicketChoice>
@@ -385,7 +396,7 @@ const hostIcon = (url) => {
 
 export function Speakers({ speakers }) {
   return (
-    <EpSection id="speakers" title={speakers.length === 1 ? "Speaker" : "Speakers"}>
+    <EpSection id="speakers" title="Speakers">
       <ul className="ep-speakers">
         {speakers.map((s, i) => {
           const link = safeHref(s.link);
@@ -471,9 +482,10 @@ export function Backers({ kind, items }) {
  * Who organises it: a card for the club, then one for each club co-hosting
  * it, each with the way to the club's page (where it can be followed).
  */
-export function Organisers({ hosts, club }) {
+export function Organisers({ hosts, club, anchor = null }) {
+  // `anchor`: another tab's target held at this section's top (an online event's Venue tab, Figma W10.09).
   return (
-    <EpSection id="organiser" title={hosts.length === 1 ? "Organiser" : "Organisers"} quiet>
+    <EpSection id="organiser" title={hosts.length === 1 ? "Organiser" : "Organisers"} quiet aside={anchor ? <span id={anchor} /> : null}>
       <ul className="ep-orgs">
         {hosts.map((h, i) => {
           // In full, as Figma's card says it ("1,240 followers").
@@ -581,19 +593,9 @@ export function Prizes({ amount }) {
 /** Where to go: a map and directions for a venue, the ticket for an online event. */
 export function Venue({ event }) {
   if (event.is_online) {
-    return (
-      <EpSection id="venue" title="Online event">
-        <div className="ep-online">
-          <span className="ep-online-icon">
-            <Icon name="monitor" size={24} />
-          </span>
-          <div>
-            <p className="ep-online-title">Join from anywhere</p>
-            <p className="ep-online-text">The joining link is on your ticket once you register. Keep it handy — it opens when the event starts.</p>
-          </div>
-        </div>
-      </EpSection>
-    );
+    // Figma W10.09 draws no section for an online event (the facts and the card say how to join); the Venue tab lands
+    // on the organiser card (Organisers `anchor`).
+    return null;
   }
   const hasPoint = event.lat !== null && event.lng !== null;
   const directions =
