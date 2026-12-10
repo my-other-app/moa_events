@@ -415,7 +415,8 @@ describe("a free event whose club reviews every registration", () => {
     go();
     expect(await heading("You’re registered!")).toBeInTheDocument();
     expect(screen.getByText(/too, under/)).toHaveTextContent("It’s in My tickets too, under “Under review”.");
-    expect(screen.getByRole("link", { name: "My tickets" })).toHaveAttribute("href", "/me/tickets");
+    // The page's own link (the header has one too, signed in).
+    expect(screen.getAllByRole("link", { name: "My tickets" }).find((l) => !l.closest("header"))).toHaveAttribute("href", "/me/tickets");
   });
 });
 

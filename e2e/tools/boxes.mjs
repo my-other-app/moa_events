@@ -17,7 +17,7 @@ try {
   const stubs = JSON.parse(readFileSync(new URL("./api-stubs.json", import.meta.url), "utf8"));
   await page.route(/api\.myotherapp\.in|\/api\/v1\/|\/api\/near/, (r) => {
     const hit = (stubs[preview.split("?")[0]] || []).find((x) => r.request().url().includes(x.match));
-    return hit ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(hit.json) }) : r.abort();
+    return hit ? r.fulfill({ status: hit.status || 200, contentType: "application/json", body: JSON.stringify(hit.json) }) : r.abort();
   });
   await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
   await page.goto(`${process.env.PX_BASE || "http://localhost:3005"}/dev-preview/${preview}`, { waitUntil: "networkidle" });

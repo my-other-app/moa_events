@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { AuthContext } from "@/auth/context";
 import Register from "@/components/register/register";
+import Ticket from "@/components/ticket";
+import { SitePage } from "@/components/discover/chrome";
 
 const noop = () => {};
 const nothing = async () => null;
@@ -20,7 +22,7 @@ const MEERA = {
   emailVerified: true,
 };
 
-function fakeAuth(signedIn) {
+export function fakeAuth(signedIn) {
   return {
     enabled: true,
     ready: true,
@@ -59,6 +61,17 @@ export default function RegisterPreview({ event, club, signedIn = true, draft = 
   return (
     <AuthContext.Provider value={fakeAuth(signedIn)}>
       <Register event={event} club={club} />
+    </AuthContext.Provider>
+  );
+}
+
+/** W12: a ticket page, Meera signed in (the header's avatar and My tickets, as the frames draw them). */
+export function TicketPreview({ ticketid }) {
+  return (
+    <AuthContext.Provider value={fakeAuth(true)}>
+      <SitePage>
+        <Ticket ticketid={ticketid} />
+      </SitePage>
     </AuthContext.Provider>
   );
 }

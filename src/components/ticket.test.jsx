@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 /*
@@ -167,28 +167,53 @@ describe("the ticket page", () => {
   });
 
   it.each([
-    ["a free event's", ticket(), "Free"],
+    ["a free event's", ticket(), null],
     ["a paid one's", ticket({ is_paid: true, actual_amount: 250, paid_amount: 250 }, { has_fee: true }), "Paid · ₹250"],
     ["one still waiting for its payment", ticket({ is_paid: false, actual_amount: 250, paid_amount: null }, { has_fee: true }), "Payment pending"],
   ])("says what kind of ticket it is: %s", async (_, data, kind) => {
     eventsApi.fetchTicketDetails.mockResolvedValue(data);
     open();
     await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
-    expect(field("Ticket Type")).toBe(kind);
+    // Figma W12.1: a plain free ticket says only who holds it; anything else is said under that.
+    if (kind === null) expect(screen.queryByText("Ticket Type")).toBeNull();
+    else expect(field("Ticket Type")).toBe(kind);
     expect(screen.queryByText("BASIC")).toBeNull();
   });
 
-  it("links the guidelines to the event's own page, never to #", async () => {
+  it("links the title to the event's own page, never to #", async () => {
     eventsApi.fetchTicketDetails.mockResolvedValue(ticket());
     open();
-    const link = await screen.findByRole("link", { name: /^Check Out Guidelines/ });
-    expect(link).toHaveAttribute("href", "/events/hack-night-04#guidelines");
+    const title = await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
+    expect(within(title).getByRole("link")).toHaveAttribute("href", "/events/hack-night-04");
   });
 
-  it("links the guidelines by the event's id when the ticket has no slug", async () => {
+  it("links the title by the event's id when the ticket has no slug", async () => {
     eventsApi.fetchTicketDetails.mockResolvedValue(ticket({}, { slug: null }));
     open();
-    expect(await screen.findByRole("link", { name: /^Check Out Guidelines/ })).toHaveAttribute("href", "/68#guidelines");
+    const title = await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
+    expect(within(title).getByRole("link")).toHaveAttribute("href", "/68");
+  });
+
+  it("offers transfer and cancel from the API's flags, and says when the organiser must cancel (W12.1, batch 14)", async () => {
+    eventsApi.fetchTicketDetails.mockResolvedValue(ticket({ can_cancel: true, transfer: { can_transfer: true, refusal: null, pending: null } }));
+    open();
+    expect(await screen.findByRole("link", { name: /Transfer to someone/ })).toHaveAttribute("href", "/tickets/MOA77/transfer");
+    expect(screen.getByRole("link", { name: /Cancel my ticket/ })).toHaveAttribute("href", "/tickets/MOA77/cancel");
+    expect(screen.getByRole("button", { name: "Apple Wallet" })).toBeInTheDocument();
+  });
+
+  it("a transferred paid ticket: no cancel link, the organiser's to do", async () => {
+    eventsApi.fetchTicketDetails.mockResolvedValue(ticket({ can_cancel: false, cancel_refusal: "transferred_paid", transfer: { can_transfer: false, refusal: "already_transferred", pending: null } }));
+    open();
+    expect(await screen.findByText("This paid ticket was transferred, so only the organiser can cancel it.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Cancel my ticket/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Transfer to someone/ })).toBeNull();
+  });
+
+  it("a pending transfer is said, with the way back to it", async () => {
+    eventsApi.fetchTicketDetails.mockResolvedValue(ticket({ transfer: { can_transfer: false, refusal: "transfer_pending", pending: { id: 4, to_email_masked: "a***@example.com" } } }));
+    open();
+    expect(await screen.findByRole("link", { name: /Transfer sent/ })).toHaveTextContent("Waiting for a***@example.com to accept");
   });
 
   it("draws the QR the door scans: the ticket's id", async () => {
@@ -456,7 +481,8 @@ describe("when the rendered design can't be had", () => {
     eventsApi.fetchTicketImage.mockResolvedValue(null);
     open();
     await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
-    expect(screen.getByText(SHOW_AT_VENUE)).toBeInTheDocument();
+    // Figma W12.1's pill; the old line is its title.
+    expect(screen.getByText("Works offline")).toHaveAttribute("title", SHOW_AT_VENUE);
     expect(screen.queryByText(/Generate this ticket at the venue/)).toBeNull();
   });
 });
@@ -539,7 +565,7 @@ describe("a revoked ticket", () => {
     await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
     expect(screen.getByLabelText("QR code for ticket MOA77")).toBeInTheDocument();
     expect(field("Ticket Type")).toBe("VIP · Free");
-    expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apple Wallet" })).toBeInTheDocument();
     expect(screen.queryByText("This ticket was revoked by the organiser")).toBeNull();
   });
 });
@@ -566,7 +592,7 @@ describe("details the club asked for", () => {
     expect(note).toHaveTextContent("Your ticket stays as it is.");
     expect(document.getElementById("ticket")).not.toContainElement(note);
     expect(screen.getByLabelText("QR code for ticket MOA77")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apple Wallet" })).toBeInTheDocument();
   });
 
   it("says nothing from an older API, or with nothing asked", async () => {
@@ -613,9 +639,9 @@ describe("the poster button", () => {
     eventsApi.fetchTicketDetails.mockResolvedValue(ticket());
     postersApi.availability.mockResolvedValue(available());
     open();
-    const link = await screen.findByRole("link", { name: /Make your poster/ });
+    const link = await screen.findByRole("link", { name: /Bring a friend/ });
     expect(link).toHaveAttribute("href", "/posters/MOA77");
-    expect(link).toHaveTextContent("An “I'm attending” poster with your photo, to share.");
+    expect(link).toHaveTextContent("Make your “I'm attending” poster");
     expect(postersApi.availability).toHaveBeenCalledWith("MOA77");
   });
 
@@ -623,7 +649,7 @@ describe("the poster button", () => {
     eventsApi.fetchTicketDetails.mockResolvedValue(ticket());
     postersApi.availability.mockResolvedValue(available({ photo: { width: 1600, height: 2000, uploaded_at: "2026-11-22T10:01:00+05:30" } }));
     open();
-    expect(await screen.findByRole("link", { name: /Your poster/ })).toHaveAttribute("href", "/posters/MOA77");
+    expect(await screen.findByRole("link", { name: /Your “I'm attending” poster/ })).toHaveAttribute("href", "/posters/MOA77");
   });
 
   it("isn't there when posters are off or not open, or the API has none to say", async () => {
@@ -680,7 +706,7 @@ describe("the quest card", () => {
     const card = await screen.findByRole("region", { name: "DevDays Quest" });
     expect(questsApi.card).toHaveBeenCalledWith("68");
     // The poster button stays, above the card (the card's own poster task is done, so it has no button).
-    const poster = await screen.findByRole("link", { name: /Make your poster/ });
+    const poster = await screen.findByRole("link", { name: /Bring a friend/ });
     expect(poster.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Outside #ticket: the PDF never carries it.
     expect(document.getElementById("ticket").contains(card)).toBe(false);

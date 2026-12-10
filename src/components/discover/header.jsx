@@ -5,6 +5,7 @@ import { Link, NavLink, useNavigate, usePathname } from "@/lib/router";
 import { discoverApi } from "@/api/discover";
 import { CITIES, CITIES_PATH, cityEventsPath } from "@/seo/cities";
 import { HeaderAccount } from "../auth/account";
+import { useAuth } from "@/auth/context";
 import Icon from "./icons";
 import { ThemeButton, ThemeSwitch } from "./theme";
 import { useTopicsNav } from "./topicsnav";
@@ -258,6 +259,9 @@ export function SiteHeader({ checkout = false }) {
 
 function FullHeader() {
   const navigate = useNavigate();
+  // Signed in (Figma W12, W15 headers): My tickets and the avatar in place of "Get the app".
+  const auth = useAuth();
+  const signedIn = auth.ready && auth.status === "signed-in" && Boolean(auth.user);
   const pathname = usePathname();
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -407,8 +411,13 @@ function FullHeader() {
           <Icon name={searchOpen ? "close" : "search"} size={20} />
         </button>
         <ThemeButton className="dc-header-theme" />
+        {signedIn && !sheet ? (
+          <Link to="/me/tickets" className="dc-header-tickets" aria-label="My tickets">
+            <Icon name="ticket" size={20} />
+          </Link>
+        ) : null}
         <div className="dc-header-account">{sheet ? null : <HeaderAccount />}</div>
-        {sheet ? null : (
+        {sheet || signedIn ? null : (
           <button type="button" className="dc-header-app" onClick={openApp}>
             Get the app
           </button>

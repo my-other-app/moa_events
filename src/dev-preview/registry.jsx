@@ -7,7 +7,7 @@ import { EventView } from "@/components/discover/eventpage";
 import { civicTechHackathon, introToRust, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
-import RegisterPreview from "./registerPreview";
+import RegisterPreview, { TicketPreview } from "./registerPreview";
 import { registerClub, registerEvent } from "@/server/eventscoped";
 
 /** name → the page it renders (dev only; see app/dev-preview). */
@@ -61,6 +61,8 @@ export const PREVIEWS = {
     const club = registerClub(parseEventPage(geminiHackathon()).club);
     return <RegisterPreview event={registerEvent(page.event, page)} club={club} />;
   },
+  // W12.1 Your ticket (345:56090…): Meera's ticket, read in the browser (e2e/tools/api-stubs.json "w12-1").
+  "w12-1": () => <TicketPreview ticketid="GH-0412" />,
   "w10-01": eventPage(geminiHackathon()),
   // W10.03 Sold out: every seat taken, 38 in line (the waitlist numbers come from the tickets, read in the browser).
   "w10-03": eventPage(geminiHackathon({ going: 475, seats_left: 0, interests: [] }), null),

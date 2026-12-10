@@ -148,7 +148,8 @@ describe("registering signed in", () => {
     expect(screen.getByText("It’s in your MyOtherApp app")).toBeInTheDocument();
     expect(screen.queryByText("Your ticket is also in your email.")).toBeNull();
     expect(screen.queryByText(/Sign in to the MyOtherApp app with/)).toBeNull();
-    expect(screen.getByRole("link", { name: "My tickets" })).toHaveAttribute("href", "/me/tickets");
+    // The page's own link (the header has one too, signed in).
+    expect(screen.getAllByRole("link", { name: "My tickets" }).find((l) => !l.closest("header"))).toHaveAttribute("href", "/me/tickets");
     // No guest token: the ticket is the account's.
     expect(localStorage.getItem("access_token")).toBeNull();
   });
@@ -302,7 +303,8 @@ describe("signed in, with a registration already there", () => {
     showMine(paid, mine({ is_paid: true }));
     expect(await heading("You're registered")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View your ticket" })).toHaveAttribute("href", "/tickets/MOA9");
-    expect(screen.getByRole("link", { name: "My tickets" })).toHaveAttribute("href", "/me/tickets");
+    // The page's own link (the header has one too, signed in).
+    expect(screen.getAllByRole("link", { name: "My tickets" }).find((l) => !l.closest("header"))).toHaveAttribute("href", "/me/tickets");
     expect(screen.queryByLabelText(/^Full name/)).toBeNull();
   });
 

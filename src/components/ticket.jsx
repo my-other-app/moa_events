@@ -7,6 +7,7 @@ import { eventsApi } from "@/api/events";
 import { competitionApi } from "@/api/competition";
 import { QRCodeCanvas } from "qrcode.react";
 import Download from "@/components/download";
+import { WalletButton } from "./ticketwallet";
 import { formatDate, formatPrice, formatTime } from "@/utils/format";
 import { loadDone } from "@/utils/register";
 import { ticketTypeName } from "@/utils/ticketing";
@@ -17,7 +18,6 @@ import { CancelledNote, ownState, useEventStates } from "./cancelled";
 import { RevokedNote } from "./revoked";
 import { useRenderedTicket } from "./ticketrender";
 import { usePosterOffer } from "./poster/offer";
-import PosterCta from "./poster/cta";
 import { TicketQuests } from "./quests/questcard";
 import { CalendarButton } from "./discover/eventparts";
 import Icon from "./discover/icons";
@@ -139,18 +139,39 @@ function Fact({ label, className = "", children }) {
   );
 }
 
-/** A line in the ticket's list of options (Figma W12.1): what it is, a word more, an arrow. */
-function Row({ href, title, text }) {
+/**
+ * A line in the ticket's list of options (Figma W12.1 "Link Row"): what it is, a word more, an arrow.
+ * Without `href` it is said, not offered (a transferred paid ticket's cancel: the organiser's to do).
+ */
+function Row({ href, title, text, tone = null }) {
+  const words = (
+    <span className="tk-row-words">
+      <span className={`tk-row-title${tone ? ` is-${tone}` : ""}`}>{title}</span>
+      {text ? <span className="tk-row-text">{text}</span> : null}
+    </span>
+  );
+  if (!href)
+    return (
+      <div className="tk-row is-said">
+        {words}
+      </div>
+    );
   return (
     <Link href={href} className="tk-row">
-      <span className="tk-row-words">
-        <span className="tk-row-title">{title}</span>
-        {text ? <span className="tk-row-text">{text}</span> : null}
+      {words}
+      <span className="tk-row-go" aria-hidden="true">
+        →
       </span>
-      <Icon name="arrowRight" size={18} />
     </Link>
   );
 }
+
+/** The crumb's short name: an event's name up to its colon ("Build with AI", Figma W12.1). */
+export const shortName = (name) => {
+  const n = String(name || "").trim();
+  const cut = n.indexOf(":");
+  return cut > 2 ? n.slice(0, cut).trim() : n;
+};
 
 /**
  * A ticket, from the link in its email or My tickets. Its server half
@@ -303,7 +324,7 @@ const Ticket = ({ ticketid }) => {
   ].filter(([, v]) => v);
   const drawnTicket = (
     <div className={`tk-card${cancelled ? " is-cancelled" : ""}${revoked ? " is-revoked" : ""}`} id="ticket">
-      <h1 className="tk-title">{event.name || "Your ticket"}</h1>
+      <h1 className="tk-title">{eventPage ? <Link href={eventPage}>{event.name || "Your ticket"}</Link> : event.name || "Your ticket"}</h1>
       {facts.length ? (
         <p className="tk-when">
           {facts.map(([label, value], i) => (
@@ -344,14 +365,23 @@ const Ticket = ({ ticketid }) => {
           {ticketid}
         </Fact>
       </p>
-      <p className="tk-kind">
-        <Fact label="Ticket Type">{cancelled ? "Cancelled" : revoked ? REVOKED_STAMP : typeName ? `${typeName} · ${kind}` : kind}</Fact>
-      </p>
-      {good ? <p className="tk-show">{SHOW_AT_VENUE}</p> : null}
+      {/* Figma W12.1 says only who holds it; a named ticket type, or a payment still owed, is said under it. */}
+      {cancelled || revoked || typeName || kind !== "Free" ? (
+        <p className="tk-kind">
+          <Fact label="Ticket Type">{cancelled ? "Cancelled" : revoked ? REVOKED_STAMP : typeName ? `${typeName} · ${kind}` : kind}</Fact>
+        </p>
+      ) : null}
+      {good ? (
+        <p className="tk-pill" title={SHOW_AT_VENUE}>
+          Works offline
+        </p>
+      ) : null}
     </div>
   );
 
   const ref = event.id !== undefined && event.id !== null ? event.id : null;
+  // Batch 14: the holder's transfer state (null for anyone else, or from an older API).
+  const transfer = ticketData.transfer && typeof ticketData.transfer === "object" ? ticketData.transfer : null;
 
   return (
     <div className="dc-wrap tk" data-dark="">
@@ -360,7 +390,7 @@ const Ticket = ({ ticketid }) => {
           <li>
             <Link href="/me/tickets">My tickets</Link>
           </li>
-          <li aria-current="page">{event.name || "Your ticket"}</li>
+          <li aria-current="page">{shortName(event.name) || "Your ticket"}</li>
         </ol>
       </nav>
 
@@ -382,20 +412,40 @@ const Ticket = ({ ticketid }) => {
         {good ? (
           <div className="tk-actions">
             {startsAt ? <CalendarButton event={calendarEvent} url={eventUrl(calendarEvent)} /> : null}
+            <WalletButton ticketid={ticketid} />
             {directions ? (
               <a className="ep-action" href={directions} target="_blank" rel="noopener noreferrer">
                 Directions
               </a>
             ) : null}
-            {/* The PDF: Download draws #ticket, so a called-off or revoked one (no QR) never gets one. */}
-            <Download inline />
+            {/* The club's own design (no frame draws it) keeps its PDF; Figma W12.1's drawn ticket has Wallet in its place (Q48). */}
+            {rendered ? <Download inline /> : null}
           </div>
         ) : null}
 
         <ul className="tk-list">
           {posterOffer ? (
             <li>
-              <PosterCta href={`/posters/${encodeURIComponent(ticketid)}`} phrase={posterOffer.phrase} made={posterOffer.made} />
+              <Row
+                href={`/posters/${encodeURIComponent(ticketid)}`}
+                title="Bring a friend"
+                text={`${posterOffer.made ? "Your" : "Make your"} “${posterOffer.phrase || "I’m going"}” poster`}
+              />
+            </li>
+          ) : null}
+          {good && transfer?.pending ? (
+            <li>
+              <Row href={`/tickets/${encodeURIComponent(ticketid)}/transfer`} title="Transfer sent" text={`Waiting for ${transfer.pending.to_email_masked || "them"} to accept`} />
+            </li>
+          ) : good && transfer?.can_transfer ? (
+            <li>
+              <Row href={`/tickets/${encodeURIComponent(ticketid)}/transfer`} title="Transfer to someone" text="Can’t go? Give it to a friend" />
+            </li>
+          ) : null}
+          {/* The club's own design has no title to follow to the event; its guidelines row stays (no frame draws that view). */}
+          {rendered && eventPage ? (
+            <li>
+              <Row href={`${eventPage}#guidelines`} title="Check Out Guidelines" text="On the event page" />
             </li>
           ) : null}
           {competition?.enabled && ref !== null && good ? (
@@ -403,9 +453,14 @@ const Ticket = ({ ticketid }) => {
               <Row href={`/${ref}/compete`} title="Your team and submission" text="The event's competition" />
             </li>
           ) : null}
-          {eventPage ? (
+          {good && ticketData.can_cancel ? (
             <li>
-              <Row href={`${eventPage}#guidelines`} title="Check Out Guidelines" text="On the event page" />
+              <Row href={`/tickets/${encodeURIComponent(ticketid)}/cancel`} title="Cancel my ticket" text="Frees your spot for the waitlist" tone="danger" />
+            </li>
+          ) : good && ticketData.cancel_refusal === "transferred_paid" ? (
+            // Owner (10 Dec): a transferred paid ticket is never given back here; the organiser cancels it.
+            <li>
+              <Row title="Cancel my ticket" text="This paid ticket was transferred, so only the organiser can cancel it." />
             </li>
           ) : null}
         </ul>

@@ -291,5 +291,73 @@
     "viewer_waitlist": []
    }
   }
+ ],
+ "w12-1": [
+  {
+   "match": "/events/tickets/GH-0412/",
+   "status": 404,
+   "json": {}
+  },
+  {
+   "match": "/api/v1/events/tickets/GH-0412",
+   "json": {
+    "id": 9001,
+    "ticket_id": "GH-0412",
+    "is_paid": true,
+    "actual_amount": 0,
+    "paid_amount": 0,
+    "user": {
+     "full_name": "Meera Iyer"
+    },
+    "event": {
+     "id": 501,
+     "name": "Build with AI: Gemini Hackathon",
+     "slug": "build-with-ai-gemini-hackathon",
+     "event_datetime": "2026-12-20T09:00:00+05:30",
+     "duration": 9,
+     "is_online": false,
+     "location_name": "Technopark Phase 3, Gate 2",
+     "location_link": null,
+     "has_fee": false,
+     "status": "published"
+    },
+    "ticket_revoked": false,
+    "answers_needed": null,
+    "can_cancel": true,
+    "cancel_deadline": "2026-12-19T09:00:00+05:30",
+    "cancel_refusal": null,
+    "transfer": {
+     "can_transfer": true,
+     "refusal": null,
+     "enabled": true,
+     "cutoff_at": "2026-12-19T09:00:00+05:30",
+     "pending": null,
+     "transferred_at": null,
+     "received_by_transfer": false
+    },
+    "checked_in": false,
+    "checked_in_at": null,
+    "online_join": null
+   }
+  },
+  {
+   "match": "/api/v1/posters/GH-0412",
+   "json": {
+    "available": true,
+    "moment": {
+     "key": "going",
+     "phrase": "I’m going"
+    },
+    "photo": null,
+    "formats": [
+     {
+      "key": "square",
+      "render": {
+       "status": "none"
+      }
+     }
+    ]
+   }
+  }
  ]
 }

@@ -74,7 +74,10 @@ describe("the header, signing in", () => {
     fireEvent.click(avatar);
     expect(avatar).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("asha@example.org")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "My tickets" })).toHaveAttribute("href", "/me/tickets");
+    // Signed in, My tickets is in the header's corner (Figma W12) and in the menu.
+    expect(screen.getAllByRole("link", { name: "My tickets" })).toHaveLength(2);
+    for (const l of screen.getAllByRole("link", { name: "My tickets" })) expect(l).toHaveAttribute("href", "/me/tickets");
+    expect(screen.queryByRole("button", { name: "Get the app" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Following" })).toHaveAttribute("href", "/me/following");
 
     // Escape closes it and hands focus back.
@@ -83,7 +86,7 @@ describe("the header, signing in", () => {
     expect(document.activeElement).toBe(avatar);
 
     fireEvent.click(avatar);
-    fireEvent.click(screen.getByRole("link", { name: "My tickets" }));
+    fireEvent.click(screen.getAllByRole("link", { name: "My tickets" }).at(-1));
     expect(screen.getByTestId("where").textContent).toBe("/me/tickets");
     expect(screen.queryByRole("link", { name: "Following" })).toBeNull();
 

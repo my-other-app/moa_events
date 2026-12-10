@@ -142,3 +142,9 @@ W11.3-390 both 20,339,190,369 # Q45 (owner 11 Dec): the title says what is paid 
 W11.3-1440 both 1056,257,1109,280 # Q46 (owner 11 Dec): a small "Remove" beside the card's "Code EARLYGDG" line; Figma draws no way to take a code off
 W11.3-834 both 184,248,237,271 # Q46 (owner 11 Dec): "Remove" beside the card's code line
 W11.3-390 both 150,218,203,241 # Q46 (owner 11 Dec): "Remove" beside the card's code line
+W12.1-1440 both 624,282,816,474 # Q47 (pending): the ticket's own QR (its code) in place of Figma's placeholder pattern
+W12.1-834 both 321,274,513,466 # Q47 (pending): the ticket's own QR in place of Figma's placeholder pattern
+W12.1-390 both 115,279,275,439 # Q47 (pending): the ticket's own QR in place of Figma's placeholder pattern
+W12.1-1440 both 1293,22,1315,41 # owner rule (11 Dec): the avatar shows the reader's own initials (Meera Iyer "MI"); Figma's sample says "AR"
+W12.1-834 both 0,963,834,1768 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W12.1-390 dark 0,1941,390,1942 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1941.6)

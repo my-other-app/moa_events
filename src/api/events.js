@@ -126,6 +126,17 @@ export const eventsApi = {
      * or a browser that may not read this ticket -- and the page falls back
      * to the ticket it draws itself rather than showing nothing.
      */
+    /**
+     * The ticket's Apple Wallet pass (GET /events/tickets/{id}/wallet.pkpass): read with the token, as a blob, so
+     * the page hands it to the browser itself (Safari opens a .pkpass in Wallet). Throws with the HTTP status.
+     */
+    fetchWalletPass: async (ticketId) => {
+        const response = await apiClient.get(`/api/v1/events/tickets/${encodeURIComponent(ticketId)}/wallet.pkpass`, { responseType: "blob" });
+        const data = response?.data;
+        if (!data || data.size === 0) throw Object.assign(new Error("empty pass"), { status: 502 });
+        return data;
+    },
+
     fetchTicketImage: async (ticketId) => {
         try {
             const response = await apiClient.get(`/api/v1/events/tickets/${ticketId}/image`, { responseType: "blob" });
