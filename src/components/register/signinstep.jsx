@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/auth/context";
 import { CODE_LENGTH, clock, describeAuthError, digitsOf, emptyCode, looksLikeEmail, waitFrom } from "@/auth/email";
-import { CodeBoxes, ErrorText } from "../auth/emailfields";
+import { CodeBoxes } from "../auth/emailfields";
+import { ErrorText } from "./fields";
 import Turnstile, { TURNSTILE_SITE_KEY } from "../auth/turnstile";
 import { Spinner } from "./finishpayment";
 

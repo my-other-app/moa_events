@@ -2790,7 +2790,7 @@
 .dc-scope .rg .rg-signin {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--rg-gap);
 }
 .dc-scope .rg .rg-signin > .rg-field {
   display: flex;
@@ -2895,10 +2895,8 @@
 .dc-scope .rg .rg-progress li:last-child {
   flex: 0 0 auto;
 }
-/* The W11 phone frames draw the footer's store buttons as the browser sets them (the W10 frames draw them 1px lower). */
-@media (max-width: 767px) {
-  .dc-page:has(.rg) .dc-footer-apps .dc-store.dc-store--sm .dc-store-glyph,
-  .dc-page:has(.rg) .dc-footer-apps .dc-store.dc-store--sm .dc-store-text {
-    top: 0;
-  }
+/* Figma sets the card's 15/700 name a pixel lower in its 19px line than the browser does (W11.1 / W11.2, measured). */
+.dc-scope .rg .rg-sum-name {
+  position: relative;
+  top: 1px;
 }

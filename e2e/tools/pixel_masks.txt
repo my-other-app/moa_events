@@ -129,3 +129,8 @@ W11.2-390 both cut:683,739 # Q42 (pending): the WhatsApp opt-in box under the ph
 W11.2-390 both cut:1134,1155 cut:1190,1211 50,1057,390,1078 50,1092,390,1113 # Q43 (pending): Figma slip — the two checkbox labels run past the phone frame (clipped at 390); the site wraps them to a second line
 W11.2-834 both 0,1381,834,2186 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16 (as on W1.1, W2.1 and W10 834); the site keeps the 48 margin
 W11.2-390 dark 0,2290,390,2291 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (2290.6), so that row is a half-blended row
+W11.1-1440 both cut:539,599 # Q41 (owner 11 Dec): "Continue as guest" under the sign-in card keeps signing in optional (G16); Figma draws none
+W11.1-834 both cut:678,738 # Q41 (owner 11 Dec): "Continue as guest" under the sign-in card; Figma draws none
+W11.1-834 both 0,758,834,1563 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W11.1-390 both cut:638,692 # Q41 (owner 11 Dec): "Continue as guest" under the sign-in card; Figma draws none
+W11.1-390 dark 0,1703,390,1704 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1703.6)
