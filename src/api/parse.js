@@ -836,6 +836,11 @@ export function parseEventDetail(e) {
       // A paid ticket can be given back for a refund until this time (null: until the start); the card's foot (W10.02).
       paid_self_cancel: (v) => v === true,
       paid_self_cancel_until: isoOrNull,
+      // Q34 (owner, 10 Dec; waits on the backend): an event that reviews applications says when applicants hear back,
+      // how big a team may be and how many questions the form asks (Figma W10.04). Each line shows only when sent.
+      decide_by: isoOrNull,
+      team_max: (v) => (Number.isInteger(v) && v > 1 ? v : null),
+      questions_count: (v) => (Number.isInteger(v) && v > 0 ? v : null),
       // The link-preview picture (feature-register/social-posting-contract.md): an https address, or nothing.
       share_image_url: (v) => (typeof v === "string" && /^https:\/\/[^\s]+$/i.test(v.trim()) ? v.trim() : null),
     }),

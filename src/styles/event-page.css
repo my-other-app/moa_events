@@ -2584,3 +2584,37 @@ a.ep-chip:hover {
     margin-top: 1px;
   }
 }
+
+/* ---------- Figma W10.04: the card of an event that reviews applications (Register Card, kind Apply) ---------- */
+.ep .ep-cta-points {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dc-text);
+}
+@media (min-width: 768px) {
+  .ep .ep-cta-points {
+    display: grid;
+    gap: 12px;
+  }
+}
+/* The agenda's day word over a row's time ("Sat / 09:00"), quieter than the time. */
+.ep .ep-agenda-wday {
+  color: var(--dc-muted);
+}
+/* Figma W10.04 (343:46427): a row with no meta line is the two-line time's height (61 with its rule); on the desk
+   the label sits 2 higher than W10.01's rhythm gives, 14 over the first rule. */
+.ep .ep-agenda-item:has(.ep-agenda-wday):not(:has(.ep-agenda-meta)) {
+  padding-bottom: 12px;
+}
+@media (min-width: 1024px) {
+  .ep .ep-agenda:has(.ep-agenda-wday) {
+    margin-top: -2px;
+  }
+  .ep .ep-agenda:has(.ep-agenda-wday) > .ep-h2 {
+    margin-bottom: 1px;
+  }
+}

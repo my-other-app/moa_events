@@ -68,7 +68,7 @@ describe("when, in a line", () => {
 
   it("runs an evening over midnight as two days, both ends in India time", () => {
     const evening = { starts_at: "2026-10-18T17:00:00Z", duration_hours: 3 };
-    expect(scheduleLines(evening, new Date("2026-10-16T12:00:00Z"))).toEqual({ day: "Sun 18 Oct – Mon 19 Oct", time: "Starts 22:30 · ends 01:30 IST" });
+    expect(scheduleLines(evening, new Date("2026-10-16T12:00:00Z"))).toEqual({ day: "Sun 18 Oct – Mon 19 Oct 2026", time: "starts 22:30 · ends 01:30 IST" });
   });
 
   it("keeps an evening inside India's day as one", () => {

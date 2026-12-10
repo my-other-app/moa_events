@@ -147,9 +147,11 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
   // Nobody yet at an event that reviews registrations: "{Club} reviews every registration".
   const confirms = event.requires_approval === true && event.status !== "ended" ? confirmsEachPlace(club) : null;
   const cancelled = event.status === "cancelled";
-  const people = cancelled ? "" : peopleLine(event) || confirms || "";
+  // Figma W10.04: while applications are open, "Free · applications reviewed by the club" (the card says how many it picks).
+  const applying = event.requires_approval === true && registerState(event).kind === "open";
+  const people = cancelled ? "" : applying ? "applications reviewed by the club" : peopleLine(event) || confirms || "";
   // Kept by the owner beside Figma's line (Q13, 9 Dec), after the reader's "N from your college".
-  const seats = !cancelled && left !== null && left > 0 ? `${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : "";
+  const seats = !cancelled && !applying && left !== null && left > 0 ? `${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : "";
   const checkedIn = event.status === "live" && Number.isFinite(event.checked_in) ? event.checked_in : null;
   return (
     <ul className="ep-facts">
@@ -231,6 +233,7 @@ function Chips({ event, prize, topics, demand }) {
   const state = STATE[kind] || (pill && pill.tone === "warn" ? pill : null);
   const stateChip = state ? <span className={`ep-chip ep-chip--state dc-pill dc-pill--${state.tone}`}>{state.label}</span> : null;
   const apply = event.requires_approval === true;
+  const span = spanHours(event);
   return (
     <p className="ep-chips">
       {kind === "live" || kind === "cancelled" ? stateChip : null}
@@ -253,6 +256,8 @@ function Chips({ event, prize, topics, demand }) {
         )
       ) : null}
       {kind !== "live" && !cancelled ? stateChip : null}
+      {/* Figma W10.04: an event over more than one day says how long it runs ("48 hours"). */}
+      {span && !cancelled ? <span className="ep-chip ep-chip--cat">{`${span} hours`}</span> : null}
       {/* Its interests ("Beginners welcome"): quiet pills beside the type, as in Figma W10. */}
       {event.interests.map((t) => (
         <span key={t} className="ep-chip ep-chip--cat ep-chip--interest">
@@ -272,6 +277,17 @@ function Chips({ event, prize, topics, demand }) {
       ) : null}
     </p>
   );
+}
+
+/** The hours a multi-day event runs (whole hours only), else null: the "48 hours" pill. */
+function spanHours(event) {
+  const start = Date.parse(event.starts_at);
+  const end = Date.parse(event.ends_at);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  // The club's own length when sent (a "48 hours" hackathon), else the span from start to end.
+  const hours = event.duration_hours > 0 ? event.duration_hours : (end - start) / 3600000;
+  const day = (t) => new Date(t + 5.5 * 3600000).toISOString().slice(0, 10);
+  return hours >= 24 && Number.isInteger(hours) && day(start) !== day(end) ? hours : null;
 }
 
 /** A row of event cards under its section head: an eyebrow, the title, See all. */

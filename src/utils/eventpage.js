@@ -66,7 +66,8 @@ export function scheduleLines(event) {
   if (!start) return null;
   const end = eventEnd(event);
   if (end && dayKeyFmt.format(end) !== dayKeyFmt.format(start)) {
-    return { day: `${shortDay(start)} – ${shortDay(end)}`, time: `Starts ${formatTime(start.toISOString())} · ends ${formatTime(end.toISOString())} IST` };
+    // Figma W10.04: "Sat 30 Jan – Sun 31 Jan 2027 · starts 09:00 IST"; a night over midnight keeps its end time.
+    return { day: `${shortDay(start)} – ${shortDay(end)} ${yearFmt.format(end)}`, time: end - start < 86400000 ? `starts ${formatTime(start.toISOString())} · ends ${formatTime(end.toISOString())} IST` : `starts ${formatTime(start.toISOString())} IST` };
   }
   const time = end ? `${formatTime(start.toISOString())}–${formatTime(end.toISOString())} IST` : `${formatTime(start.toISOString())} IST`;
   // Figma W10.06: a one-day event that is on now is "Today · 09:00–18:00 IST".

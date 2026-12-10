@@ -190,3 +190,52 @@ export function flutterForwardKochi() {
     },
   };
 }
+
+/**
+ * W10.04 Needs approval (343:46427…): Civic Tech Hackathon, Kochi Devs Collective, Sat 30 – Sun 31 Jan 2027 from 09:00,
+ * the club picks 120 from applications; Q34's fields carry Figma's values (hear by Mon 25 Jan, teams of up to 4, 3
+ * questions). Poster art: band-W10.04-*.
+ */
+export function civicTechHackathon() {
+  const at = (d, hm) => `2027-01-${d}T${hm}:00+05:30`;
+  const base = geminiHackathon({
+    id: 505,
+    slug: "civic-tech-hackathon",
+    name: "Civic Tech Hackathon",
+    about: "48 hours to build tools for local government and citizens, with data from three city departments. Mentors from KSUM; prizes for working prototypes.",
+    starts_at: at(30, "09:00"),
+    // Figma's "48 hours" pill is the hacking time the club gives; the day ends after the demos.
+    ends_at: at(31, "17:00"),
+    duration_hours: 48,
+    location_name: "Kerala Startup Mission, Kalamassery",
+    city: { slug: "kochi", name: "Kochi", state: "Kerala", known: true },
+    venue_address: "Kerala Startup Mission, Kalamassery, Kochi 683503",
+    venue_notes: "Overnight stay allowed on campus",
+    capacity: 120,
+    going: 0,
+    seats_left: null,
+    reg_closes_at: "2027-01-22T23:59:00+05:30",
+    requires_approval: true,
+    decide_by: "2027-01-25T18:00:00+05:30",
+    team_max: 4,
+    questions_count: 3,
+    interests: [],
+  });
+  return {
+    ...base,
+    club: kochiDevs,
+    speakers: [
+      { id: 21, name: "Imran K.", designation: "Judge", photo: null, bio: null, link: null },
+      { id: 22, name: "Dr. Lakshmi N.", designation: "Mentor", photo: null, bio: null, link: null },
+    ],
+    agenda: {
+      timezone: "Asia/Kolkata",
+      items: [
+        { id: "a", starts_at: at(30, "09:00"), ends_at: null, title: "Problem statements and team forming", description: null, speaker: null, location: "Main hall", parallel: false },
+        { id: "b", starts_at: at(30, "11:00"), ends_at: null, title: "Build starts", description: null, speaker: null, location: "All rooms", parallel: false },
+        { id: "c", starts_at: at(31, "14:00"), ends_at: null, title: "Submissions close", description: null, speaker: null, location: null, parallel: false },
+        { id: "d", starts_at: at(31, "15:00"), ends_at: null, title: "Demos and judging", description: null, speaker: null, location: "Main hall", parallel: false },
+      ],
+    },
+  };
+}

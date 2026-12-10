@@ -11,10 +11,10 @@ const { parseEventPage } = await import("@/api/discover");
 const { EventView } = await import("./eventpage.jsx");
 
 /*
- * An event whose club reviews every registration (registration approval):
- * its page says "Register", exactly as any other, and says beside the
- * button that the club reviews every registration and emails tickets to
- * the people it confirms. Without the setting, nothing changes.
+ * An event whose club reviews every application (Figma W10.04 "Needs approval"): while applications are open the
+ * card says how the club picks — "Applications open / Apply to join", who it picks and when applicants hear, the
+ * form's questions and the team size (Q34: `decide_by`, `questions_count`, `team_max`, each only when sent), "Apply",
+ * and when applications close. The facts say "applications reviewed by the club", with no seats left.
  */
 const show = (event = {}, club = undefined) => {
   const base = fullEvent();
@@ -26,31 +26,43 @@ const show = (event = {}, club = undefined) => {
   );
 };
 const card = () => screen.getByRole("region", { name: "Registration" });
-// Never on an event that reviews registrations.
-const OLD_WORDS = /request a place|confirms each place|your request|waiting list/i;
+const facts = () => document.querySelector(".ep-facts");
+const OPEN = { requires_approval: true, status: "upcoming", registration_open: true, reg_closes_at: "2099-01-22T23:59:00+05:30" };
 
 beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("an event whose club reviews every registration", () => {
-  it("says Register, and says the club reviews every registration", () => {
-    show({ requires_approval: true, status: "upcoming", registration_open: true, reg_closes_at: "2099-01-01T00:00:00+05:30" });
-    expect(within(card()).getByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toHaveAttribute("href", "/events/hack-night-04/register");
-    expect(within(card()).getByText(/reviews every registration/)).toHaveTextContent(
-      "Circuit Society reviews every registration and emails tickets to the people it confirms.",
-    );
-    expect(card()).not.toHaveTextContent(OLD_WORDS);
+describe("an event whose club reviews every application", () => {
+  it("says Apply to join, the club's numbers and the questions, and Apply goes to the form", () => {
+    show({ ...OPEN, capacity: 120, going: 0, seats_left: 120, decide_by: "2099-01-25T18:00:00+05:30", team_max: 4, questions_count: 3 });
+    const c = card();
+    expect(within(c).getByText("Applications open")).toBeInTheDocument();
+    expect(c).toHaveTextContent("Apply to join");
+    expect(c).toHaveTextContent(/The club picks 120 people from applications\. You’ll hear by \w{3} 25 Jan\./);
+    expect(c).toHaveTextContent("• 3 short questions — about 2 minutes");
+    expect(c).toHaveTextContent("• Apply alone or as a team of up to 4");
+    expect(within(c).getByRole("link", { name: /^Apply$/ })).toHaveAttribute("href", "/events/hack-night-04/register");
+    expect(c).toHaveTextContent(/Applications close \w{3} 22 Jan, 23:59\./);
+    expect(c).not.toHaveTextContent(/takes 30 seconds|QR ticket/);
   });
 
-  it("says the club when the page names none", () => {
-    show({ requires_approval: true, status: "upcoming", registration_open: true }, null);
-    expect(within(card()).getByText(/reviews every registration/)).toHaveTextContent("The club reviews every registration and emails tickets to the people it confirms.");
+  it("leaves out each line whose field the API doesn't send", () => {
+    show(OPEN);
+    const c = card();
+    expect(c).toHaveTextContent("Apply to join");
+    expect(c).not.toHaveTextContent(/hear by|short question|team of up to/);
   });
 
-  it("says nothing of it when registration isn't open (full, closed)", () => {
+  it("says applications are reviewed in the facts, with no seats left", () => {
+    show({ ...OPEN, going: 0, capacity: 120, seats_left: 120 });
+    expect(facts()).toHaveTextContent("applications reviewed by the club");
+    expect(facts()).not.toHaveTextContent(/seats left/);
+  });
+
+  it("keeps its own card once it is full", () => {
     show({ requires_approval: true, status: "full" });
-    expect(within(card()).queryByText(/reviews every registration/)).toBeNull();
+    expect(screen.queryByText("Apply to join")).toBeNull();
   });
 });
 
@@ -58,42 +70,12 @@ describe("an event without the setting", () => {
   it("registers, as it always did", () => {
     show({ status: "upcoming", registration_open: true });
     expect(within(card()).getByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toHaveAttribute("href", "/events/hack-night-04/register");
-    expect(screen.queryByText(/reviews every registration/)).toBeNull();
-  });
-});
-
-/*
- * Nobody going yet: where an open event says "Be the first to register",
- * one whose club reviews every registration says so, in the short form
- * (people may have registered already; the page shows no numbers under review).
- */
-describe("nobody going yet", () => {
-  const facts = () => document.querySelector(".ep-facts");
-  const meter = () => document.querySelector(".ep-meter-text");
-
-  it("says the club reviews every registration, beside the seats left and in the facts", () => {
-    show({ requires_approval: true, status: "upcoming", registration_open: true, going: 0, capacity: 120, seats_left: 120 });
-    expect(meter()).toHaveTextContent("Circuit Society reviews every registration · 120 seats left");
-    expect(screen.queryByText(/Be the first to register/)).toBeNull();
-    expect(facts()).toHaveTextContent("Circuit Society reviews every registration · 120 seats left");
-    expect(facts()).not.toHaveTextContent(OLD_WORDS);
+    expect(screen.queryByText("Apply to join")).toBeNull();
   });
 
-  it("says the club when the page names none", () => {
-    show({ requires_approval: true, status: "upcoming", registration_open: true, going: 0, capacity: 120, seats_left: 120 }, null);
-    expect(meter()).toHaveTextContent("The club reviews every registration");
-  });
-
-  it("says how many are going once someone is, as before", () => {
-    show({ requires_approval: true, status: "upcoming", registration_open: true, going: 12, capacity: 120, seats_left: 100 });
-    expect(meter()).toHaveTextContent("12 going · 100 seats left");
-    expect(document.querySelector(".ep-facts")).toHaveTextContent("12 going · 100 seats left");
-  });
-
-  it("an event without the setting still says Be the first to register", () => {
+  it("still says Be the first to register", () => {
     show({ status: "upcoming", registration_open: true, going: 0, capacity: 120, seats_left: 120 });
-    expect(meter()).toHaveTextContent("Be the first to register · 120 seats left");
-    expect(document.querySelector(".ep-facts")).not.toHaveTextContent(/reviews every registration/);
+    expect(document.querySelector(".ep-meter-text")).toHaveTextContent("Be the first to register · 120 seats left");
   });
 });
 

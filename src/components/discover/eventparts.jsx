@@ -114,6 +114,38 @@ export function cadencePhrase(perMonth) {
 }
 
 /** "Jan": the month of the club's next event, for the phone bar's "Next one: Jan" (Figma W10.05 390). */
+/** "22 Jan" (the phone bar's "Apply by 22 Jan", Figma W10.04 390). */
+const dayMonth = (iso) => {
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(d) : null;
+};
+
+/**
+ * Figma W10.04 "Needs approval": while applications are open, the card says how the club picks — "The club picks 120
+ * people from applications. You’ll hear by Mon 25 Jan.", then "• 3 short questions — about 2 minutes" and "• Apply
+ * alone or as a team of up to 4" (Q34: `decide_by`, `questions_count`, `team_max`; each line only when sent), "Apply",
+ * and "Applications close Fri 22 Jan, 23:59." The phone's bar: the price, "Apply by 22 Jan", "Apply".
+ */
+export function approvalPanel(event) {
+  const hear = formatDay(event.decide_by);
+  const picks = event.capacity ? `The club picks ${formatCount(event.capacity)} ${event.capacity === 1 ? "person" : "people"} from applications.` : "The club reviews every application.";
+  const n = event.questions_count;
+  const points = [
+    n ? `${n} short ${n === 1 ? "question" : "questions"} — about ${Math.max(1, Math.ceil(n / 2))} ${Math.ceil(n / 2) > 1 ? "minutes" : "minute"}` : null,
+    event.team_max ? `Apply alone or as a team of up to ${event.team_max}` : null,
+  ].filter(Boolean);
+  const closes = formatDay(event.reg_closes_at);
+  return {
+    eyebrow: "Applications open",
+    title: "Apply to join",
+    line: hear ? `${picks} You’ll hear by ${hear}.` : picks,
+    points,
+    label: "Apply",
+    bar: { title: formatPrice(event.has_fee, event.fee), line: dayMonth(event.reg_closes_at) ? `Apply by ${dayMonth(event.reg_closes_at)}` : null },
+    foot: closes ? <p className="ep-cta-foot">{`Applications close ${closes}, ${formatTime(event.reg_closes_at)}.`}</p> : null,
+  };
+}
+
 const monthOf = (iso) => (iso ? new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: "Asia/Kolkata" }).format(new Date(iso)) : null);
 
 function panelOf(kind, event, club = null, clubNextAt = null, live = null) {
@@ -130,6 +162,7 @@ function panelOf(kind, event, club = null, clubNextAt = null, live = null) {
       foot: until ? <p className="ep-cta-foot">{`Not registered? Walk-ins welcome at the desk until ${until}.`}</p> : null,
     };
   }
+  if (kind === "open" && event.requires_approval === true) return approvalPanel(event);
   if (kind === "full") {
     return {
       title: <WaitlistTitle eventId={id} approval={event.requires_approval === true} />,
@@ -169,7 +202,6 @@ function panelOf(kind, event, club = null, clubNextAt = null, live = null) {
 export function RegisterCard({ event, club = null, menu = null, clubNextAt = null, live = null }) {
   const state = registerState(event);
   // The club reviews every registration (registration approval): said beside the button while registration is open.
-  const approval = event.requires_approval === true && (state.kind === "open" || (state.kind === "live" && Boolean(state.also)));
   const left = seatsLeft(event);
   const applied = appliedCount(event) !== null;
   const taken = event.capacity && left !== null ? Math.min(event.capacity, Math.max(0, event.capacity - left)) : 0;
@@ -178,6 +210,8 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
   // Figma W10.03 / .05 / .06 / .08: a sold-out, closed, live or cancelled event's card says what to do next (a title, a
   // line, one button, a foot line) instead of the price. `live`: the agenda and the server's time (W10.06).
   const panel = panelOf(state.kind, event, club, clubNextAt, live);
+  // While applications are open the card itself says the club picks (W10.04); the note stays for a live event's link.
+  const approval = event.requires_approval === true && state.kind === "live" && Boolean(state.also);
   const eyebrow = panel?.eyebrow || state.eyebrow || CARD_EYEBROW[state.kind] || null;
   // Figma's line over the bar while registration is open: "86 of 475 spots left · closes Sat 19 Dec" (an urgent note keeps its own line).
   // The frame writes this one "Sat 19 Dec, 18:00" (a comma: the line already has a " · ").
@@ -209,6 +243,13 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
                 )}
               </p>
               <p className="ep-cta-note ep-cta-line">{panel.line}</p>
+              {panel.points?.length ? (
+                <ul className="ep-cta-points">
+                  {panel.points.map((x) => (
+                    <li key={x}>{`• ${x}`}</li>
+                  ))}
+                </ul>
+              ) : null}
               {panel.bar?.own ? panel.bar.line : panel.bar?.line ? <p className="ep-cta-note ep-cta-note--bar">{panel.bar.line}</p> : null}
             </>
           ) : (
@@ -252,7 +293,7 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
                     <span className="ep-cta-short">Live room</span>
                   </>
                 ) : (
-                  state.label
+                  panel?.label || state.label
                 ),
               more: quick ? " — takes 30 seconds" : null,
               href: state.href || null,
@@ -278,7 +319,7 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
     </div>
   );
   // Figma W10.02: an open event selling several tickets chooses one in the card (read in the browser; this card until then).
-  return state.kind === "open" && state.href ? (
+  return state.kind === "open" && state.href && !panel ? (
     <TicketChoice event={event} registerHref={state.href}>
       {card}
     </TicketChoice>

@@ -33,7 +33,8 @@ describe("the event page's arithmetic", () => {
   it("says when in India time, over one day or several", () => {
     const now = new Date("2026-10-16T12:00:00Z");
     expect(scheduleLines(event({ ends_at: "2026-10-18T21:00:00+05:30" }), now)).toEqual({ day: "Sun 18 Oct 2026", time: "18:00–21:00 IST" });
-    expect(scheduleLines(event({ ends_at: "2026-10-19T13:00:00+05:30" }), now)).toEqual({ day: "Sun 18 Oct – Mon 19 Oct", time: "Starts 18:00 · ends 13:00 IST" });
+    expect(scheduleLines(event({ ends_at: "2026-10-19T13:00:00+05:30" }), now)).toEqual({ day: "Sun 18 Oct – Mon 19 Oct 2026", time: "starts 18:00 · ends 13:00 IST" });
+    expect(scheduleLines(event({ ends_at: "2026-10-20T18:00:00+05:30" }), now)).toEqual({ day: "Sun 18 Oct – Tue 20 Oct 2026", time: "starts 18:00 IST" });
     expect(scheduleLines(event(), new Date("2025-06-01T00:00:00Z")).day).toBe("Sun 18 Oct 2026");
     expect(scheduleLines(event({ starts_at: null }), now)).toBeNull();
   });

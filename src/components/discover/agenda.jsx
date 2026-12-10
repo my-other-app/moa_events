@@ -2,6 +2,7 @@ const agendaTime = (iso, tz) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 const agendaDay = (iso, tz) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
+const weekday = (iso, tz) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short" }).format(new Date(iso));
 const dayOf = (iso, tz) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 
@@ -13,20 +14,25 @@ export function Agenda({ agenda, id = "agenda", title = "Agenda", nowId = null }
   const tz = agenda.timezone || "Asia/Kolkata";
   const days = [...new Set(agenda.items.map((i) => dayOf(i.starts_at, tz)))];
   const headingId = `${id}-title`;
+  // Two or three days (Figma W10.04): one list, each row with its day word over its time; longer runs, a list a day.
+  const inline = days.length > 1 && days.length <= 3;
+  const groups = inline ? [days[0]] : days;
   return (
     <section id={id} className="ep-section ep-agenda" aria-labelledby={headingId}>
       <h2 className="ep-h2" id={headingId}>
         {title}
       </h2>
-      {days.map((day) => {
-        const items = agenda.items.filter((i) => dayOf(i.starts_at, tz) === day);
+      {groups.map((day) => {
+        const items = inline ? agenda.items : agenda.items.filter((i) => dayOf(i.starts_at, tz) === day);
         return (
           <div key={day} className="ep-agenda-day">
-            {days.length > 1 && <h3 className="ep-agenda-dayhead">{agendaDay(items[0].starts_at, tz)}</h3>}
+            {/* Over a few days (Figma W10.04) each row says its day above its time; over a longer run, a heading per day. */}
+            {days.length > 1 && !inline && <h3 className="ep-agenda-dayhead">{agendaDay(items[0].starts_at, tz)}</h3>}
             <ol className="ep-agenda-list">
               {items.map((i) => (
                 <li key={i.id} className={`ep-agenda-item${nowId !== null && i.id === nowId ? " is-now" : ""}`}>
                   <div className="ep-agenda-time">
+                    {inline ? <span className="ep-agenda-wday">{weekday(i.starts_at, tz)}</span> : null}
                     <time dateTime={i.starts_at}>{agendaTime(i.starts_at, tz)}</time>
                     {i.ends_at && <span className="ep-agenda-end">– {agendaTime(i.ends_at, tz)}</span>}
                   </div>
