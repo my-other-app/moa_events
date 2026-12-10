@@ -535,7 +535,15 @@ Owner decisions this session (coordinator, 10 Dec):
   • Apply alone or as a team of up to 4 / Apply / Applications close Fri 22 Jan, 23:59.", agenda rows with the day
   over the time); W10.09 Online; then W1.1, W11.1 (sign-in optional: step-1 card with "Continue as guest"), W11.2,
   W11.3, the W12 pages and the batch 14 transfer page.
-- Open questions: Q33 below.
+- W10.04 build list (worked out, not started): (1) the approval card as a panel while open + `requires_approval`:
+  eyebrow "Applications open", title "Apply to join", line "The club picks {capacity} people from applications. You'll
+  hear by {decide_by}.", bullets "{n} short questions — about {m} minutes" and "Apply alone or as a team of up to
+  {team_max}", button "Apply", foot "Applications close {Fri 22 Jan, 23:59}."; (2) facts "Free · applications reviewed
+  by the club"; (3) a multi-day date "Sat 30 Jan – Sun 31 Jan 2027 · starts 09:00 IST" (today: "… · Starts 09:00 · ends
+  … IST"); (4) a "48 hours" pill for a multi-day event; (5) the agenda's day word above each row's time ("Sat / 09:00")
+  instead of day headings. Speakers Imran K. (Judge), Dr. Lakshmi N. (Mentor); venue "Kerala Startup Mission,
+  Kalamassery, Kochi 683503 · Overnight stay allowed on campus". Needs Q34.
+- Open questions: Q33, Q34 below.
 
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
@@ -595,3 +603,8 @@ Open (new, 10 Dec, seventh session):
   (prices are shown as charged) and have the backend lane confirm no tax is added at checkout. (b) A ticket's "N left"
   shows when 20 or fewer are left (Figma's "12 left"); the phone bar says "12 student tickets left" for the chosen
   ticket. Recommendation: keep 20.
+- **Q34 W10.04 "Needs approval" card data:** the frame's card needs three things the API doesn't send: when applicants
+  hear back ("You'll hear by Mon 25 Jan"), the team size ("Apply alone or as a team of up to 4") and the question count
+  ("3 short questions — about 2 minutes"). Recommendation: backend adds `decide_by` (date) and `team_max` (int) to the
+  event, and `questions_count` (the registration questions shown to applicants); the site shows each line only when its
+  field is there (as batch 5), and the fixture carries Figma's values. Alternative: drop those lines (mask them).
