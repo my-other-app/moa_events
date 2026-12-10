@@ -9,7 +9,7 @@ const dayOf = (iso, tz) =>
  * The run of show as a timeline, grouped by day when it spans more than
  * one; parallel tracks are marked. Times are in the event's own zone.
  */
-export function Agenda({ agenda, id = "agenda", title = "Agenda" }) {
+export function Agenda({ agenda, id = "agenda", title = "Agenda", nowId = null }) {
   const tz = agenda.timezone || "Asia/Kolkata";
   const days = [...new Set(agenda.items.map((i) => dayOf(i.starts_at, tz)))];
   const headingId = `${id}-title`;
@@ -25,7 +25,7 @@ export function Agenda({ agenda, id = "agenda", title = "Agenda" }) {
             {days.length > 1 && <h3 className="ep-agenda-dayhead">{agendaDay(items[0].starts_at, tz)}</h3>}
             <ol className="ep-agenda-list">
               {items.map((i) => (
-                <li key={i.id} className="ep-agenda-item">
+                <li key={i.id} className={`ep-agenda-item${nowId !== null && i.id === nowId ? " is-now" : ""}`}>
                   <div className="ep-agenda-time">
                     <time dateTime={i.starts_at}>{agendaTime(i.starts_at, tz)}</time>
                     {i.ends_at && <span className="ep-agenda-end">– {agendaTime(i.ends_at, tz)}</span>}
@@ -48,6 +48,8 @@ export function Agenda({ agenda, id = "agenda", title = "Agenda" }) {
                     )}
                     {i.description && <p className="ep-agenda-desc">{i.description}</p>}
                   </div>
+                  {/* An event on now marks the row that is on (Figma W10.06, LiveAgenda). */}
+                  {nowId !== null && i.id === nowId ? <span className="ep-agenda-now">Now</span> : null}
                 </li>
               ))}
             </ol>

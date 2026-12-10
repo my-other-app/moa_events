@@ -22,6 +22,7 @@ import {
   Faq,
   EpIcon,
   EpSection,
+  LiveAgenda,
   LiveStrips,
   Organisers,
   Poster,
@@ -149,6 +150,7 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
   const people = cancelled ? "" : peopleLine(event) || confirms || "";
   // Kept by the owner beside Figma's line (Q13, 9 Dec), after the reader's "N from your college".
   const seats = !cancelled && left !== null && left > 0 ? `${formatCount(left)} ${left === 1 ? "seat" : "seats"} left` : "";
+  const checkedIn = event.status === "live" && Number.isFinite(event.checked_in) ? event.checked_in : null;
   return (
     <ul className="ep-facts">
       {lines ? (
@@ -183,17 +185,24 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
           </>
         ) : null}
       </li>
-      <li className="ep-fact">
-        <span className="ep-fact-main">{formatPrice(event.has_fee, event.fee)}</span>
-        {people || seats || !cancelled ? (
-          <span className="ep-fact-sub">
-            {people ? ` · ${people}` : ""}
-            {cancelled ? null : <FromYourCollege eventRef={event.slug || String(event.id)} preview={viewerPreview} />}
-            {seats ? <span className="ep-fact-seats">{` · ${seats}`}</span> : null}
-            {registerState(event).kind === "full" ? <WaitlistCount eventId={String(event.id)} approval={event.requires_approval === true} /> : null}
-          </span>
-        ) : null}
-      </li>
+      {/* Figma W10.06: while it is on, how many are in ("288 checked in"; `checked_in`, waits on the backend). */}
+      {checkedIn !== null ? (
+        <li className="ep-fact">
+          <span className="ep-fact-main">{`${formatCount(checkedIn)} checked in`}</span>
+        </li>
+      ) : (
+        <li className="ep-fact">
+          <span className="ep-fact-main">{formatPrice(event.has_fee, event.fee)}</span>
+          {people || seats || !cancelled ? (
+            <span className="ep-fact-sub">
+              {people ? ` · ${people}` : ""}
+              {cancelled ? null : <FromYourCollege eventRef={event.slug || String(event.id)} preview={viewerPreview} />}
+              {seats ? <span className="ep-fact-seats">{` · ${seats}`}</span> : null}
+              {registerState(event).kind === "full" ? <WaitlistCount eventId={String(event.id)} approval={event.requires_approval === true} /> : null}
+            </span>
+          ) : null}
+        </li>
+      )}
     </ul>
   );
 }
@@ -350,6 +359,10 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
       .filter((e) => e && e.id !== event.id && e.starts_at && (!club || !e.club || e.club.id === club.id) && Date.parse(e.starts_at) > Date.parse(event.starts_at))
       .map((e) => e.starts_at)
       .sort()[0] || null;
+  // An event on now (Figma W10.06): the band, the agenda's "Now" and the phone bar follow the time, from the server's.
+  const serverNow = event.status === "live" ? Date.now() : null;
+  const liveEvent = { id: event.id, slug: event.slug, status: event.status, starts_at: event.starts_at, ends_at: event.ends_at, duration_hours: event.duration_hours };
+  const live = serverNow !== null ? { event: liveEvent, agenda, serverNow } : null;
   // The club's "High demand" label (no numbers), while the event is still to come or on.
   const demand = showsHighDemand(event);
 
@@ -358,7 +371,7 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
       <div className="ep-bands">
         <CancelledNotice event={event} />
         {ended ? <EndedNotice when={formatDate(event.ends_at || event.starts_at)} /> : null}
-        {cancelled ? null : <LiveStrips event={{ id: event.id, slug: event.slug, status: event.status }} />}
+        {cancelled ? null : <LiveStrips event={liveEvent} agenda={live ? agenda : null} serverNow={serverNow} />}
       </div>
 
       <div className="dc-wrap ep-layout">
@@ -374,7 +387,7 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
           </h1>
           <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} viewerPreview={viewerPreview} />
           {/* Share and Add to calendar sit in the register card's menu (owner, Q4 8 Dec); on a phone, on the poster's corner. */}
-          <RegisterCard event={event} club={club} menu={menu} clubNextAt={clubNextAt} />
+          <RegisterCard event={event} club={club} menu={menu} clubNextAt={clubNextAt} live={live} />
 
           {/* Its ticket types and waiting list, read in the browser (nothing for a single ticket with no line). */}
           <EventTickets
@@ -401,7 +414,8 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
           ) : null}
 
           {prize ? <Prizes amount={prize} /> : null}
-          {agenda.items.length ? <Agenda agenda={agenda} /> : null}
+          {agenda.items.length && live ? <LiveAgenda agenda={agenda} event={liveEvent} serverNow={serverNow} /> : null}
+          {agenda.items.length && !live ? <Agenda agenda={agenda} /> : null}
           {speakers.length ? <Speakers speakers={speakers} /> : null}
           {sponsors.length ? <Backers kind="sponsor" items={sponsors} /> : null}
           {partners.length ? <Backers kind="partner" items={partners} /> : null}

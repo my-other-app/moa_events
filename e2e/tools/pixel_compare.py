@@ -99,6 +99,8 @@ def main(argv):
                     px[x, y0 + i] = (round(r * f[0]), round(g * f[1]), round(b * f[2]))
         import tempfile
         fd, cap_p = tempfile.mkstemp(suffix=".png"); os.close(fd); im.save(cap_p)
+        # PX_SAVE=path keeps the capture as compared (after the cuts), to look at.
+        if os.environ.get("PX_SAVE"): im.save(os.environ["PX_SAVE"])
     ref = load(ref_p); cap = load(cap_p, ref.size)
     for im in (ref, cap):
         d = ImageDraw.Draw(im)

@@ -93,3 +93,23 @@ export function geminiHackathon(over = {}, pageOver = {}) {
     ...pageOver,
   };
 }
+
+/**
+ * W10.06 Live now (343:47451…): the same event, happening today (Figma's "now" is the server's, Mon 14 Dec; the
+ * browser's clock is 15:00 so Hacking is on), 288 checked in, four agenda rows, walk-ins until 14:00.
+ */
+export function geminiLive() {
+  const today = (hm) => `2026-12-14T${hm}:00+05:30`;
+  const base = geminiHackathon({
+    status: "live",
+    starts_at: today("09:00"),
+    ends_at: today("18:00"),
+    reg_closes_at: today("14:00"),
+    registration_open: true,
+    checked_in: 288,
+    interests: [],
+  });
+  const keep = new Set(["a", "b", "e", "f"]);
+  const items = base.agenda.items.filter((x) => keep.has(x.id)).map((x) => ({ ...x, starts_at: x.starts_at.replace("2026-12-20", "2026-12-14") }));
+  return { ...base, agenda: { ...base.agenda, items } };
+}

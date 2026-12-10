@@ -60,3 +60,17 @@ W10.03-390 both 21,1447,369,1605 # owner 9 Dec: the map tile's inside (the map i
 W10.03-390 both 0,3347,390,3348 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
 W10.03-1440 both 548,496,1110,516 # Q22 (owner 9 Dec): drop "usually 20–40 before the day" (no data); the line reads "Spots open up when people cancel. You'd be #39."
 W10.03-834 both 68,763,640,783 # Q22 (owner 9 Dec): drop "usually 20–40 before the day" (no data)
+W10.06-1440 both 1270,415,1308,453 # Q4 (owner 8 Dec): the register card's menu ("⋯"), not in the frame
+W10.06-1440 both cut:1595,1759 # Q10/Q15 (owner 9 Dec): the FAQ section (no frame draws it), as W10.01
+W10.06-834 both 736,749,774,787 # Q4 (owner 8 Dec): the register card's menu ("⋯")
+W10.06-834 both cut:1908,2072 # Q15 (owner 9 Dec): the FAQ section (no frame draws it)
+W10.06-834 both 0,2659,834,3464 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn off the 48 margin; the site keeps it
+W10.06-390 both 325,184,363,222 # Q4 (owner 8 Dec): the card menu ("⋯") on the poster band's corner
+W10.06-390 both cut:724,774 cut:1660,1814 keep:750,842,872 # Figma slip: W10.06 390 draws the tab bar without its second row (FAQ · Organiser), which W10.01/.03/.05 390 draw; Q15: the FAQ section; keep: the fixed bar
+W10.06-390 both 21,1369,369,1527 # owner 9 Dec: the map tile's inside (the map is data)
+W10.06-390 both 18,1794,330,1824 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")
+W10.06-1440 both 118,1728,420,1766 # Q13 (owner 9 Dec): "Similar events" heading (Figma: "Similar events nearby")
+W10.06-1440 both 121,1319,1319,1537 # owner 9 Dec: the map tile's inside (the map is data; Figma draws a placeholder)
+W10.06-834 both 46,2041,350,2079 # Q13: "Similar events" heading (Figma: "Similar events nearby")
+W10.06-834 both 49,1610,785,1828 # owner 9 Dec: the map tile's inside (the map is data)
+W10.06-390 both 0,3269,390,3270 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row

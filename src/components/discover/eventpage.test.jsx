@@ -164,8 +164,10 @@ describe("an event's page", () => {
         "live",
         { status: "live", registration_open: false },
         (s) => {
-          expect(s.getByText("Happening now")).toBeInTheDocument();
-          expect(s.getByRole("link", { name: "Join the live room" })).toHaveAttribute("href", "/events/quiet-evening/live");
+          // Figma W10.06: "You're here? / Live room", "Open live room" (the phone's bar says "Live room").
+          expect(s.getByText("You’re here?")).toBeInTheDocument();
+          expect(s.getByText("Ask questions, vote in polls and see announcements.")).toBeInTheDocument();
+          expect(s.getByRole("link", { name: /^Open live room/ })).toHaveAttribute("href", "/events/quiet-evening/live");
           expect(s.queryByRole("link", { name: /^Register(—? ?takes 30 seconds| — takes 30 seconds)?$/ })).toBeNull();
         },
       ],

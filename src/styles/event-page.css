@@ -2336,3 +2336,77 @@ a.ep-chip:hover {
     font-size: 12px !important;
   }
 }
+
+/* ---------- Figma W10.06 Live now (measured 10 Dec) ---------- */
+/* The band: "Happening now — Hacking until 17:00" in red, no dot; the club's banner under it; a ghost "Open live room". */
+.ep .ep-strip-tag--now::before {
+  display: none;
+}
+/* The agenda's row that is on: lime across the column, the words 10 in, a "● Now" pill 10 from the right edge. */
+.ep .ep-agenda-item.is-now {
+  position: relative;
+  padding-left: 10px;
+  padding-right: 10px;
+  background: var(--ep-now-bg, #fdffd6);
+}
+.ep .ep-agenda-now {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  box-sizing: border-box;
+  height: 26px;
+  margin: -1.5px -1px 0 0;
+  padding: 0 11px 0 10px;
+  border-radius: 999px;
+  background: var(--dc-accent);
+  box-shadow: var(--dc-elev-pill);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #111827;
+}
+.ep .ep-agenda-now::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--dc-danger, #dc2626);
+}
+/* W10.06 band rhythm: 66 tall, two 20px lines 2 apart. */
+.ep .ep-strip--now .ep-strip-tag,
+.ep .ep-strip--now .ep-strip-text p {
+  line-height: 20px;
+}
+/* Dark (Figma W10.06 dark): the red dot lifts to #f08b7d on lime; the "now" row is lime at low strength. */
+:root[data-theme="dark"] .ep .ep-chips .dc-pill--live::before,
+:root[data-theme="dark"] .ep .ep-agenda-now::before {
+  background: #f08b7d;
+}
+:root[data-theme="dark"] .ep .ep-agenda-item.is-now {
+  background: #262a1b;
+}
+/* W10.06 390: the band keeps its button beside the words (they wrap). */
+@media (max-width: 559px) {
+  .ep .ep-strip.ep-strip--now {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+@media (max-width: 559px) {
+  .ep .ep-strip--now .ep-strip-text {
+    gap: 0;
+  }
+  .ep .ep-strip--now .ep-strip-tag {
+    line-height: 20px;
+  }
+  .ep .ep-strip--now .ep-strip-text p {
+    line-height: 21px;
+  }
+}
+:root[data-theme="dark"] .ep .ep-agenda-now {
+  box-shadow: none;
+}

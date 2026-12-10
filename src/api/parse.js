@@ -799,6 +799,8 @@ export function parseEventDetail(e) {
     // Backend batch 13 (waits on deploy): the lowest price when the event sells several ("From ₹299").
     fee_from: positive(o.fee_from),
     has_multiple_prices: o.has_multiple_prices === true,
+    // Figma W10.06 "288 checked in" while the event is on (waits on the backend); null on an older API.
+    checked_in: nOrNull(o.checked_in),
     has_prize: Boolean(o.has_prize),
     prize_amount: positive(o.prize_amount),
     capacity,

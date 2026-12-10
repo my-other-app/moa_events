@@ -234,7 +234,9 @@ describe("the event page's live strip", () => {
     expect(FakeEventSource.last.query.get("key")).toBeNull();
     push(banner, 1);
     expect(screen.getByText("Round two in ten minutes")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open the live room" })).toHaveAttribute("href", "/events/hack-night-04/live");
+    // Figma W10.06: while the event is on, the band always shows ("Happening now", "Open live room").
+    expect(screen.getByText(/^Happening now/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open live room" })).toHaveAttribute("href", "/events/hack-night-04/live");
     push({ ...banner, banner: null }, 2);
     expect(screen.queryByText("Round two in ten minutes")).toBeNull();
     // The floor has questions: the strip says so.

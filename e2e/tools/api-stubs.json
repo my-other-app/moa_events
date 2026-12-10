@@ -70,5 +70,19 @@
     "viewer_waitlist": []
    }
   }
+ ],
+ "w10-06": [
+  {
+   "match": "/live/stream",
+   "json": {}
+  },
+  {
+   "match": "/live/banner",
+   "json": {
+    "banner": {
+     "text": "Doors are open. Show your QR at Gate 2."
+    }
+   }
+  }
  ]
 }

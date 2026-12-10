@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventEnd, eventPath, eventUrl, registerState, scheduleLines, seatsLeft, summary } from "./eventpage";
+import { agendaNow, agendaNowLine, eventEnd, eventPath, eventUrl, registerState, scheduleLines, seatsLeft, summary } from "./eventpage";
 
 const event = (over = {}) => ({
   id: 123,
@@ -75,5 +75,26 @@ describe("the event page's arithmetic", () => {
     expect(summary("short")).toBe("short");
     expect(summary("one two three four five six", 15)).toBe("one two three…");
     expect(summary("  lines\n\nand   spaces ")).toBe("lines and spaces");
+  });
+});
+
+describe("what is on now (Figma W10.06)", () => {
+  const event = { status: "live", starts_at: "2026-12-14T09:00:00+05:30", ends_at: "2026-12-14T18:00:00+05:30" };
+  const items = [
+    { id: "a", starts_at: "2026-12-14T09:00:00+05:30", title: "Doors" },
+    { id: "e", starts_at: "2026-12-14T13:00:00+05:30", title: "Hacking" },
+    { id: "f", starts_at: "2026-12-14T17:00:00+05:30", title: "Demos" },
+  ];
+  const at = (hm) => Date.parse(`2026-12-14T${hm}:00+05:30`);
+  it("names the row on and when it runs until", () => {
+    expect(agendaNowLine(agendaNow(items, event, at("15:00")))).toBe("Hacking until 17:00");
+    expect(agendaNowLine(agendaNow(items, event, at("17:30")))).toBe("Demos until 18:00");
+  });
+  it("is nothing before the event or after it", () => {
+    expect(agendaNow(items, event, at("08:00"))).toBeNull();
+    expect(agendaNow(items, event, at("18:30"))).toBeNull();
+  });
+  it("says Today for a one-day event that is on", () => {
+    expect(scheduleLines(event).day).toBe("Today");
   });
 });

@@ -69,7 +69,33 @@ export function scheduleLines(event) {
     return { day: `${shortDay(start)} – ${shortDay(end)}`, time: `Starts ${formatTime(start.toISOString())} · ends ${formatTime(end.toISOString())} IST` };
   }
   const time = end ? `${formatTime(start.toISOString())}–${formatTime(end.toISOString())} IST` : `${formatTime(start.toISOString())} IST`;
+  // Figma W10.06: a one-day event that is on now is "Today · 09:00–18:00 IST".
+  if (event.status === "live") return { day: "Today", time };
   return { day: `${shortDay(start)} ${yearFmt.format(start)}`, time };
+}
+
+/**
+ * What is on now from the agenda (Figma W10.06, "Hacking until 17:00"): the last row that has started, with the time
+ * it runs until (its end, else the next row's start, else the event's end). Null outside the event.
+ */
+export function agendaNow(items, event, now = Date.now()) {
+  const start = valid(event?.starts_at);
+  const end = eventEnd(event);
+  if (!start || now < start.getTime() || (end && now >= end.getTime())) return null;
+  const rows = (items || []).filter((i) => valid(i.starts_at)).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  let on = null;
+  for (const i of rows) if (Date.parse(i.starts_at) <= now) on = i;
+  if (!on) return null;
+  const later = rows.find((i) => Date.parse(i.starts_at) > Date.parse(on.starts_at));
+  const until = valid(on.ends_at) || (later ? valid(later.starts_at) : null) || end;
+  if (until && now >= until.getTime()) return null;
+  return { item: on, until: until ? formatTime(until.toISOString()) : null };
+}
+
+/** "Hacking until 17:00", or null. */
+export function agendaNowLine(on) {
+  if (!on) return null;
+  return on.until ? `${on.item.title} until ${on.until}` : on.item.title;
 }
 
 /** "Sat 18 Oct · 18:00", with the year when it isn't this one. */

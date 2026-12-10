@@ -9,6 +9,8 @@ const require = createRequire(process.env.PW_CORE || `${homedir()}/development/p
 const { chromium } = require("playwright-core");
 const base = process.env.PX_BASE || "http://localhost:3005";
 const now = process.env.PX_NOW || "2026-12-14T09:00:00+05:30";
+// A frame drawn at another time of Figma's day: the browser's clock for that preview (the server's stays on PX_NOW).
+const clocks = { "w10-06": "2026-12-14T15:00:00+05:30" };
 const cache = `${homedir()}/Library/Caches/ms-playwright`;
 const shell = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")).sort().pop();
 const exe = `${cache}/${shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
@@ -22,7 +24,7 @@ try {
     for (const theme of only ? [only] : ["light", "dark"]) {
       const ctx = await browser.newContext({ viewport: { width: +width, height: +width < 600 ? 842 : 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
       const page = await ctx.newPage();
-      await page.clock.setFixedTime(new Date(now));
+      await page.clock.setFixedTime(new Date(clocks[preview] || now));
       // The live API is not part of a fixture: the browser's own calls (near you, suggestions…) get nothing.
       await page.route(/api\.myotherapp\.in|\/api\/v1\//, (r) => {
         const hit = (stubs[preview] || []).find((x) => r.request().url().includes(x.match));
@@ -32,7 +34,9 @@ try {
       await page.route(/google\.com\/maps/, (r) => r.fulfill({ contentType: "text/html", body: "<html><body style='margin:0;background:transparent'></body></html>" }));
       // Figma draws the Poster component at the band's own size on a phone/tablet (the site crops a real poster, Q5):
       // the fixture's 4:5 art is swapped for that band art, cut from the frame, at these widths.
-      const band = new URL(`../../public/dev-preview/band-${width}-${theme}.png`, import.meta.url).pathname;
+      // A state with its own poster art (W10.02, .04, .08, .09) has band-<state>-<width>-<theme>.png; the rest use W10.01's.
+      const own = new URL(`../../public/dev-preview/band-${name}-${width}-${theme}.png`, import.meta.url).pathname;
+      const band = existsSync(own) ? own : new URL(`../../public/dev-preview/band-${width}-${theme}.png`, import.meta.url).pathname;
       if (existsSync(band)) await page.route(/poster-lime-45\.svg/, (r) => r.fulfill({ contentType: "image/png", body: readFileSync(band) }));
       await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
       await page.goto(`${base}/dev-preview/${preview}`, { waitUntil: "networkidle", timeout: 120000 });

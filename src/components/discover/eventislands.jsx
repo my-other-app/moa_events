@@ -12,7 +12,8 @@ import { subscribe } from "@/api/liveStream";
 import { competitionApi } from "@/api/competition";
 import { roomIsActive } from "@/utils/live";
 import { calendarLinks } from "@/utils/calendar";
-import { eventPath } from "@/utils/eventpage";
+import { agendaNow, agendaNowLine, eventPath } from "@/utils/eventpage";
+import { Agenda } from "./agenda";
 import { EpIcon, RichText } from "./eventbits";
 import { discoverApi } from "@/api/discover";
 import { useAuth } from "@/auth/context";
@@ -328,7 +329,7 @@ export function SectionNav({ items }) {
  * minute, so readers of upcoming events hold no stream; once the event has
  * ended it is read once.
  */
-export function LiveStrips({ event }) {
+export function LiveStrips({ event, agenda = null, serverNow = null }) {
   const [live, setLive] = useState(null);
   const [competition, setCompetition] = useState(null);
   const id = event.id;
@@ -363,14 +364,28 @@ export function LiveStrips({ event }) {
   }, [id, ended, happening]);
 
   const roomOn = roomIsActive(live);
-  if (!roomOn && !competition?.enabled) return null;
+  const now = useNow(serverNow);
+  // Figma W10.06: while the event is on, the band says what is on ("Happening now — Hacking until 17:00"), the club's
+  // banner under it, and "Open live room", whether or not the room has anything yet.
+  const onNow = happening ? agendaNowLine(agendaNow(agenda?.items, event, now)) : null;
+  if (!happening && !roomOn && !competition?.enabled) return null;
   return (
     <div className="ep-strips">
-      {roomOn ? (
+      {happening ? (
+        <div className="ep-strip ep-strip--live ep-strip--now" role="status">
+          <div className="ep-strip-text">
+            <span className="ep-strip-tag ep-strip-tag--now">{onNow ? `Happening now — ${onNow}` : "Happening now"}</span>
+            {roomLine(live) ? <p>{roomLine(live)}</p> : null}
+          </div>
+          <Link className="dc-btn dc-btn--ghost dc-btn--sm" to={eventPath(event, "live")}>
+            Open live room
+          </Link>
+        </div>
+      ) : roomOn ? (
         <div className="ep-strip ep-strip--live" role="status">
           <div className="ep-strip-text">
             <span className="ep-strip-tag">Live now</span>
-            <p>{live.banner ? live.banner.text : live.quiz?.live ? "The quiz is on — join with the code on the screen" : live.poll ? live.poll.prompt : "Questions are being taken from the floor"}</p>
+            <p>{roomLine(live)}</p>
           </div>
           <Link className="dc-btn dc-btn--accent dc-btn--sm" to={eventPath(event, "live")}>
             Open the live room
@@ -390,6 +405,38 @@ export function LiveStrips({ event }) {
       ) : null}
     </div>
   );
+}
+
+/** The room's line under the band: the club's banner, else what the room is doing; null when it has nothing. */
+function roomLine(live) {
+  if (!live) return null;
+  if (live.banner) return live.banner.text;
+  if (live.quiz?.live) return "The quiz is on — join with the code on the screen";
+  if (live.poll) return live.poll.prompt;
+  return roomIsActive(live) ? "Questions are being taken from the floor" : null;
+}
+
+/** The time, for what is on now: the server's while the page hydrates (so the HTML matches), then the browser's. */
+function useNow(serverNow, every = 30000) {
+  const [now, setNow] = useState(serverNow ?? 0);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), every);
+    return () => clearInterval(t);
+  }, [every]);
+  return now;
+}
+
+/** The agenda of an event that is on now, its current row marked "Now" (Figma W10.06). */
+export function LiveAgenda({ agenda, event, serverNow = null }) {
+  const on = agendaNow(agenda.items, event, useNow(serverNow));
+  return <Agenda agenda={agenda} nowId={on ? on.item.id : null} />;
+}
+
+/** The phone bar's line under "Live now": "Hacking until 17:00" (Figma W10.06 390). */
+export function LiveNowLine({ event, agenda = null, serverNow = null }) {
+  const line = agendaNowLine(agendaNow(agenda?.items, event, useNow(serverNow)));
+  return line ? <p className="ep-cta-note ep-cta-note--bar">{line}</p> : null;
 }
 
 const LONG_ABOUT = 900;

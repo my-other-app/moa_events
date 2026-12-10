@@ -23,8 +23,8 @@ import { RegisterGo, WaitlistBarLine, WaitlistFoot, WaitlistLine, WaitlistTitle 
  * register button (Finish payment, or the ticket, for someone signed in) is
  * the registration flow's own, in register/registercta.jsx.
  */
-export { About, CalendarButton, CardMenu, LiveStrips, SectionNav, ShareButton } from "./eventislands";
-import { CopyLinkButton, OrganiserActions } from "./eventislands";
+export { About, CalendarButton, CardMenu, LiveAgenda, LiveStrips, SectionNav, ShareButton } from "./eventislands";
+import { CopyLinkButton, LiveNowLine, OrganiserActions } from "./eventislands";
 export { EpIcon, RichText } from "./eventbits";
 
 /** A person's round photo over their initials: the initials show while it loads, or if it never does. */
@@ -115,8 +115,20 @@ export function cadencePhrase(perMonth) {
 /** "Jan": the month of the club's next event, for the phone bar's "Next one: Jan" (Figma W10.05 390). */
 const monthOf = (iso) => (iso ? new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: "Asia/Kolkata" }).format(new Date(iso)) : null);
 
-function panelOf(kind, event, club = null, clubNextAt = null) {
+function panelOf(kind, event, club = null, clubNextAt = null, live = null) {
   const id = String(event.id);
+  if (kind === "live" && live) {
+    // Figma W10.06: "You're here? / Live room", the room's three things, walk-ins until registration shuts. The phone's
+    // bar: "Live now", what is on ("Hacking until 17:00"), "Live room".
+    const until = event.registration_open && !event.is_online && event.reg_closes_at ? formatTime(event.reg_closes_at) : null;
+    return {
+      eyebrow: "You’re here?",
+      title: "Live room",
+      line: "Ask questions, vote in polls and see announcements.",
+      bar: { title: "Live now", line: <LiveNowLine event={live.event} agenda={live.agenda} serverNow={live.serverNow} />, own: true },
+      foot: until ? <p className="ep-cta-foot">{`Not registered? Walk-ins welcome at the desk until ${until}.`}</p> : null,
+    };
+  }
   if (kind === "full") {
     return {
       title: <WaitlistTitle eventId={id} approval={event.requires_approval === true} />,
@@ -153,7 +165,7 @@ function panelOf(kind, event, club = null, clubNextAt = null) {
  * facts on a tablet or desk; a bar fixed to the bottom of a phone (the
  * price, a line, the button).
  */
-export function RegisterCard({ event, club = null, menu = null, clubNextAt = null }) {
+export function RegisterCard({ event, club = null, menu = null, clubNextAt = null, live = null }) {
   const state = registerState(event);
   // The club reviews every registration (registration approval): said beside the button while registration is open.
   const approval = event.requires_approval === true && (state.kind === "open" || (state.kind === "live" && Boolean(state.also)));
@@ -162,7 +174,10 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
   const taken = event.capacity && left !== null ? Math.min(event.capacity, Math.max(0, event.capacity - left)) : 0;
   const showMeter = event.capacity && (state.kind === "open" || state.kind === "full");
   const cancelled = state.kind === "cancelled";
-  const eyebrow = state.eyebrow || CARD_EYEBROW[state.kind] || null;
+  // Figma W10.03 / .05 / .06 / .08: a sold-out, closed, live or cancelled event's card says what to do next (a title, a
+  // line, one button, a foot line) instead of the price. `live`: the agenda and the server's time (W10.06).
+  const panel = panelOf(state.kind, event, club, clubNextAt, live);
+  const eyebrow = panel?.eyebrow || state.eyebrow || CARD_EYEBROW[state.kind] || null;
   // Figma's line over the bar while registration is open: "86 of 475 spots left · closes Sat 19 Dec" (an urgent note keeps its own line).
   // The frame writes this one "Sat 19 Dec, 18:00" (a comma: the line already has a " · ").
   const closes = state.kind === "open" && event.reg_closes_at && formatDay(event.reg_closes_at) ? `${formatDay(event.reg_closes_at)}, ${formatTime(event.reg_closes_at)}` : null;
@@ -175,12 +190,9 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
   // Figma's open card (owner, Q2 8 Dec): "Register — takes 30 seconds" and the ticket line, where registering
   // gives a ticket straight away (not where the club reviews each registration first).
   const quick = state.kind === "open" && event.requires_approval !== true;
-  // Figma W10.03 / .05 / .08: a sold-out, closed or cancelled event's card says what to do next (a title, a line,
-  // one button, a foot line) instead of the price.
-  const panel = panelOf(state.kind, event, club, clubNextAt);
   return (
     <div className={`ep-cta ep-cta--${state.kind}`} role="region" aria-label="Registration">
-      {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" ? " is-live" : ""}`}>{eyebrow}</p> : null}
+      {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" && !panel?.eyebrow ? " is-live" : ""}`}>{eyebrow}</p> : null}
       <div className="ep-cta-row">
         <div className="ep-cta-info">
           {panel ? (
@@ -232,10 +244,19 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
             eventId={String(event.id)}
             state={{
               kind: state.kind,
-              label: state.label,
+              label:
+                state.kind === "live" && panel ? (
+                  <>
+                    <span className="ep-cta-long">Open live room</span>
+                    <span className="ep-cta-short">Live room</span>
+                  </>
+                ) : (
+                  state.label
+                ),
               more: quick ? " — takes 30 seconds" : null,
               href: state.href || null,
-              also: state.also ? { label: state.also.label, href: state.also.href } : null,
+              // At the venue, walk-ins register at the desk (the live card's foot); online, the link stays.
+              also: state.also && !(state.kind === "live" && panel?.foot) ? { label: state.also.label, href: state.also.href } : null,
               next: panel?.next || null,
             }}
             approval={event.requires_approval === true}
