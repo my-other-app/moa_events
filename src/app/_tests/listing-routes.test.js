@@ -56,7 +56,8 @@ describe("/events", () => {
     const out = html(await route.default({ searchParams: sp("type=online&sort=popular") }), "/events?type=online&sort=popular");
     expect(queryOf()).toEqual({ type: "online", radius_km: "0", sort: "popular", offset: "0", limit: "12" });
     expect(fetch.calls[0].init.next).toEqual({ revalidate: 60, tags: ["lists"] });
-    for (const words of ["<h1>Online events</h1>", "Event 1", "Event 2", ">30</strong>", "Tech"]) expect(out).toContain(words);
+    // Owner Q14 (9 Dec): the count is said in Figma W2.1's lede ("30 events · updated every hour") and "Showing … of 30".
+    for (const words of ["<h1>Online events</h1>", "Event 1", "Event 2", "30 events", " of 30", "Tech"]) expect(out).toContain(words);
     expect(out).not.toMatch(/km away|Signature=|Expires=/);
     const [list] = jsonLdOf(out);
     expect(validateItemList(list)).toEqual({ errors: [], warnings: [] });

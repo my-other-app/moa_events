@@ -445,10 +445,12 @@ describe("/events and /clubs, by topic", () => {
   const page = async (r, qs, path) => html(await (await r()).default({ searchParams: sp(qs) }), `${path}${qs ? `?${qs}` : ""}`);
   const meta = async (r, qs) => (await r()).generateMetadata({ searchParams: sp(qs) });
 
-  it("offers the list's topics in a Topic filter, and reads the topics only once one is picked", async () => {
+  // Owner Q14 (9 Dec): the events list's head is Figma W2.1's, so the Topic filter lives in the "More filters" sheet,
+  // drawn when it opens (the page's HTML has the button, not the sheet's selects).
+  it("offers the Topic filter in the More filters sheet, and reads the topics only once one is picked", async () => {
     const out = await page(events, "", "/events");
-    expect(out).toContain(">Topic</label>");
-    expect(out).toContain('<option value="development">Development</option>');
+    expect(out).toContain("More</span> filters");
+    expect(out).not.toContain(">Topic</label>");
     expect(paths()).not.toContain("/api/v1/interests/topics");
   });
 
