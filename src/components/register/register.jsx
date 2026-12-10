@@ -48,7 +48,6 @@ import {
   parseTicketing,
   ticketTypeName,
   typeById,
-  typePrice,
   viewerLastRequestOf,
   viewerRequestOf,
   waitlistTypes,
@@ -871,8 +870,6 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   const addOns = picksTotal(shelf, picks);
   const total = fee === null ? null : Math.max(0, fee - discount) + addOns;
   const pays = total === null || total > 0;
-  // Paid now, at the end of the form: never under review (a confirmed paid ticket gets a link to pay).
-  const paysNow = pays && !approval;
   // The Pay step (W11.3) is there for anything that costs something before a code takes it off, so a code
   // that makes it free leaves the step in place (it then registers).
   const payStep = !approval && (fee === null || fee > 0 || addOns > 0);

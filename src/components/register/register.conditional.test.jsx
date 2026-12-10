@@ -49,7 +49,6 @@ function show(questions = CONDITIONAL_FORM) {
 
 const field = (re) => screen.getByLabelText(re);
 const go = () => fireEvent.click(document.querySelector(".rg-go"));
-const heading = (name) => screen.findByRole("heading", { level: 1, name });
 
 /** The details step (Figma W11.2): signed out with sign-in on, through "Continue as guest" first (W11.1). */
 async function toDetails() {
