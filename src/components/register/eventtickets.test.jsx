@@ -22,6 +22,7 @@ const { parseTicketing } = await import("@/utils/ticketing");
 const { RegisterGo } = await import("./registercta.jsx");
 const { EventTickets } = await import("./eventtickets.jsx");
 const { forgetTicketing, WaitlistJoin } = await import("./tickets.jsx");
+const { TicketChoice } = await import("./ticketchoice.jsx");
 const { PROFILE, enableSignIn, resetAuth, signInAs } = await import("@/test/auth");
 
 const TT = (over = {}) => ({ id: 12, name: "Early bird", description: null, price: 199, is_free: false, available: 23, status: "on_sale", waitlist: false, ...over });
@@ -51,6 +52,21 @@ const show = (state = OPEN) =>
     </MemoryRouter>,
   );
 
+// Figma W10.02: while registration is open, several tickets are chosen in the register card (ticketchoice.jsx).
+const showCard = () =>
+  render(
+    <MemoryRouter initialEntries={["/events/hack-night-04"]}>
+      <AuthProvider>
+        <TicketChoice event={{ id: 123, name: "Hack night" }} registerHref={OPEN.href}>
+          <div className="ep-cta-go">
+            <RegisterGo eventId="123" state={OPEN} />
+          </div>
+        </TicketChoice>
+        <EventTickets eventId="123" kind="open" registerHref={OPEN.href} />
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+
 beforeEach(() => {
   vi.clearAllMocks();
   resetAuth();
@@ -69,20 +85,38 @@ afterAll(() => {
 });
 
 describe("the event's tickets", () => {
-  it("lists each ticket with its price and what's left, one on sale a tap from the form with it chosen", async () => {
+  it("chooses one of several tickets in the register card (Figma W10.02), with no list repeated under it", async () => {
     ticketingApi.types.mockResolvedValue(ticketing());
-    show();
-    const section = await screen.findByRole("region", { name: "Tickets" });
-    expect(within(section).getByText("Front rows")).toBeInTheDocument();
-    expect(within(section).getByText("₹499")).toBeInTheDocument();
-    expect(within(section).getByText("Only 4 left")).toBeInTheDocument();
-    expect(within(section).getByRole("link", { name: "Register with VIP" })).toHaveAttribute("href", "/events/hack-night-04/register?ticket_type=13");
-    expect(within(section).queryByRole("link", { name: "Register with Student" })).toBeNull();
-    expect(within(section).getByText("Sold out · waiting list open")).toBeInTheDocument();
-    expect(within(section).getByRole("button", { name: "Join the waiting list" })).toBeInTheDocument();
-    // Asked once for both islands.
+    const { container } = showCard();
+    const card = await screen.findByRole("region", { name: "Tickets" });
+    expect(within(card).getByText("From ₹99")).toBeInTheDocument();
+    expect(within(card).getByText("VIP · ₹499")).toBeInTheDocument();
+    expect(within(card).getByText("Front rows · 4 left")).toBeInTheDocument();
+    expect(within(card).getByRole("radio", { name: /Student/ })).toBeDisabled();
+    expect(within(card).getByRole("radio", { name: /Early bird/ })).toBeChecked();
+    expect(within(card).getByRole("link", { name: /Get tickets — ₹199/ })).toHaveAttribute("href", "/events/hack-night-04/register?ticket_type=12");
+    fireEvent.click(within(card).getByRole("radio", { name: /VIP/ }));
+    expect(within(card).getByRole("link", { name: /Get tickets — ₹499/ })).toHaveAttribute("href", "/events/hack-night-04/register?ticket_type=13");
+    expect(within(card).getByRole("link", { name: "Have a code? Add it at checkout" })).toHaveAttribute("href", "/events/hack-night-04/register?ticket_type=13");
+    expect(container.querySelector(".ep-tt-list")).toBeNull();
+    // Asked once for every island.
     expect(ticketingApi.types).toHaveBeenCalledTimes(1);
     expect(ticketingApi.types).toHaveBeenCalledWith("123", { ticketType: null });
+  });
+
+  it("lists each ticket under the card once registration isn't open (a sold-out one offers its line)", async () => {
+    ticketingApi.types.mockResolvedValue(ticketing());
+    render(
+      <MemoryRouter initialEntries={["/events/hack-night-04"]}>
+        <AuthProvider>
+          <EventTickets eventId="123" kind="live" registerHref={OPEN.href} />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    const section = await screen.findByRole("region", { name: "Tickets" });
+    expect(within(section).getByText("Only 4 left")).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: "Register with VIP" })).toHaveAttribute("href", "/events/hack-night-04/register?ticket_type=13");
+    expect(within(section).getByText("Sold out · waiting list open")).toBeInTheDocument();
   });
 
   it("says nothing for one ticket and no waiting list, and asks nothing for an ended event", async () => {
@@ -111,26 +145,25 @@ describe("the event's tickets", () => {
   it("keeps a link's hidden ticket on the way to the form", async () => {
     window.history.replaceState(null, "", "/events/hack-night-04?ticket_type=15");
     ticketingApi.types.mockResolvedValue(ticketing({ types: [TT(), TT({ id: 15, name: "Sponsor", is_hidden: true, price: 0, is_free: true, available: null })], requires_choice: false }));
-    show();
-    await waitFor(() => expect(screen.getByRole("link", { name: "Register" })).toHaveAttribute("href", "/events/hack-night-04/register?ticket_type=15"));
+    showCard();
+    await waitFor(() => expect(screen.getByRole("link", { name: /Get tickets — Free/ })).toHaveAttribute("href", "/events/hack-night-04/register?ticket_type=15"));
     expect(ticketingApi.types).toHaveBeenCalledWith("123", { ticketType: 15 });
-    expect(await screen.findByText("Shared with you")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Sponsor/ })).toBeChecked();
   });
 
-  it("carries a hidden ticket's key: it is listed with it, and the way to the form keeps it", async () => {
+  it("carries a hidden ticket's key: chosen in the card, the way to the form keeps it", async () => {
     const KEY = "3f9c0a1b2c3d4e5f60718293";
     window.history.replaceState(null, "", `/events/hack-night-04?ticket_type=15&ticket_key=${KEY}&ref=abc`);
     ticketingApi.types.mockResolvedValue(
       ticketing({ types: [TT(), TT({ id: 15, name: "Speaker", is_hidden: true, price: 0, is_free: true, available: null })], requires_choice: true }),
     );
-    show();
+    showCard();
     const form = `/events/hack-night-04/register?ticket_type=15&ticket_key=${KEY}`;
-    await waitFor(() => expect(screen.getByRole("link", { name: "Register" })).toHaveAttribute("href", form));
+    await waitFor(() => expect(screen.getByRole("link", { name: /Get tickets — Free/ })).toHaveAttribute("href", form));
     expect(ticketingApi.types).toHaveBeenCalledWith("123", { ticketType: 15, ticketKey: KEY });
-    const section = await screen.findByRole("region", { name: "Tickets" });
-    expect(within(section).getByRole("link", { name: "Register with Speaker" })).toHaveAttribute("href", form);
     // Another ticket's link doesn't carry this one's key.
-    expect(within(section).getByRole("link", { name: "Register with Early bird" })).toHaveAttribute("href", "/events/hack-night-04/register?ticket_type=12");
+    fireEvent.click(screen.getByRole("radio", { name: /Early bird/ }));
+    expect(screen.getByRole("link", { name: /Get tickets — ₹199/ })).toHaveAttribute("href", "/events/hack-night-04/register?ticket_type=12");
     expect(screen.queryByText(/ask them for a new link/)).toBeNull();
   });
 

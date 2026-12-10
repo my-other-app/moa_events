@@ -4,7 +4,7 @@ import { EventTickets } from "../register/eventtickets";
 import { WaitlistCount } from "../register/registercta";
 import { EventQuests } from "../quests/questcard";
 import PlayEntry from "../games/entry";
-import { formatCount, formatDate, formatPrice, formatWhen, plural, showsHighDemand, statusPill } from "@/utils/format";
+import { formatCount, formatDate, formatCardPrice, formatPrice, formatWhen, plural, showsHighDemand, statusPill } from "@/utils/format";
 import { hostNames, hostsOf } from "@/utils/hosts";
 import { confirmsEachPlace } from "@/utils/requests";
 import { topicPagePath } from "@/seo/urls";
@@ -193,7 +193,7 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
       ) : (
         <li className="ep-fact">
           {/* Figma W10.08: "Paid ₹99 · refunds sent" once the refunds went out. */}
-          <span className="ep-fact-main">{cancelled && event.has_fee ? `Paid ${formatPrice(true, event.fee)}` : formatPrice(event.has_fee, event.fee)}</span>
+          <span className="ep-fact-main">{cancelled && event.has_fee ? `Paid ${formatPrice(true, event.fee)}` : formatCardPrice(event)}</span>
           {cancelled && event.cancellation?.refunds === "sent" ? <span className="ep-fact-sub">{" · refunds sent"}</span> : null}
           {people || seats || !cancelled ? (
             <span className="ep-fact-sub">

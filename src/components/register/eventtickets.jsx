@@ -65,7 +65,9 @@ export function EventTickets({ eventId, kind, registerHref = null, approval = fa
   }, [open]);
 
   if (!ticketing) return null;
-  const several = ticketing.types.length > 1;
+  // Figma W10.02: while registration is open and one of several is on sale, the register card chooses the ticket
+  // (ticketchoice.jsx), so the list isn't repeated here.
+  const several = ticketing.types.length > 1 && !(kind === "open" && registerHref && ticketing.types.some(onSale));
   const noLine = approval || ticketing.requiresApproval;
   const joinable = noLine ? [] : waitlistTypes(ticketing);
   const inLine = liveEntries(ticketing.viewerWaitlist);

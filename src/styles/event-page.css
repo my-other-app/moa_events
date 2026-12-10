@@ -2434,3 +2434,125 @@ a.ep-chip:hover {
     padding-top: 48px;
   }
 }
+
+/* ---------- Figma W10.02: the register card chooses the ticket (Register Card, kind Tickets; Radio Card 46:298) ---------- */
+.ep .ep-tc,
+.ep .ep-tc-code {
+  display: none;
+}
+.ep .ep-tc {
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ep .ep-tc-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--dc-line);
+  border-radius: 12px;
+  background: var(--ep-card);
+  cursor: pointer;
+}
+.ep .ep-tc-row.is-on {
+  border: 2px solid var(--border-primary);
+  background: var(--bg-primary-soft);
+}
+.ep .ep-tc-row.is-off {
+  cursor: default;
+  opacity: 0.6;
+}
+.ep .ep-tc-row input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ep .ep-tc-row:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px var(--dc-focus-halo);
+}
+.ep .ep-tc-mark {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--dc-field-line);
+  border-radius: 999px;
+  background: #fff;
+}
+.ep .ep-tc-row.is-on .ep-tc-mark {
+  border: 6px solid var(--indicator-selected);
+}
+.ep .ep-tc-text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ep .ep-tc-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--dc-ink);
+}
+.ep .ep-tc-line {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dc-text);
+}
+.ep .ep-tc-code {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--dc-link-text);
+  text-decoration: none;
+}
+.ep .ep-tc-code:hover {
+  text-decoration: underline;
+}
+.ep .ep-tc-foot a {
+  color: inherit;
+  text-decoration: none;
+}
+@media (min-width: 768px) {
+  .ep .ep-tc {
+    display: flex;
+  }
+  .ep .ep-tc-code {
+    display: block;
+  }
+}
+/* Figma rounds the card's text boxes to whole pixels (W10.02 1440: eyebrow 16, name 19, code 20; card 398 tall). */
+.ep .ep-cta--tickets .ep-cta-eyebrow {
+  line-height: 16px;
+}
+.ep .ep-tc-name {
+  line-height: 19px;
+}
+.ep .ep-tc-code {
+  line-height: 20px;
+}
+.ep .ep-cta--tickets .ep-tc-foot {
+  margin-bottom: 0;
+  line-height: 20px;
+}
+/* Figma tablet: About's words 24 under its label's top in W10.02 (343:45854), 25.6 in W10.01/.06; 24.6 sits within
+   a pixel of both. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ep #about.ep-section {
+    gap: 9px;
+  }
+}
+/* Figma W10.06 tablet: the agenda's "Now" pill sits 13 under its row's top (1 lower than the desk's rhythm gives). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ep .ep-agenda-now {
+    position: relative;
+    top: 1px;
+  }
+}

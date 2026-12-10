@@ -209,7 +209,9 @@ export function RegisterGo({ eventId, state, approval = false, eventName = null,
   }
 
   // A link naming a hidden ticket type: the form opens with it (and its key).
-  const href = state.href && linked && state.kind === "open" ? `${state.href}?${ticketQuery(linked, { linked, key: linkedKey })}` : state.href;
+  // The ticket chosen in the card (W10.02, `state.typeId`) wins; its key only when it is the linked one.
+  const pick = state.typeId ?? linked;
+  const href = state.href && pick && state.kind === "open" ? `${state.href}?${ticketQuery(pick, { linked, key: linkedKey })}` : state.href;
   return (
     <>
       {!href && state.next ? (

@@ -833,6 +833,9 @@ export function parseEventDetail(e) {
       venue_address: (v, all) => (all.is_online ? null : str(v)?.trim() || null),
       venue_notes: (v, all) => (all.is_online ? null : str(v)?.trim() || null),
       rescheduled: parseRescheduled,
+      // A paid ticket can be given back for a refund until this time (null: until the start); the card's foot (W10.02).
+      paid_self_cancel: (v) => v === true,
+      paid_self_cancel_until: isoOrNull,
       // The link-preview picture (feature-register/social-posting-contract.md): an https address, or nothing.
       share_image_url: (v) => (typeof v === "string" && /^https:\/\/[^\s]+$/i.test(v.trim()) ? v.trim() : null),
     }),

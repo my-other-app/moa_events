@@ -4,7 +4,7 @@ import { eventsHead, eventsPageState } from "@/seo/listings";
 import { HomeView } from "@/components/discover/homepage";
 import { SitePage } from "@/components/discover/chrome";
 import { EventView } from "@/components/discover/eventpage";
-import { geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
+import { flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
 import Register from "@/components/register/register";
@@ -55,4 +55,6 @@ export const PREVIEWS = {
   "w10-06": eventPage(geminiLive(), null),
   // W10.08 Cancelled (343:49434…).
   "w10-08": eventPage(startupLegalCancelled(), null),
+  // W10.02 Paid, ticket types (343:45486…): the card's tickets come from the browser (e2e/tools/api-stubs.json).
+  "w10-02": eventPage(flutterForwardKochi(), null),
 };

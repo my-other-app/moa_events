@@ -12,6 +12,7 @@ import { Avatar } from "./bits";
 import { EventCover } from "./cover";
 import Icon from "./icons";
 import { EpIcon, RichText } from "./eventbits";
+import { TicketChoice } from "../register/ticketchoice";
 import { RegisterGo, WaitlistBarLine, WaitlistFoot, WaitlistLine, WaitlistTitle } from "../register/registercta";
 
 /*
@@ -190,7 +191,7 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
   // Figma's open card (owner, Q2 8 Dec): "Register — takes 30 seconds" and the ticket line, where registering
   // gives a ticket straight away (not where the club reviews each registration first).
   const quick = state.kind === "open" && event.requires_approval !== true;
-  return (
+  const card = (
     <div className={`ep-cta ep-cta--${state.kind}`} role="region" aria-label="Registration">
       {eyebrow ? <p className={`ep-cta-eyebrow${state.kind === "live" && !panel?.eyebrow ? " is-live" : ""}`}>{eyebrow}</p> : null}
       <div className="ep-cta-row">
@@ -275,6 +276,14 @@ export function RegisterCard({ event, club = null, menu = null, clubNextAt = nul
       {panel?.foot || null}
       {cancelled && !panel ? <p className="ep-cta-refund">Anyone who paid online is being refunded in full.</p> : null}
     </div>
+  );
+  // Figma W10.02: an open event selling several tickets chooses one in the card (read in the browser; this card until then).
+  return state.kind === "open" && state.href ? (
+    <TicketChoice event={event} registerHref={state.href}>
+      {card}
+    </TicketChoice>
+  ) : (
+    card
   );
 }
 

@@ -84,5 +84,43 @@
     }
    }
   }
+ ],
+ "w10-02": [
+  {
+   "match": "/ticket-types",
+   "json": {
+    "types": [
+     {
+      "id": 21,
+      "name": "Student",
+      "description": "College ID at the door",
+      "price": 299,
+      "is_free": false,
+      "available": 12,
+      "status": "on_sale",
+      "waitlist": false
+     },
+     {
+      "id": 22,
+      "name": "Professional",
+      "description": "Lunch and swag included",
+      "price": 799,
+      "is_free": false,
+      "available": null,
+      "status": "on_sale",
+      "waitlist": false
+     }
+    ],
+    "requires_choice": true,
+    "available": null,
+    "sold_out": false,
+    "waitlist": {
+     "enabled": false,
+     "offer_hours": 12,
+     "waiting": 0
+    },
+    "viewer_waitlist": []
+   }
+  }
  ]
 }

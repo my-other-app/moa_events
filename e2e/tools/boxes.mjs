@@ -1,7 +1,7 @@
 // Prints the boxes of the selectors on a dev-preview state, to check ±1px geometry against Figma.
 // Usage: node e2e/tools/boxes.mjs preview width theme "sel1" "sel2" ...
 import { createRequire } from "node:module";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 const require = createRequire(process.env.PW_CORE || `${homedir()}/development/projects/moa_web_wt/clubs-redesign/node_modules/`);
 const { chromium } = require("playwright-core");
@@ -13,6 +13,12 @@ try {
   const ctx = await browser.newContext({ viewport: { width: +width, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date(process.env.PX_NOW || "2026-12-14T09:00:00+05:30"));
+  // The browser's own API calls get what capture.mjs gives them (api-stubs.json), else nothing.
+  const stubs = JSON.parse(readFileSync(new URL("./api-stubs.json", import.meta.url), "utf8"));
+  await page.route(/api\.myotherapp\.in|\/api\/v1\//, (r) => {
+    const hit = (stubs[preview] || []).find((x) => r.request().url().includes(x.match));
+    return hit ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(hit.json) }) : r.abort();
+  });
   await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
   await page.goto(`${process.env.PX_BASE || "http://localhost:3005"}/dev-preview/${preview}`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);

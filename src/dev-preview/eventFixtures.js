@@ -139,3 +139,54 @@ export function startupLegalCancelled() {
   });
   return { ...base, club: kochiDevs };
 }
+
+/**
+ * W10.02 Paid, ticket types (343:45486…): Flutter Forward Kochi, Sat 9 Jan 2027, From ₹299 · 142 going; the
+ * Student / Professional tickets come from the browser (e2e/tools/api-stubs.json "w10-02"). Poster art: band-W10.02-*.
+ */
+export function flutterForwardKochi() {
+  const day = (hm) => `2027-01-09T${hm}:00+05:30`;
+  const base = geminiHackathon({
+    id: 503,
+    slug: "flutter-forward-kochi",
+    name: "Flutter Forward Kochi",
+    about: "A day of Flutter talks and hands-on labs: what’s new in Flutter, animations that feel native, and shipping to the web. Lunch included for Professional tickets.",
+    starts_at: day("10:00"),
+    ends_at: day("17:00"),
+    duration_hours: 7,
+    location_name: "Infopark Phase 1, Kochi",
+    city: { slug: "kochi", name: "Kochi", state: "Kerala", known: true },
+    venue_address: "Infopark Phase 1, Kakkanad, Kochi 682042",
+    venue_notes: "Parking at Gate 1 · Wheelchair access",
+    has_fee: true,
+    fee: 299,
+    fee_from: 299,
+    has_multiple_prices: true,
+    capacity: 0,
+    going: 142,
+    seats_left: null,
+    reg_closes_at: "2027-01-08T18:00:00+05:30",
+    category: { id: 2, name: "Conference" },
+    interests: [],
+    paid_self_cancel: true,
+    paid_self_cancel_until: "2027-01-02T23:59:00+05:30",
+  });
+  return {
+    ...base,
+    club: kochiDevs,
+    speakers: [
+      { id: 11, name: "Kevin T.", designation: "Flutter developer", photo: null, bio: null, link: null },
+      { id: 12, name: "Anjali M.", designation: "Cloud architect", photo: null, bio: null, link: null },
+    ],
+    agenda: {
+      timezone: "Asia/Kolkata",
+      items: [
+        { id: "a", starts_at: day("10:00"), ends_at: null, title: "Welcome and keynote", description: null, speaker: "Kevin T.", location: "Hall 1", parallel: false },
+        { id: "b", starts_at: day("11:00"), ends_at: null, title: "Lab — animations that feel native", description: null, speaker: "Anjali M.", location: "Lab 2", parallel: false },
+        { id: "c", starts_at: day("13:00"), ends_at: null, title: "Lunch", description: null, speaker: null, location: "Terrace", parallel: false },
+        { id: "d", starts_at: day("14:00"), ends_at: null, title: "Talk — Flutter on the web, for real", description: null, speaker: "Kevin T.", location: "Hall 1", parallel: false },
+        { id: "e", starts_at: day("16:30"), ends_at: null, title: "Panel and Q&A", description: null, speaker: null, location: "Hall 1", parallel: false },
+      ],
+    },
+  };
+}
