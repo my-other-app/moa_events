@@ -22,6 +22,8 @@ try {
   await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
   await page.goto(`${process.env.PX_BASE || "http://localhost:3005"}/dev-preview/${preview}`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
+  // PX_WAIT (ms): settle first (W11.3's code is checked 1.5s after it is typed in for them).
+  if (process.env.PX_WAIT) await page.waitForTimeout(+process.env.PX_WAIT);
   for (const s of sels) {
     const r = await page.evaluate((s) => [...document.querySelectorAll(s)].slice(0, 6).map((e) => { const b = e.getBoundingClientRect(); const c = getComputedStyle(e); return `${Math.round(b.x*10)/10},${Math.round((b.y+scrollY)*10)/10} ${Math.round(b.width*10)/10}x${Math.round(b.height*10)/10} ${c.fontSize}/${c.lineHeight}`; }), s);
     console.log(s, "=>", r.join(" | "));

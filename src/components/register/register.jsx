@@ -1262,7 +1262,16 @@ function Flow({ event, club, info, onDone, earlier = null }) {
 
   /* ---------- what is shown ---------- */
 
-  const summary = <Summary event={event} club={club} lines={lines} total={total} picked={addOns > 0 || lines.length > 1} />;
+  const summary = (
+    <Summary
+      event={event}
+      club={club}
+      lines={lines}
+      total={total}
+      picked={addOns > 0 || lines.length > 1}
+      onRemoveCode={step.id === "pay" && applied && phase === "idle" ? () => { code.remove(); changed("discount_code"); } : null}
+    />
+  );
 
   if (info.status === "error") {
     return (
@@ -1291,9 +1300,8 @@ function Flow({ event, club, info, onDone, earlier = null }) {
 
   const onPay = step.id === "pay";
   const firstShown = signInStep ? 1 : 0;
-  // Figma W11.3: "Pay ₹299" — what the order comes to before a code (Q45); the button says what is paid.
-  const subtotal = fee === null ? null : fee + addOns;
-  const title = onPay ? (subtotal === null ? "Pay" : total > 0 ? `Pay ${rupees(subtotal)}` : "Confirm your ticket") : step.title;
+  // Figma W11.3 "Pay ₹N": what is actually paid, after a code (owner Q45: the frame's ₹299 over a ₹199 total is a slip).
+  const title = onPay ? (total === null ? "Pay" : total > 0 ? `Pay ${rupees(total)}` : "Confirm your ticket") : step.title;
   const cancelUntil = event.paid_self_cancel ? cancelDay(event.paid_self_cancel_until) : null;
   const reviews = approvalNote(confirmerClub);
   const ledes = {

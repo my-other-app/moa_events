@@ -349,6 +349,24 @@ describe("a discount code", () => {
     expect(window.Razorpay).not.toHaveBeenCalled();
   });
 
+  it("titles the step with what is paid after the code, and the card's Remove takes the code off (Q45, Q46)", async () => {
+    ticketingApi.checkCode.mockResolvedValue({ code: "LAST1", ticket_type_id: 12, price: 199, discount: 50, amount: 149, free: false });
+    await toReview(paid, { ticketing: ONE });
+    expect(screen.getByRole("heading", { level: 1, name: /Pay ₹199$/ })).toBeInTheDocument();
+    openCode();
+    fireEvent.change(field(/^Discount code/), { target: { value: "last1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByRole("button", { name: "Pay ₹149 with UPI" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /Pay ₹149$/ })).toBeInTheDocument();
+    const order = screen.getByRole("complementary", { name: "Your registration" });
+    fireEvent.click(within(order).getByRole("button", { name: "Remove Code LAST1" }));
+    expect(await screen.findByRole("button", { name: "Pay ₹199 with UPI" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /Pay ₹199$/ })).toBeInTheDocument();
+    expect(within(order).queryByText(/^Code /)).not.toBeInTheDocument();
+    // The code's field is back, empty, for another code.
+    expect(field(/^Discount code/)).toHaveValue("");
+  });
+
   it("says why a code won't do, under the field, and Enter never sends the form", async () => {
     ticketingApi.checkCode.mockRejectedValue(apiFailure({ response: { status: 409, data: { error_code: "DISCOUNT_CODE_EXPIRED" } } }));
     await toReview(paid, { ticketing: ONE });

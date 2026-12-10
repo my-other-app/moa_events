@@ -3031,3 +3031,30 @@
   text-transform: none;
   color: var(--dc-ink);
 }
+
+/* Owner Q46: a small "Remove" beside the card's "Code …" line (Figma W11.3 draws the code only as a line). */
+.rg-line-code {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dc-scope .rg-line-remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dc-link);
+  cursor: pointer;
+}
+.dc-scope .rg-line-remove:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dc-scope .rg-line-remove:focus-visible {
+  outline: 2px solid var(--dc-link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

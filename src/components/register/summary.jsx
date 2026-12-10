@@ -30,14 +30,24 @@ export function Thumb({ event, className = "" }) {
 /** A line's amount: "₹250", "Free", "−₹50" for a discount, "Paid" when it isn't known. */
 const money = (n) => (n === null || n === undefined ? "Paid" : n > 0 ? rupees(n) : n < 0 ? `−${rupees(-n)}` : "Free");
 
-export function Lines({ lines, total }) {
+/** `onRemoveCode`: a small "Remove" beside the code's line (owner Q46: Figma W11.3 draws the code only as a line). */
+export function Lines({ lines, total, onRemoveCode = null }) {
   return (
     <div className="rg-lines">
       <ul>
         {lines.map((l) => (
           <li key={l.id} className={l.amount < 0 ? "is-discount" : undefined}>
             <span className="rg-line-label">
-              {l.label}
+              {l.id === "discount" && onRemoveCode ? (
+                <span className="rg-line-code">
+                  {l.label}
+                  <button type="button" className="rg-line-remove" onClick={onRemoveCode} aria-label={`Remove ${l.label}`}>
+                    Remove
+                  </button>
+                </span>
+              ) : (
+                l.label
+              )}
               {l.sub ? <span className="rg-line-sub">{l.sub}</span> : null}
             </span>
             <span className="rg-line-amount">{money(l.amount)}</span>
@@ -57,7 +67,7 @@ export function Lines({ lines, total }) {
  * the API's request doesn't carry it), so nothing is said of it rather than
  * "Venue to be announced".
  */
-export function Summary({ event, club, lines = null, total = null, picked = false, place = true, ask = true }) {
+export function Summary({ event, club, lines = null, total = null, picked = false, place = true, ask = true, onRemoveCode = null }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   const sched = scheduleLines(event);
@@ -105,7 +115,7 @@ export function Summary({ event, club, lines = null, total = null, picked = fals
               <strong>{total === null ? "Paid" : total > 0 ? rupees(total) : "Free"}</strong>
             </button>
             <div className="rg-sum-body" id={bodyId}>
-              <Lines lines={lines} total={total} />
+              <Lines lines={lines} total={total} onRemoveCode={onRemoveCode} />
               <ul className="rg-included" aria-label="What's included">
                 <li>
                   <EpIcon name="check" size={15} />
