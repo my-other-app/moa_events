@@ -892,6 +892,57 @@ prettier config, so it reformats whole files to 80 columns (reverted this sessio
   keep the poster maker reachable. Then W10.07, W10.10 (refs on disk), W10.11, W13–W15, W2.2–W2.5, W1.2, W3–W9, W16+,
   W0.x; full re-measure at the end.
 
+#### Fifteenth session (11 Dec) — W12.4 PASS 6/6; referrals wired (BATCH24); /requests/{token}/answers (BATCH23)
+| Frame | W12.4 L / D |
+|---|---|
+| 1440 | 0.90 / 0.78 |
+| 834 | 0.43 / 0.38 |
+| 390 | 1.94 / 1.67 |
+All 0 edges off. Re-measured after the shared changes: W11.3, W11.5, W12.1 still 6/6 (means unchanged).
+
+Built:
+- **W12.4** /posters/{ticket} opens on the share page (posterpage.jsx `ShareView`, styles/ticket.css `.ps`): crumb,
+  "Tell your friends", the referral line (`referralLine`: "… credited to you." + "Top N sharers get {reward}." only with
+  both; without referrals "Share your poster — it carries your own link to the event."), the poster card (kicker
+  "I’m going to", event name, the photo circle with initials or the photo, name, "Sun 20 Dec · {venue}", the holder's
+  link without https://), chips WhatsApp status / Instagram story / LinkedIn / Copy link / Download, the photo line.
+  The chips share the server's drawing (story size when offered, read in the background so a phone's sheet opens on
+  the tap); no file sheet: WhatsApp opens wa.me with the caption, Instagram story / Download save the PNG. The maker
+  (photo, framing, sizes; G49) opens from the photo circle or `?edit=1`, and has "Back to sharing". Three card texts
+  sit 1px lower (`top: 1px`, measured) and the kicker / note lines are rounded as Figma's text boxes (17, 20).
+- **Referrals (BATCH24, final shapes)**: `api/referrals.js` GET /referrals/tickets/{ticket}?s=&device_id= and
+  GET /me/wallet; `parseReferral` takes `link`/`reward_text` (tickets route) and `url`/`reward` (the poster's own
+  `referral`). W11.5's "friends who sign up from it get credited" reads either. `utils/ref.js`: `ref` kept 30 days in
+  the `moa_ref` cookie, first touch wins (a club site's `sref` only when nothing is kept, and a real link replaces
+  it); `moa_did` random device id (1 year) sent as `device_id` on every registration and on the referral read. Pay
+  step: "Use my ₹N credit from {club}" (ticked) when /me/wallet has credit at the club (registerClub now carries
+  `id`); spent on the ticket only, up to its price; "Your credit −₹N" line; `use_wallet: true` on register.
+- **/requests/{token}/answers** (requestanswers.jsx; Q51 / BATCH23): GET|PUT /registration-requests/{token}/answers,
+  every question prefilled through QuestionField with the conditional rules; 400 field errors on the fields; 409
+  REQUEST_NOT_EDITABLE reasons (not_pending, decided, no_questions, event_closed) in words; saved → "Your answers are
+  saved" + View your registration. Token-page headers (next.config.mjs). The cancel preview's `ticket_label` /
+  `refund.method` were already built.
+
+Harness: preview `w12-4` (PosterSharePreview), stubs `w12-4` (+ w11-5's referral moved to the tickets route), masks
+W12.4 (header initials, Q6 tablet footer, Q25 phone last row). The pixel server ran on port 3011 this session
+(`PX_PORT=3011`, `PX_BASE=http://localhost:3011`): something else was calling port 3007.
+
+W10.10 (next) spec, from 343:51161 / 343:51889: signed-in holder of a paid-or-free ticket (client: GET /events/info →
+`myRegistration`). Chips: "You’re going" (lime, the FREE pill's style) then the category only (Free and interests
+hidden). Card (792, pad 20, gap 12, r16): eyebrow "YOU’RE GOING"; "Ticket #GH-0412" Bebas 30/30; "Show the QR at
+{entry_point}. It works offline once opened." 14/21; QR box 120 (white, r12, 96 code; real code, Q47 mask); chips Add
+to calendar / Bring a friend (→ /posters/{id}) / Transfer / Cancel (38, gap 8); lime "Open ticket" 44 full width;
+"Need to change something? Your ticket page has every option." 13/19.5 muted; tabs at y 820. Phone bar (390):
+"You’re going" Bebas 26 + "Sun 20 Dec · 09:00" 13/19.5, "Open ticket" 225×44. Facts unchanged from W10.01.
+W10.07 needs public recap data that doesn't exist (backend ask below) — leave it until the backend answers.
+
+#### Resume here (end of fifteenth session)
+- Done: W12.4 (6/6), referrals wiring, request answers page. States fully passing: **23** (22 + W12.4), **138 frames**.
+  No full re-measure this session.
+- Lane B (feat/event-pixel-b) owns W5.1–W5.3, W6.1–W6.4, W7.2, W9.1, W9.2: skip them here.
+- Next, in order: **W10.10** (spec above), W10.11, W13–W15, W2.2–W2.5, W1.2, W3, W4, W7.1/W7.3+, W8, W16+, W0.x;
+  W10.07 when the backend has public recap; full re-measure at the end.
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
@@ -1068,3 +1119,29 @@ Open (new, 12 Dec, fourteenth session):
   covers sharing); Apple Wallet shows only signed in (a guest can't fetch the pass). Recommendation: keep as built.
 - Backend fields asked this session: `entry_point` (event), `hold_expires_at` (register response),
   `waitlist.typical_openings` (ticketing), `referral {url, top_n, reward}` (poster, BATCH24).
+
+Coordinator decisions (12 Dec), recorded in the fifteenth session:
+- **Q52 (owner):** W12.4 built as Figma incl. referral credit + hoodie (contract BATCH24_REFERRALS.md): wallet credit
+  optional per club (off by default), top N per event, the club provides the prize, links are
+  https://myotherapp.in/l/<code>. Built against the contract's field names, read as optional; fixtures carry Figma's
+  values (the card's link is Figma's sample `myo.app/e/gemini-hack/meera`). `ref` first-touch cookie (30 days),
+  `device_id` on registration, `use_wallet` at checkout: built.
+- **Q57 entry_point, Q58 hold_expires_at, Q59 waitlist.typical_openings:** the backend adds all three; read as optional
+  (copy left out when missing). **Q60:** kept as built.
+- **Q51:** done on the backend (BATCH23); the /requests/{token}/answers page is built.
+
+Open (new, 11 Dec, fifteenth session):
+- **Q61 W12.4 way into the maker:** Figma draws no "edit" control; the photo circle on the card (tooltip "Add your
+  photo" / "Change your photo") opens the maker, as does `?edit=1`. Recommendation: keep (no pixel change); if it should
+  be easier to find, add a small "Add your photo" link under the chips (masked).
+- **Q62 W12.4 chips without a share sheet:** desktop browsers can't share a file: WhatsApp status opens WhatsApp with
+  the caption and link, Instagram story saves the picture ("Add it to your Instagram story from your photos").
+  Recommendation: keep.
+- **Q63 Credit at checkout (no frame):** "Use my ₹N credit from {club}" box on the Pay step, ticked by default, and a
+  "Your credit −₹N" line. Recommendation: keep; send a frame if it should look different.
+- **Q64 W10.07 recap:** the frame needs public data the API doesn't send (recap is the signed-in guest's own, BATCH8 D9).
+  Recommendation: backend adds a public `recap` on the event page payload once ended (below); W10.07 waits for it.
+- Backend asks this session: poster read `event.venue` (short venue name, as the designs' `venue` slot; the card's
+  "Sun 20 Dec · Technopark"); public event `recap {came, demos, rating {avg, count}, winners [{position, team}],
+  photos [url], talks_with_material}` and agenda items' `slides_url` / `recording_url`, plus the viewer's
+  `certificate_url` on the event payload (W10.07).
