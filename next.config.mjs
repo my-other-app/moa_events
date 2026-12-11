@@ -223,6 +223,8 @@ const nextConfig = {
       { source: "/topics/:slug", missing: PAGE_LOADS_ONLY, headers: EDGE_HEADERS },
       { source: "/verify", headers: VERIFY_HEADERS },
       { source: "/verify/:code", headers: VERIFY_RESULT_HEADERS },
+      // The ticket pages' offline service worker (public/ticket-sw.js): always checked for a newer copy.
+      { source: "/ticket-sw.js", headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }] },
       // A ticket: its id is what the door scans.
       { source: "/tickets/:ticketid", headers: PRIVATE_LINK_HEADERS },
       // A ticket's poster page: the same id in its address (and the poster link's key), and the

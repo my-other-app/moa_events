@@ -189,6 +189,19 @@ describe("the ticket page", () => {
     expect(eventsApi.fetchJoin).not.toHaveBeenCalled();
   });
 
+  it("offline: the copy kept on this device the last time it opened, with its QR", async () => {
+    // An event still to come (a copy is dropped two days after its event).
+    eventsApi.fetchTicketDetails.mockResolvedValueOnce(ticket({}, { event_datetime: "2099-01-01T12:30:00+00:00" }));
+    const first = open();
+    await screen.findByRole("heading", { level: 1, name: "Hack Night 04" });
+    first.unmount();
+    eventsApi.fetchTicket.mockResolvedValueOnce({ ticket: null, problem: "unreachable" });
+    open();
+    expect(await screen.findByText(/You’re offline\. This is the copy saved on this device/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Hack Night 04" })).toBeInTheDocument();
+    localStorage.clear();
+  });
+
   it("the online reminder's link (?s=): a visitor who can't read the ticket still gets the join link", async () => {
     window.history.pushState({}, "", "/tickets/MOA77?s=sig_abcdef123456");
     eventsApi.fetchTicket.mockResolvedValueOnce({ ticket: null, problem: "not_yours" });

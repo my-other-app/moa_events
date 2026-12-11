@@ -26,6 +26,7 @@ import { safeHref } from "@/utils/linkify";
 import PlayEntry from "./games/entry";
 import { JoinCard, useOnlineJoin } from "./ticketjoin";
 import { signatureOf } from "@/utils/onlinejoin";
+import { loadOfflineTicket, registerTicketWorker, saveOfflineTicket } from "@/utils/ticketoffline";
 
 /**
  * The ticket's type (docs/TICKETING.md), when the event sells more than one:
@@ -187,6 +188,13 @@ const Ticket = ({ ticketid }) => {
   const [ticketData, setTicketData] = useState(null);
   const [problem, setProblem] = useState(null); // null | "not_yours" | "missing" | "unreachable"
   const [retryCount, setRetryCount] = useState(0);
+  // Shown from the copy kept on this device (no network): when it was kept.
+  const [savedAt, setSavedAt] = useState(null);
+
+  // The ticket pages' offline cache (public/ticket-sw.js): the page itself opens with no network.
+  useEffect(() => {
+    registerTicketWorker();
+  }, []);
   // The emailed link's signature (`?s=`, the online reminder's link): read once, in the browser.
   const [signature] = useState(() => (typeof window === "undefined" ? null : signatureOf(window.location.search)));
 
@@ -206,8 +214,19 @@ const Ticket = ({ ticketid }) => {
     setProblem(null);
     eventsApi.fetchTicket(ticketid).then(({ ticket, problem: why }) => {
       if (!alive) return;
-      if (ticket) setTicketData(ticket);
-      else setProblem(why || "unreachable");
+      if (ticket) {
+        setTicketData(ticket);
+        setSavedAt(null);
+        // Kept on this device, so it opens at the door with no network (the "Works offline" pill).
+        saveOfflineTicket(ticketid, ticket);
+        return;
+      }
+      // No network (or no answer): the copy kept the last time it opened here, if there is one.
+      const kept = (why || "unreachable") === "unreachable" ? loadOfflineTicket(ticketid) : null;
+      if (kept) {
+        setTicketData(kept.ticket);
+        setSavedAt(kept.saved_at);
+      } else setProblem(why || "unreachable");
     });
     return () => {
       alive = false;
@@ -415,6 +434,11 @@ const Ticket = ({ ticketid }) => {
       </nav>
 
       <div className="tk-main">
+        {savedAt ? (
+          <p className="tk-offline" role="status">
+            You&rsquo;re offline. This is the copy saved on this device{formatDate(new Date(savedAt).toISOString()) ? ` on ${formatDate(new Date(savedAt).toISOString())}` : ""}: its QR works at the door.
+          </p>
+        ) : null}
         {cancelled ? <CancelledNote cancellation={state.cancellation} paid={wasPaid(ticketData)} className="ticket-cancelled" /> : null}
         {!cancelled && revoked ? <RevokedNote eventName={event.name || null} ticketId={ticketid} className="ticket-revoked" /> : null}
         {needed ? <AnswersNeededNote needed={needed} className="ticket-answers" /> : null}

@@ -1,6 +1,7 @@
 import { SESSION_PATH, cookieSessionOn } from "./cookiemode";
 import { googleEnabled } from "./google";
 import { jwtClaims } from "./jwt";
+import { clearOfflineTickets } from "@/utils/ticketoffline";
 
 /**
  * Who is signed in on this browser, kept apart from the guest token.
@@ -164,6 +165,8 @@ export function clearSession(reason = null) {
   }
   if (current === null && !stored) return;
   write(null);
+  // The tickets kept for offline use go with the session: the next person on this device never sees them.
+  clearOfflineTickets();
 }
 
 /**

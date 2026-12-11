@@ -1129,3 +1129,14 @@ a.tk-row:hover {
 :root[data-theme="dark"] .tk .tk-join {
   background: #122a1c;
 }
+
+/* Opened from the copy kept on this device (utils/ticketoffline.js): said once, above the ticket. */
+.tk .tk-offline {
+  margin: 0 0 var(--tk-gap);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--dc-sunken);
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-ink);
+}
