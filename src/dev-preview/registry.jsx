@@ -7,7 +7,7 @@ import { EventView } from "@/components/discover/eventpage";
 import { civicTechHackathon, introToRust, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
-import RegisterPreview, { CancelPreview, ClaimPreview, PosterSharePreview, RequestPreview, TicketPreview, TransferPreview } from "./registerPreview";
+import RegisterPreview, { SignedInPreview, CancelPreview, ClaimPreview, PosterSharePreview, RequestPreview, TicketPreview, TransferPreview } from "./registerPreview";
 import { registerClub, registerEvent } from "@/server/eventscoped";
 
 /** name → the page it renders (dev only; see app/dev-preview). */
@@ -158,4 +158,11 @@ export const PREVIEWS = {
   "w10-04": eventPage(civicTechHackathon(), null),
   // W10.09 Online (343:50318…).
   "w10-09": eventPage(introToRust(), null),
+  // W10.10 You're going (343:51161…): Meera signed in, holding ticket GH-0412 (GET /events/info: e2e/tools/api-stubs.json
+  // "w10-10"); the door is at Gate 2 (`entry_point`).
+  "w10-10": () => (
+    <SignedInPreview>
+      {eventPage(geminiHackathon({ entry_point: "Gate 2" }))()}
+    </SignedInPreview>
+  ),
 };

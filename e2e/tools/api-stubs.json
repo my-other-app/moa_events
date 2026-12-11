@@ -730,5 +730,17 @@
         ]
       }
     }
+  ],
+  "w10-10": [
+    {
+      "match": "/api/v1/events/info/501",
+      "json": {
+        "id": 501,
+        "is_registered": true,
+        "ticket_id": "GH-0412",
+        "registration_id": 9001,
+        "is_paid": true
+      }
+    }
   ]
 }

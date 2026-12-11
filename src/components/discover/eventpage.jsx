@@ -2,6 +2,7 @@ import { Link } from "@/lib/router";
 import { appliedCount, eventUrl, peopleLine, registerState, scheduleLines, seatsLeft, summary } from "@/utils/eventpage";
 import { EventTickets } from "../register/eventtickets";
 import { WaitlistCount } from "../register/registercta";
+import { GoingCard, GoingChips } from "../register/going";
 import { EventQuests } from "../quests/questcard";
 import PlayEntry from "../games/entry";
 import { formatCount, formatDate, formatCardPrice, formatPrice, formatWhen, plural, showsHighDemand, statusPill } from "@/utils/format";
@@ -426,14 +427,27 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
 
         <header className="ep-intro">
           <Crumbs topics={topics} city={event.city || null} online={event.is_online} />
-          <Chips event={event} prize={prize} topics={topics} demand={demand} />
+          {/* Figma W10.10: holding a ticket, "You're going" and the type (read in the browser; these pills until then). */}
+          <GoingChips eventId={String(event.id)} kind={regState.kind} category={event.category?.name || null}>
+            <Chips event={event} prize={prize} topics={topics} demand={demand} />
+          </GoingChips>
           {club ? <ClubRow club={club} cohosts={cohosts} /> : null}
           <h1 id="ep-title" className="ep-title">
             {event.name}
           </h1>
           <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} viewerPreview={viewerPreview} />
           {/* Share and Add to calendar sit in the register card's menu (owner, Q4 8 Dec); on a phone, on the poster's corner. */}
-          <RegisterCard event={event} club={club} menu={menu} clubNextAt={clubNextAt} live={live} />
+          {/* Figma W10.10: holding a ticket, the card becomes the ticket (its QR, its options, Open ticket). */}
+          <GoingCard
+            eventId={String(event.id)}
+            kind={regState.kind}
+            event={calendarEvent(event)}
+            url={url}
+            when={formatWhen(event.starts_at)}
+            entry={event.entry_point || null}
+          >
+            <RegisterCard event={event} club={club} menu={menu} clubNextAt={clubNextAt} live={live} />
+          </GoingCard>
 
           {/* Its ticket types and waiting list, read in the browser (nothing for a single ticket with no line). */}
           <EventTickets

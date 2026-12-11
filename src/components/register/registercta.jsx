@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { eventsApi } from "@/api/events";
 import { useAuth } from "@/auth/context";
-import { myRegistration } from "@/utils/register";
 import { lastRequestNote, payButton, payLine, statusWord } from "@/utils/requests";
 import { liveEntries, waitlistNumbers, waitlistTypes } from "@/utils/ticketing";
 import { discoverApi } from "@/api/discover";
 import { askToJoin } from "./eventtickets";
 import { FinishPaymentButton } from "./finishpayment";
+import { useMine } from "./going";
 import { ticketQuery, useEventTicketing, useTicketLink } from "./tickets";
 
 /**
@@ -47,29 +46,13 @@ import { ticketQuery, useEventTicketing, useTicketLink } from "./tickets";
  * ended event asks nothing. `eventName` and `clubName` are for those lines.
  */
 export function RegisterGo({ eventId, state, approval = false, eventName = null, clubName = null }) {
-  const auth = useAuth();
-  const signedIn = auth.ready && auth.status === "signed-in";
   const ended = state.kind === "ended" || state.kind === "cancelled";
-  const [mine, setMine] = useState(null);
   const [paidNow, setPaidNow] = useState(false);
   const [look, setLook] = useState(0);
-  const who = signedIn ? auth.user?.email || "account" : "";
   const { type: linked, key: linkedKey } = useTicketLink();
   const { ticketing } = useEventTicketing(eventId, { enabled: state.kind === "open" || state.kind === "full", ticketType: linked, ticketKey: linkedKey });
-
-  useEffect(() => {
-    if (!who || ended) {
-      setMine(null);
-      return undefined;
-    }
-    let alive = true;
-    Promise.resolve(eventsApi.fetchEvent(String(eventId)))
-      .then((info) => alive && setMine(myRegistration(info)))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [eventId, who, ended, look]);
+  // The page's one read of GET /events/info (shared with the "You're going" card and pills, going.jsx).
+  const mine = useMine(eventId, { enabled: !ended, look });
 
   const ticketHref = mine?.ticketId ? `/tickets/${encodeURIComponent(mine.ticketId)}` : null;
 

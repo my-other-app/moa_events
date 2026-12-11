@@ -186,3 +186,20 @@ W11.4-390 dark 0,1661,390,1662 # Q25 (owner 9 Dec): Figma's frame ends part-way 
 W12.4-1440 both 1293,22,1315,41 # owner rule (11 Dec): the avatar shows the reader's own initials (Meera Iyer "MI"); Figma's sample says "AR"
 W12.4-834 both 0,693,834,1498 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
 W12.4-390 dark 0,1700,390,1701 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1700.6)
+W10.10-1440 both cut:1844,2007 # Q10/Q15 (owner 9 Dec): the FAQ section (no frame draws it; cut from the comparison)
+W10.10-1440 both 800,364,912,390 # Q13 (owner 9 Dec): keep "· 86 seats left" after Figma's facts line
+W10.10-1440 both 424,1153,503,1177 424,1219,503,1243 # Q13 (owner 9 Dec): keep the PARALLEL tag on parallel agenda slots
+W10.10-1440 both 118,1978,420,2016 # Q13 (owner 9 Dec): keep the heading "Similar events" (Figma: "Similar events nearby")
+W10.10-1440 both 561,539,657,635 # Q47 (owner 11 Dec): the ticket's own QR code (the 96 pattern; the white 120 tile is compared) in place of Figma's placeholder pattern
+W10.10-1440 both 1293,22,1315,41 # owner rule (11 Dec): the avatar shows the reader's own initials (Meera Iyer "MI"); Figma's sample says "AR"
+W10.10-834 both cut:2158,2321 # Q10/Q15: the FAQ section (no frame draws it)
+W10.10-834 both 320,632,432,658 # Q13: "· 86 seats left"
+W10.10-834 both 352,1445,431,1469 352,1511,431,1535 # Q13: PARALLEL tags
+W10.10-834 both 46,2291,350,2329 # Q13: "Similar events" heading
+W10.10-834 both 81,806,177,902 # Q47: the ticket's own QR code (the 96 pattern) in place of Figma's placeholder pattern
+W10.10-834 both 0,2909,834,3714 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 8; the site keeps the 48 margin
+W10.10-390 both cut:560,584 cut:638,688 cut:1704,1858 keep:750,842,872 # Q13: "86 seats left" wraps to its own line on a phone; Q65: the tabs' second row (FAQ, Organiser), which W10.01 390 draws and W10.10 390 clips; Q10/Q15: the FAQ section
+W10.10-390 both 325,80,363,118 # Q4 (owner 8 Dec): the card menu ("⋯") on the poster band's corner
+W10.10-390 both 292,536,370,560 # Q13: the "·" before "86 seats left" at the end of the facts line
+W10.10-390 both 212,971,286,992 228,1038,302,1059 # Q13: PARALLEL tags
+W10.10-390 both 18,1822,330,1852 # Q13: "Similar events" heading (Figma: "Similar events nearby")

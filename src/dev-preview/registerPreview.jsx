@@ -128,3 +128,8 @@ export function PosterSharePreview({ ticketid }) {
     </AuthContext.Provider>
   );
 }
+
+/** W10.10: any page with Meera signed in (the event page's "You're going" card reads her registration). */
+export function SignedInPreview({ children }) {
+  return <AuthContext.Provider value={fakeAuth(true)}>{children}</AuthContext.Provider>;
+}

@@ -2635,3 +2635,65 @@ a.ep-chip:hover {
     top: -1px;
   }
 }
+
+/* ---------- Figma W10.10 "You're going": the card of someone holding a ticket (a bar on a phone) ---------- */
+.ep .ep-going-note,
+.ep .ep-going-qr,
+.ep .ep-going-acts,
+.ep .ep-going-sub {
+  display: none;
+}
+@media (min-width: 768px) {
+  .ep .ep-going-title {
+    letter-spacing: 0.01em;
+  }
+  .ep .ep-going-note {
+    display: block;
+    line-height: 21px;
+    color: var(--dc-text);
+  }
+  /* The QR the door scans: a white 120 tile, the code 96 in its middle (Figma's placeholder pattern, Q47). */
+  .ep .ep-going-qr {
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 120px;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  .ep .ep-going-qr svg {
+    display: block;
+    width: 96px;
+    height: 96px;
+  }
+  .ep .ep-going-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ep .ep-going-acts .ep-action {
+    min-height: 38px;
+    height: 38px;
+    padding: 0 14px;
+    gap: 0;
+    background: var(--ep-card);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .ep .ep-going-acts .ep-action svg {
+    display: none;
+  }
+  .ep .ep-going-sub {
+    display: block;
+    margin: 0;
+    font-size: 13px;
+    line-height: 19.5px;
+    color: var(--dc-muted);
+  }
+}
+/* Figma W10.10's "You're going" pill: 26 tall with no rule, centred in the 28 row (as the phone's Free). */
+.ep .ep-chips .ep-chip--going {
+  border-width: 0;
+  margin-block: 1px;
+  padding-block: 5.8px;
+}
