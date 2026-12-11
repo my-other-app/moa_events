@@ -35,25 +35,47 @@ const heading = (name) => screen.findByRole("heading", { level: 1, name });
 beforeEach(() => vi.clearAllMocks());
 
 describe("giving a ticket back", () => {
-  it("shows the event and the ticket, asks first, and gives it back with the reason", async () => {
+  it("asks on the page itself (Figma W12.2) and gives it back with the chosen reason", async () => {
     ticketCancelApi.info.mockResolvedValue(info());
     ticketCancelApi.cancel.mockResolvedValue({ cancelled: true });
     show();
     expect(screen.getByRole("status", { name: "Loading your ticket" })).toBeInTheDocument();
-    expect(await heading("Can’t come?")).toBeInTheDocument();
-    expect(screen.getByText("MOA-••••-XY7QZ")).toBeInTheDocument();
-    expect(screen.getByRole("complementary", { name: "Your registration" })).toHaveTextContent("Hack Night 04");
-    fireEvent.click(screen.getByRole("button", { name: "Give my ticket back" }));
-    expect(ticketCancelApi.cancel).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText(/Why can’t you come\?/), { target: { value: "Exams moved" } });
-    // Keeping it puts things back.
-    fireEvent.click(screen.getByRole("button", { name: "Keep my ticket" }));
-    expect(screen.queryByRole("group", { name: "Give your ticket back" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Give my ticket back" }));
-    fireEvent.change(screen.getByLabelText(/Why can’t you come\?/), { target: { value: "Exams moved" } });
-    fireEvent.click(screen.getByRole("button", { name: "Yes, give it back" }));
-    expect(await heading("Your ticket is given back")).toBeInTheDocument();
-    expect(ticketCancelApi.cancel).toHaveBeenCalledWith(TOKEN, "Exams moved");
+    expect(await heading("Cancel your ticket?")).toBeInTheDocument();
+    expect(screen.getByText("Hack Night 04 · Tue 8 Dec")).toBeInTheDocument();
+    expect(screen.getByText("Your seat goes to someone else")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Keep my ticket" })).toHaveAttribute("href", "/events/hack-night-04");
+    fireEvent.change(screen.getByLabelText("Why are you cancelling? (optional)"), { target: { value: "The event changed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel my ticket" }));
+    expect(await heading("Your ticket is cancelled")).toBeInTheDocument();
+    expect(ticketCancelApi.cancel).toHaveBeenCalledWith(TOKEN, "The event changed");
+  });
+
+  it("a paid ticket the club refunds: what comes back, where, and until when; 'Rather not say' sends no reason", async () => {
+    ticketCancelApi.info.mockResolvedValue(
+      info({ ticket_label: "Student", cancel_deadline: "2026-12-05T23:59:00+05:30", refund: { paid: 199, fee: 0, refund: 199, method: "upi" } }),
+    );
+    ticketCancelApi.cancel.mockResolvedValue({ cancelled: true, refund: { refund: 199, fee: 0 } });
+    show();
+    expect(await heading("Cancel your ticket?")).toBeInTheDocument();
+    expect(screen.getByText("Hack Night 04 · Tue 8 Dec · Student ticket")).toBeInTheDocument();
+    expect(screen.getByText("You get ₹199 back")).toBeInTheDocument();
+    expect(screen.getByText(/Free cancellation until Sat 5 Dec\. The refund goes to the UPI account you paid from/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Why are you cancelling? (optional)"), { target: { value: "Rather not say" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel ticket and refund ₹199" }));
+    expect(await heading("Your ticket is cancelled")).toBeInTheDocument();
+    expect(screen.getByText(/₹199 goes back to the account you paid from/)).toBeInTheDocument();
+    expect(ticketCancelApi.cancel).toHaveBeenCalledWith(TOKEN, "");
+  });
+
+  it("a kept gateway fee is said, and a refused refund (502 REFUND_FAILED) leaves the ticket", async () => {
+    ticketCancelApi.info.mockResolvedValue(info({ refund: { paid: 500, fee: 11.8, refund: 488.2 } }));
+    ticketCancelApi.cancel.mockRejectedValue(refused(502, "REFUND_FAILED"));
+    show();
+    expect(await screen.findByText("You get ₹488.20 back")).toBeInTheDocument();
+    expect(screen.getByText(/the account you paid from .*fee of ₹11\.80 is kept/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel ticket and refund ₹488.20" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The refund didn’t go through");
+    expect(screen.getByRole("heading", { level: 1, name: "Cancel your ticket?" })).toBeInTheDocument();
   });
 
   it("a paid ticket: write to the organiser for a refund, with nothing to press", async () => {
@@ -62,7 +84,7 @@ describe("giving a ticket back", () => {
     expect(await heading("This ticket was paid for")).toBeInTheDocument();
     expect(screen.getByText(/Write to hello@circuit.example.org for a refund\./)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Write to hello@circuit.example.org/ })).toHaveAttribute("href", expect.stringMatching(/^mailto:hello@circuit\.example\.org\?subject=Refund/));
-    expect(screen.queryByRole("button", { name: "Give my ticket back" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel my ticket" })).toBeNull();
   });
 
   it.each([
@@ -81,8 +103,7 @@ describe("giving a ticket back", () => {
     ticketCancelApi.info.mockResolvedValue(info());
     ticketCancelApi.cancel.mockRejectedValue(refused(409, "STARTED"));
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Give my ticket back" }));
-    fireEvent.click(screen.getByRole("button", { name: "Yes, give it back" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel my ticket" }));
     expect(await heading("This event has started")).toBeInTheDocument();
   });
 
@@ -106,7 +127,7 @@ describe("giving a ticket back", () => {
     show();
     fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     await waitFor(() => expect(ticketCancelApi.info).toHaveBeenCalledTimes(2));
-    expect(await heading("Can’t come?")).toBeInTheDocument();
+    expect(await heading("Cancel your ticket?")).toBeInTheDocument();
   });
 });
 
@@ -119,10 +140,10 @@ describe("the signed-in holder's own ticket (/tickets/{code}/cancel)", () => {
         <TicketCancel mine="GH-0412" />
       </MemoryRouter>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: "Give my ticket back" }));
-    fireEvent.click(screen.getByRole("button", { name: "Yes, give it back" }));
-    expect(await heading("Your ticket is given back")).toBeInTheDocument();
-    expect(ticketCancelApi.cancelMine).toHaveBeenCalledWith("GH-0412", "");
+    expect(await screen.findByRole("link", { name: "Keep my ticket" })).toHaveAttribute("href", "/tickets/GH-0412");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel my ticket" }));
+    expect(await heading("Your ticket is cancelled")).toBeInTheDocument();
+    expect(ticketCancelApi.cancelMine).toHaveBeenCalledWith("GH-0412", "Something came up");
     expect(ticketCancelApi.info).not.toHaveBeenCalled();
   });
 

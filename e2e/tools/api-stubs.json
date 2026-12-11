@@ -373,5 +373,34 @@
     "received_by_transfer": false
    }
   }
+ ],
+ "w12-2": [
+  {
+   "match": "/api/v1/tickets/cancel/mine/GH-0412",
+   "json": {
+    "event": {
+     "id": 503,
+     "name": "Flutter Forward Kochi",
+     "slug": "flutter-forward-kochi",
+     "starts_at": "2027-01-09T10:00:00+05:30",
+     "poster": null
+    },
+    "attendee_name": "Meera Iyer",
+    "ticket_code_masked": "GH-••••-0412",
+    "ticket_label": "Student",
+    "cancellable": true,
+    "reason": null,
+    "refund": {
+     "paid": 199.0,
+     "fee": 0.0,
+     "refund": 199.0,
+     "note": "₹199 comes back to the account you paid from.",
+     "method": "upi"
+    },
+    "paid_cancel_until": "2027-01-02T23:59:00+05:30",
+    "cancel_deadline": "2027-01-02T23:59:00+05:30",
+    "organiser_email": "hello@gdgkochi.example.org"
+   }
+  }
  ]
 }

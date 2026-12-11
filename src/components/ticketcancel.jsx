@@ -4,13 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ticketCancelApi } from "@/api/ticketcancel";
 import { eventPath } from "@/utils/eventpage";
+import { formatDay } from "@/utils/format";
+import { rupees } from "@/utils/register";
 import { MAX_REASON, describeCancelError, refusalWords } from "@/utils/ticketcancel";
-import { ErrorState } from "./discover/bits";
-import { Crumbs, SitePage } from "./discover/chrome";
-import { EpIcon } from "./discover/eventbits";
-import Icon from "./discover/icons";
+import { SitePage } from "./discover/chrome";
 import { Spinner } from "./register/finishpayment";
-import { Summary } from "./register/summary";
 
 /**
  * /tickets/cancel?t=<token>: "Can't come? Give your ticket back", from the
@@ -23,36 +21,47 @@ import { Summary } from "./register/summary";
  *   POST /tickets/cancel/{token}   {reason?}: gives it back (409 with the
  *                                  reason when it can't any more)
  *
- * Shows the event and the ticket, then "Give my ticket back", which asks
- * first (with a box for why, if they want). Each refusal is said plainly: a
- * paid ticket is never refunded here ("Write to <organiser> for a refund"),
- * nor one for an event that has started, a ticket used at the door, one
- * given back already, or an event that doesn't take tickets back. Done: the
- * seat is free, and an email confirms it.
+ * Figma W12.2 "Cancel your ticket?" (345:56507…): the crumb, the title, "{event} · {day} · {type} ticket",
+ * a green card with what comes back (a paid ticket on the club's own Razorpay, batch 4: `refund.refund`, the
+ * gateway's fee when one is kept, the account it goes to from `refund.method`) and until when
+ * (`cancel_deadline`), a reason picker (optional; "Rather not say" sends none), then "Cancel ticket and refund
+ * ₹199" (or "Cancel my ticket" for a free one) and "Keep my ticket". The page is the question: one press cancels.
+ * Each refusal is said plainly: a paid ticket the club doesn't refund here ("Write to <organiser>"), an event
+ * that has started, a ticket used at the door, one given back already, a transferred paid ticket, a passed
+ * deadline. Razorpay refusing the refund (502 REFUND_FAILED) leaves the ticket as it was. Done: the seat is free,
+ * and an email confirms it.
  *
  * The first paint (the server's, and the browser's first) is the loading
  * card; a link with no token, or one that isn't a token, says so at once.
  */
 
-const asEvent = (e) => ({
-  id: e.id,
-  slug: e.slug,
-  name: e.name,
-  starts_at: e.starts_at,
-  ends_at: null,
-  duration_hours: null,
-  is_online: false,
-  location_name: null,
-  poster: e.poster,
-  poster_thumb: null,
-  category: null,
-});
+const REASON_CHOICES = ["Something came up", "I can’t get there", "It clashes with something else", "The event changed", "I registered by mistake"];
+const NO_REASON = "Rather not say";
+
+/** "Flutter Forward Kochi · Sat 9 Jan · Student ticket" (Figma W12.2's lede). */
+function ledeOf(info) {
+  const label = info.ticketLabel ? (/ticket$/i.test(info.ticketLabel) ? info.ticketLabel : `${info.ticketLabel} ticket`) : null;
+  return [info.event.name, formatDay(info.event.starts_at), label].filter(Boolean).join(" · ");
+}
+
+function Crumbs() {
+  return (
+    <nav className="tk-crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li>
+          <Link href="/me/tickets">My tickets</Link>
+        </li>
+        <li aria-current="page">Cancel</li>
+      </ol>
+    </nav>
+  );
+}
 
 function Skeleton() {
   return (
-    <div className="rg-skel" role="status" aria-label="Loading your ticket">
-      <span className="dc-skel rg-skel-title" />
-      <span className="dc-skel rg-skel-lede" />
+    <div className="tf-skel" role="status" aria-label="Loading your ticket">
+      <span className="dc-skel tf-skel-title" />
+      <span className="dc-skel tf-skel-line" />
     </div>
   );
 }
@@ -63,145 +72,126 @@ function Refused({ reason, info }) {
   const href = info?.event && (info.event.slug || info.event.id !== null) ? eventPath(info.event) : null;
   const mail = (reason === "paid" || reason === "not_allowed" || reason === "transferred_paid" || reason === "deadline") && info?.organiserEmail;
   return (
-    <div className={`rg-closed tc-refused is-${reason}`} role="status">
-      <span className="rg-closed-icon" aria-hidden="true">
-        {reason === "already_cancelled" ? <Icon name="check" size={26} /> : <EpIcon name="ticket" size={26} />}
-      </span>
-      <h1 className="rg-h1">{words.title}</h1>
-      <p className="rg-closed-text">{words.text}</p>
-      <div className="rg-closed-actions">
-        {mail ? (
-          <a className="dc-btn" href={`mailto:${info.organiserEmail}?subject=${encodeURIComponent(`${reason === "paid" ? "Refund" : "Can't come"}: ${info.event.name}`)}`}>
-            <Icon name="mail" size={16} /> Write to {info.organiserEmail}
-          </a>
-        ) : null}
-        {href && reason !== "invalid" ? (
-          <Link className="dc-btn dc-btn--ghost" href={href}>
-            Back to the event
-          </Link>
-        ) : (
-          <Link className="dc-btn dc-btn--ghost" href="/events">
-            Find events
-          </Link>
-        )}
-      </div>
+    <div className={`tf-flow tc-refused is-${reason}`} role="status">
+      <h1 className="tf-h1">{words.title}</h1>
+      <p className="tf-lede">{words.text}</p>
+      {mail ? (
+        <a className="dc-btn dc-btn--accent tf-wide" href={`mailto:${info.organiserEmail}?subject=${encodeURIComponent(`${reason === "paid" ? "Refund" : "Can't come"}: ${info.event.name}`)}`}>
+          Write to {info.organiserEmail}
+        </a>
+      ) : null}
+      {href && reason !== "invalid" ? (
+        <Link className="dc-btn dc-btn--ghost tf-wide" href={href}>
+          Back to the event
+        </Link>
+      ) : (
+        <Link className="dc-btn dc-btn--ghost tf-wide" href="/events">
+          Find events
+        </Link>
+      )}
     </div>
   );
 }
 
-function Facts({ info }) {
-  if (!info.attendeeName && !info.ticketCode) return null;
+/**
+ * What giving it back means (Figma W12.2's green card): the money that comes back and where it goes, or, for a
+ * free ticket, that the seat goes to someone else. Until when it can be done, from `cancel_deadline`.
+ */
+function Terms({ info }) {
+  const r = info.refund;
+  const until = formatDay(info.cancelDeadline);
+  if (r && r.refund > 0) {
+    const to = r.method ? `the ${r.method} account you paid from` : "the account you paid from";
+    // Figma: "3–5 working days"; Razorpay states 5–7 for a normal refund, so the page says what is true (masked).
+    const fee = r.fee > 0 ? ` The payment gateway’s fee of ${rupees(r.fee)} is kept: the gateway doesn’t return it.` : "";
+    return (
+      <div className="tc-info" role="note">
+        <p className="tc-info-title">You get {rupees(r.refund)} back</p>
+        <p className="tc-info-text">
+          {r.fee > 0 ? (until ? `You can cancel until ${until}.` : "") : until ? `Free cancellation until ${until}.` : "Free cancellation."} The refund goes to {to} in 5–7
+          working days.{fee}
+        </p>
+      </div>
+    );
+  }
   return (
-    <dl className="rg-dl rq-facts">
-      {info.attendeeName ? (
-        <div>
-          <dt>Name</dt>
-          <dd>{info.attendeeName}</dd>
-        </div>
-      ) : null}
-      {info.ticketCode ? (
-        <div>
-          <dt>Ticket</dt>
-          <dd>{info.ticketCode}</dd>
-        </div>
-      ) : null}
-    </dl>
+    <div className="tc-info" role="note">
+      <p className="tc-info-title">Your seat goes to someone else</p>
+      <p className="tc-info-text">
+        {until ? `You can cancel until ${until}. ` : ""}The ticket stops working straight away, and you&rsquo;d need to register again to come.
+      </p>
+    </div>
   );
 }
 
 function GiveBack({ token, mine = null, info, onDone, onRefused }) {
-  const [asking, setAsking] = useState(false);
-  const [reason, setReason] = useState("");
+  const [choice, setChoice] = useState(REASON_CHOICES[0]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
-  const box = useRef(null);
-
-  useEffect(() => {
-    if (asking) box.current?.focus();
-  }, [asking]);
+  const ref = useRef(false);
 
   const go = async () => {
-    if (busy) return;
+    if (ref.current) return;
+    ref.current = true;
     setBusy(true);
     setProblem(null);
+    const reason = choice === NO_REASON ? "" : choice.slice(0, MAX_REASON);
     try {
-      if (mine) await ticketCancelApi.cancelMine(mine, reason.trim().slice(0, MAX_REASON));
-      else await ticketCancelApi.cancel(token, reason.trim().slice(0, MAX_REASON));
-      onDone();
+      const out = mine ? await ticketCancelApi.cancelMine(mine, reason) : await ticketCancelApi.cancel(token, reason);
+      onDone(out);
     } catch (error) {
       const p = describeCancelError(error);
       if (p.kind === "reason") onRefused(p.reason);
       else if (p.kind === "invalid") onRefused("invalid");
       else setProblem(p.message);
+      ref.current = false;
       setBusy(false);
     }
   };
 
-  const first = String(info.attendeeName || "").split(/\s+/)[0];
+  const back = mine ? `/tickets/${encodeURIComponent(mine)}` : info.event.slug || info.event.id !== null ? eventPath(info.event) : "/me/tickets";
+  const refund = info.refund && info.refund.refund > 0 ? info.refund.refund : 0;
   return (
-    <div className="rg-closed tc-card">
-      <span className="rg-closed-icon" aria-hidden="true">
-        <EpIcon name="ticket" size={26} />
-      </span>
-      <h1 className="rg-h1">Can&rsquo;t come?</h1>
-      <p className="rg-closed-text">
-        {first ? `${first}, if` : "If"} you can&rsquo;t make it to <strong>{info.event.name}</strong>, give your ticket back. Your seat goes free for someone else, and
-        the organisers will know you&rsquo;re not coming.
+    <>
+      <h1 className="tf-h1">Cancel your ticket?</h1>
+      <p className="tf-lede">{ledeOf(info)}</p>
+      <Terms info={info} />
+      <div className="tc-field">
+        <label className="tf-label" htmlFor="tc-reason">
+          Why are you cancelling? (optional)
+        </label>
+        <select id="tc-reason" className="tc-select" value={choice} onChange={(e) => setChoice(e.target.value)} aria-describedby="tc-reason-hint" disabled={busy}>
+          {[...REASON_CHOICES, NO_REASON].map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </div>
+      {/* Figma: "only seen by you and our support team"; the club sees the reason (its alert), so the page says so (masked). */}
+      <p className="tc-hint" id="tc-reason-hint">
+        Your reason is only seen by you and the organisers &mdash; not shown to other guests.
       </p>
-      <Facts info={info} />
-      {asking ? (
-        <div className="tc-ask" role="group" aria-label="Give your ticket back">
-          <label className="rg-label" htmlFor="tc-reason">
-            Why can&rsquo;t you come?<span className="rg-opt">Optional</span>
-          </label>
-          <textarea
-            ref={box}
-            id="tc-reason"
-            className="rg-input rg-textarea tc-reason"
-            rows={3}
-            maxLength={MAX_REASON}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            aria-describedby="tc-reason-hint"
-          />
-          <p className="rg-hint" id="tc-reason-hint">
-            The organisers see this. {MAX_REASON - reason.length} characters left.
-          </p>
-          <p className="tc-warn">You can&rsquo;t undo this: the ticket stops working, and you&rsquo;d need to register again.</p>
-          {problem ? (
-            <p className="tc-problem" role="alert">
-              {problem}
-            </p>
-          ) : null}
-          <div className="rg-closed-actions">
-            <button type="button" className="dc-btn" onClick={go} disabled={busy}>
-              {busy ? (
-                <>
-                  <Spinner />
-                  Giving it back…
-                </>
-              ) : (
-                "Yes, give it back"
-              )}
-            </button>
-            <button type="button" className="rg-textbtn" onClick={() => setAsking(false)} disabled={busy}>
-              Keep my ticket
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="rg-closed-actions">
-          <button type="button" className="dc-btn" onClick={() => setAsking(true)}>
-            Give my ticket back
-          </button>
-          {info.event.slug || info.event.id !== null ? (
-            <Link className="dc-btn dc-btn--ghost" href={eventPath(info.event)}>
-              Back to the event
-            </Link>
-          ) : null}
-        </div>
-      )}
-    </div>
+      {problem ? (
+        <p className="tf-problem" role="alert">
+          {problem}
+        </p>
+      ) : null}
+      <button type="button" className="dc-btn dc-btn--accent tf-wide" onClick={go} disabled={busy}>
+        {busy ? (
+          <>
+            <Spinner /> Cancelling…
+          </>
+        ) : refund ? (
+          `Cancel ticket and refund ${rupees(refund)}`
+        ) : (
+          "Cancel my ticket"
+        )}
+      </button>
+      <Link className="dc-btn dc-btn--ghost tf-wide" href={back}>
+        Keep my ticket
+      </Link>
+    </>
   );
 }
 
@@ -241,44 +231,39 @@ export default function TicketCancel({ token, mine = null }) {
   if (load.status === "loading") main = <Skeleton />;
   else if (load.status === "invalid") main = <Refused reason="invalid" info={null} />;
   else if (load.status === "error")
-    main = <ErrorState title="Your ticket didn't load" message={load.problem?.message} onRetry={() => setAttempt((a) => a + 1)} />;
-  else if (done) {
-    const info = load.info;
     main = (
-      <div className="rg-closed is-good" role="status">
-        <span className="rg-closed-icon" aria-hidden="true">
-          <Icon name="check" size={26} />
-        </span>
-        <h1 className="rg-h1" ref={heading} tabIndex={-1}>
-          Your ticket is given back
+      <>
+        <h1 className="tf-h1">Your ticket didn&rsquo;t load</h1>
+        <p className="tf-lede">{load.problem?.message || "Check your connection and try again."}</p>
+        <button type="button" className="dc-btn tf-wide" onClick={() => setAttempt((a) => a + 1)}>
+          Try again
+        </button>
+      </>
+    );
+  else if (done) {
+    const back = typeof done === "object" && done.refund && Number(done.refund.refund) > 0 ? Number(done.refund.refund) : 0;
+    main = (
+      <div className="tf-flow" role="status">
+        <h1 className="tf-h1" ref={heading} tabIndex={-1}>
+          Your ticket is cancelled
         </h1>
-        <p className="rg-closed-text">
-          Thanks for letting the organisers know. Your seat at <strong>{info.event.name}</strong> is free for someone else, and we&rsquo;ve emailed you to
-          confirm. If plans change, you can register again while registration is open.
+        <p className="tf-lede">
+          {back ? `${rupees(back)} goes back to the account you paid from in 5–7 working days. ` : ""}Your seat at {load.info.event.name} is free for someone else,
+          and we&rsquo;ve emailed you to confirm. If plans change, you can register again while registration is open.
         </p>
-        <div className="rg-closed-actions">
-          <Link className="dc-btn" href="/events">
-            Find other events
-          </Link>
-        </div>
+        <Link className="dc-btn dc-btn--accent tf-wide" href="/events">
+          Find other events
+        </Link>
       </div>
     );
   } else if (refused || !load.info.cancellable) main = <Refused reason={refused || load.info.reason} info={load.info} />;
-  else main = <GiveBack token={token} mine={mine} info={load.info} onDone={() => setDone(true)} onRefused={setRefused} />;
+  else main = <GiveBack token={token} mine={mine} info={load.info} onDone={(out) => setDone(out || true)} onRefused={setRefused} />;
 
-  const info = load.info;
   return (
     <SitePage>
-      <div className="dc-wrap rg rq tc" data-dark="">
-        <Crumbs trail={[["My tickets", "/me/tickets"], ["Cancel"]]} />
-        {info ? (
-          <div className="rg-layout">
-            <Summary event={asEvent(info.event)} club={null} place={false} />
-            <div className="rg-main">{main}</div>
-          </div>
-        ) : (
-          main
-        )}
+      <div className="dc-wrap tk tf tc" data-dark="">
+        <Crumbs />
+        <div className="tf-flow">{main}</div>
       </div>
     </SitePage>
   );

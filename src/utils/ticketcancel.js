@@ -25,6 +25,16 @@ const reasonOf = (v) => {
   const s = str(v)?.toLowerCase();
   return s && REASONS.includes(s) ? s : null;
 };
+const num = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+const METHODS = { upi: "UPI", card: "card", netbanking: "bank", wallet: "wallet", emi: "card" };
+/** A paid ticket's refund quote (batch 4/10): {paid, fee, refund, note, method}; null when there is no money to return. */
+function parseRefund(v) {
+  const r = obj(v);
+  const back = num(r?.refund);
+  if (!r || back === null) return null;
+  const m = str(r.method)?.toLowerCase();
+  return { paid: num(r.paid), fee: num(r.fee) || 0, refund: back, note: str(r.note), method: m && METHODS[m] ? METHODS[m] : null };
+}
 const email = (v) => (str(v) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? v.trim() : null);
 
 /** GET's answer, or null when it isn't one. */
@@ -42,6 +52,10 @@ export function parseCancelInfo(d) {
       poster: e.poster || null,
     },
     attendeeName: str(o.attendee_name),
+    // The ticket type as the ticket prints it ("Student"); optional (backend ask, W12.2's "· Student ticket").
+    ticketLabel: str(o.ticket_label) || str(o.ticket_type_name),
+    refund: cancellable ? parseRefund(o.refund) : null,
+    cancelDeadline: cancellable ? str(o.cancel_deadline) : null,
     ticketCode: str(o.ticket_code_masked),
     cancellable,
     reason: cancellable ? null : reasonOf(o.reason) || "invalid",
@@ -60,6 +74,8 @@ export function refusalReason(f = {}) {
  * "server", "message".
  */
 export function describeCancelError(f = {}) {
+  if (String(f.code || "").toUpperCase() === "REFUND_FAILED")
+    return { kind: "refund", message: "The refund didn’t go through, so your ticket is still yours. Try again in a few minutes." };
   const reason = refusalReason(f);
   if (reason && reason !== "invalid") return { kind: "reason", reason };
   if (reason === "invalid" || f.status === 404 || f.status === 405 || f.status === 410) return { kind: "invalid" };

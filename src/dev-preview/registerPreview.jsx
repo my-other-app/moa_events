@@ -5,6 +5,7 @@ import { AuthContext } from "@/auth/context";
 import Register from "@/components/register/register";
 import Ticket from "@/components/ticket";
 import TicketTransfer from "@/components/tickettransfer";
+import TicketCancel from "@/components/ticketcancel";
 import { SitePage } from "@/components/discover/chrome";
 
 const noop = () => {};
@@ -82,6 +83,15 @@ export function TransferPreview({ ticketid }) {
   return (
     <AuthContext.Provider value={fakeAuth(true)}>
       <TicketTransfer ticketid={ticketid} />
+    </AuthContext.Provider>
+  );
+}
+
+/** W12.2: the holder's cancel page, Meera signed in. */
+export function CancelPreview({ ticketid }) {
+  return (
+    <AuthContext.Provider value={fakeAuth(true)}>
+      <TicketCancel mine={ticketid} />
     </AuthContext.Provider>
   );
 }

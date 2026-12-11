@@ -7,7 +7,7 @@ import { EventView } from "@/components/discover/eventpage";
 import { civicTechHackathon, introToRust, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
-import RegisterPreview, { TicketPreview, TransferPreview } from "./registerPreview";
+import RegisterPreview, { CancelPreview, TicketPreview, TransferPreview } from "./registerPreview";
 import { registerClub, registerEvent } from "@/server/eventscoped";
 
 /** name → the page it renders (dev only; see app/dev-preview). */
@@ -63,6 +63,8 @@ export const PREVIEWS = {
   },
   // W12.1 Your ticket (345:56090…): Meera's ticket, read in the browser (e2e/tools/api-stubs.json "w12-1").
   "w12-1": () => <TicketPreview ticketid="GH-0412" />,
+  // W12.2 Cancel (345:56507…): Meera's paid Student ticket for Flutter Forward Kochi, ₹199 back (api-stubs "w12-2").
+  "w12-2": () => <CancelPreview ticketid="GH-0412" />,
   // W12.3 Transfer (345:56872…): the form, the email field focused (e2e/tools/capture.mjs).
   "w12-3": () => <TransferPreview ticketid="GH-0412" />,
   "w10-01": eventPage(geminiHackathon()),

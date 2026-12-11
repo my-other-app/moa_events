@@ -18,6 +18,10 @@ for j in $jobs; do
     b="$name-$width-$theme"
     [ -f "$E/figma-refs/$b.png" ] || { printf "%-24s %-5s no ref\n" "$name-$width" "$theme"; continue; }
     masks=$(awk -v n="$name-$width" -v t="$theme" '$1==n && ($2==t || $2=="both") { for (i=3;i<=NF;i++) { if ($i=="#") break; if ($i ~ /^cut:/) printf "--cut %s ", substr($i,5); else if ($i ~ /^pad:/) printf "--pad %s ", substr($i,5); else if ($i ~ /^keep:/) printf "--keep %s ", substr($i,6); else printf "--mask %s ", $i } }' "$E/tools/pixel_masks.txt" 2>/dev/null)
-    printf "%-24s %-5s " "$name-$width" "$theme"; ${PY:-/usr/bin/python3} -E "$E/tools/pixel_compare.py" "$E/figma-refs/$b.png" "$OUT/$b.png" $masks ${PX_EDGES:+--edges} | cut -c1-150
+    # The pyenv Python by its full path: the Mac's /Library/Frameworks python3 prints nothing and exits 0 (12 Dec), so a
+    # silent run is a failure, never a pass.
+    res=$(${PY:-$HOME/.pyenv/versions/3.11.11/bin/python3} -E "$E/tools/pixel_compare.py" "$E/figma-refs/$b.png" "$OUT/$b.png" $masks ${PX_EDGES:+--edges} 2>&1)
+    case "$res" in *mean*) ;; *) res="FAIL no measurement (compare printed nothing: check PY) $res" ;; esac
+    printf "%-24s %-5s %s\n" "$name-$width" "$theme" "$res" | cut -c1-150
   done
 done
