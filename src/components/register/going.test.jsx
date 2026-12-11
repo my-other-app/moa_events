@@ -99,6 +99,20 @@ describe("signed in", () => {
     expect(eventsApi.fetchEvent).not.toHaveBeenCalled();
   });
 
+  it("the door from /events/info when the page has none", async () => {
+    eventsApi.fetchEvent.mockResolvedValue({ ...HOLDER, entry_point: "Gate 4" });
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <GoingCard eventId="501" kind="open" event={EVENT} url="https://myotherapp.in/events/gemini-hack">
+            <p>server card</p>
+          </GoingCard>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText("Show the QR at Gate 4. It works offline once opened.")).toBeInTheDocument();
+  });
+
   it("no entry point: the entrance", async () => {
     eventsApi.fetchEvent.mockResolvedValue(HOLDER);
     render(

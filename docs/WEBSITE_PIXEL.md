@@ -943,6 +943,48 @@ W10.07 needs public recap data that doesn't exist (backend ask below) — leave 
 - Next, in order: **W10.10** (spec above), W10.11, W13–W15, W2.2–W2.5, W1.2, W3, W4, W7.1/W7.3+, W8, W16+, W0.x;
   W10.07 when the backend has public recap; full re-measure at the end.
 
+#### Sixteenth session (11 Dec) — W10.10 PASS 6/6 (stopped by the owner during W10.11)
+| Frame | W10.10 L / D |
+|---|---|
+| 1440 | 1.24 / 1.15 |
+| 834 | 1.60 / 1.52 |
+| 390 | 1.96 / 1.70 |
+All 0 edges off. W10.01–W10.09 re-measured after the shared change: still 6/6 each (means within ±0.05 of before).
+
+Built:
+- **W10.10** (register/going.jsx): signed in with a paid-or-free ticket for an event still to come (open, full, closed,
+  soon; live keeps the live card), `GoingChips` swaps the pills for "You’re going" (the Free pill's lime, 26 tall, no
+  rule) + the type, and `GoingCard` swaps the register card for the ticket: eyebrow, "Ticket #GH-0412", "Show the QR at
+  {entry_point | the entrance}. It works offline once opened.", the white 120 tile with the real 96 QR (links to the
+  ticket), Add to calendar (CalendarButton) / Bring a friend (/posters/{id}) / Transfer / Cancel (38 pills), lime Open
+  ticket, the muted "Need to change something?" line. Phone bar: "You’re going", "Sun 20 Dec · 09:00", Open ticket.
+  No card menu on the going card (Add to calendar is in it; the phone keeps the poster-corner menu, Q4).
+- `useMine` (going.jsx): one GET /events/info per page shared by the card, the pills and RegisterGo (kept only while
+  it runs; a paid-now re-read tells the others). `myRegistration` also reads `entry_point` (BATCH25 puts it on
+  /events/info), used when the event page has none.
+- Harness: preview `w10-10` (SignedInPreview + W10.01's fixture with `entry_point: "Gate 2"`), stub `w10-10`
+  (/events/info/501). Masks W10.10: W10.01's (Q4/Q6/Q10/Q13/Q15) shifted by the card's +162, Q47 (the 96 pattern
+  only, the white tile is compared), header initials, and **Q65** (phone: the tabs' second row cut).
+
+W10.11 (started, NOT committed): `git stash list` → "W10.11 every-section WIP (session 16)". It holds: parse
+`prizes [{label, prize}]`, `tags [..]`, `contact_role` (optional); eventpage.jsx — High demand moved from a chip to the
+facts line, topic pills plain (no dot/tone), the prize chip only without a prizes list, co-hosts as one face + "A + B"
++ the host's tag, `ClubTag` (Verified, else the followers in the Tag style), tabs/body in Figma's order (prizes after
+speakers, sponsors + partners one tab, contact before organiser, no team tab); fixture `everySection()`, preview
+`w10-11` with a share row, games stub `w10-11`. Still to do (the `Prizes`/`Backers`/`Contact` calls in the stash pass
+new props the components don't take yet): Prizes grid by place, one "Sponsors & partners" section with horizontal
+tiles, guidelines "- " lines as • bullets, speakers' bios behind a tap + the hint line, Play-on-the-day teaser in
+PlayEntry (games on, not playable yet), tags pills under About, Read more style, Team / Contact / Share restyles,
+tabs on one row (no wrap) at ≥768, then masks/pads (Q4 Share/Calendar row, Q66–Q69 below) and the 390 frame.
+
+#### Resume here (end of sixteenth session)
+- Done: W10.10 (6/6). States fully passing: **24** (23 + W10.10), **144 frames**. No full re-measure.
+- Lane B owns W5.1–W5.3, W6.1–W6.4, W7.2, W9.1, W9.2: skip them here.
+- Next, in order: **W10.11** (`git stash pop` the WIP above, finish the list), W10.07 (build against BATCH25's names:
+  `event.recap {attended_count, demos_count, rating_avg, rating_count, winners [{place, name, team}], photos}`, agenda
+  `slides_url` / `recording_url`, the viewer's `certificate_url` on GET /discover/events/{ref}/viewer — not the event),
+  W13–W15, W2.2–W2.5, W1.2, W3, W4, W7.1/W7.3+, W8, W16+, W0.x; full re-measure at the end.
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
@@ -1145,3 +1187,25 @@ Open (new, 11 Dec, fifteenth session):
   "Sun 20 Dec · Technopark"); public event `recap {came, demos, rating {avg, count}, winners [{position, team}],
   photos [url], talks_with_material}` and agenda items' `slides_url` / `recording_url`, plus the viewer's
   `certificate_url` on the event payload (W10.07).
+
+Open (new, 11 Dec, sixteenth session):
+- **Q65 W10.10 390 tabs:** Figma's W10.10 phone draws the tab row clipped at the frame's edge (About, Agenda, Speakers,
+  Venue), while W10.01 390 wraps FAQ and Organiser to a second row. The site wraps (as W10.01); the second row is cut
+  from W10.10's comparison. Recommendation: keep wrapping (every tab reachable without a sideways scroll).
+- **Q66 W10.11 new event fields (backend ask, read as optional):** `prizes [{label, prize}]` (the prizes by place),
+  `tags [string]` (the pills under About; Figma's sample differs from the hero's interests/topics), `contact.role`
+  ("Event lead"). Recommendation: add all three to the event payload; without them the page shows the total-in-prizes
+  card, no pills, and the contact's name alone.
+- **Q67 W10.11 Share / Add to calendar row:** Figma W10.11 draws two buttons under the facts; the owner's Q4 put them in
+  the card's "⋯" menu (W10.01 has no row). Recommendation: keep Q4 (pad + mask the row in W10.11).
+- **Q68 W10.11 share row "Instagram":** Instagram has no web share link. Recommendation: leave it out (masked), or
+  send ticket holders to the poster maker's Instagram story.
+- **Q69 W10.11 sample-data slips:** "Read more ↓" under a one-line About (the site folds only long text), the team
+  avatars all "G", "Arjun Menon" wrapped in a 79px box, and no co-host organiser card (the site keeps IEEE CET's card).
+  Recommendation: approve as Figma slips (masked/padded).
+
+
+Coordinator decisions (11 Dec), recorded in the sixteenth session:
+- **Q61:** keep the photo circle as the way into the poster maker. **Q62:** keep the share fallbacks. **Q63:** keep the
+  credit box as built. **Q64:** W10.07 is built against the backend's new optional fields (BATCH25 names above), with
+  fixtures carrying Figma's values, rather than skipped.

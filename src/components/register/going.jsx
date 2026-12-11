@@ -91,8 +91,11 @@ const entryOf = (entry) => (typeof entry === "string" && entry.trim() ? entry.tr
  * "You're going", the day and time, Open ticket. `children` is the card the server drew, shown until then.
  */
 export function GoingCard({ eventId, kind, event, url, when = "", entry = null, children }) {
-  const ticket = goingTicket(useMine(eventId, { enabled: UPCOMING.has(kind) }), kind);
+  const mine = useMine(eventId, { enabled: UPCOMING.has(kind) });
+  const ticket = goingTicket(mine, kind);
   if (!ticket) return children;
+  // The door (BATCH25 `entry_point`): the event page's, else the one /events/info sends.
+  const door = entry || mine?.entryPoint || null;
   const id = encodeURIComponent(ticket);
   const path = `/tickets/${id}`;
   return (
@@ -105,7 +108,7 @@ export function GoingCard({ eventId, kind, event, url, when = "", entry = null, 
             <span className="ep-cta-short">You&rsquo;re going</span>
           </p>
           {when ? <p className="ep-cta-note ep-cta-note--bar">{when}</p> : null}
-          <p className="ep-cta-note ep-going-note">{`Show the QR at ${entryOf(entry)}. It works offline once opened.`}</p>
+          <p className="ep-cta-note ep-going-note">{`Show the QR at ${entryOf(door)}. It works offline once opened.`}</p>
           <Link className="ep-going-qr" href={path} aria-label={`Open ticket ${ticket}`}>
             <QRCodeSVG value={ticket} size={96} level="M" includeMargin={false} bgColor="#ffffff" fgColor="#15181a" />
           </Link>

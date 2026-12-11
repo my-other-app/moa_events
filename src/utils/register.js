@@ -670,9 +670,12 @@ export function myRegistration(info) {
   const ticketId = typeof info.ticket_id === "string" && info.ticket_id ? info.ticket_id : null;
   const id = info.registration_id;
   const registrationId = id !== null && id !== undefined && id !== "" ? String(id) : null;
-  if (info.is_paid === false && registrationId) return { state: "unpaid", registrationId, ticketId };
-  if (info.is_paid === true) return { state: "registered", registrationId, ticketId };
-  return { state: "unknown", registrationId, ticketId };
+  // Where the door scans tickets ("Gate 2"; BATCH25), when /events/info sends it.
+  const entryPoint = typeof info.entry_point === "string" && info.entry_point.trim() ? info.entry_point.trim().slice(0, 60) : null;
+  const more = entryPoint ? { entryPoint } : {};
+  if (info.is_paid === false && registrationId) return { state: "unpaid", registrationId, ticketId, ...more };
+  if (info.is_paid === true) return { state: "registered", registrationId, ticketId, ...more };
+  return { state: "unknown", registrationId, ticketId, ...more };
 }
 
 /* ---------- an add-on that sold out meanwhile ---------- */
