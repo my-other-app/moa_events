@@ -166,3 +166,5 @@ W12.5-834 both 157,335,677,356 # owner sample-data rule: the hold's end follows 
 W12.5-390 both 40,307,350,349 # owner sample-data rule: the hold's end follows the 11 h 42 min count (Mon 14 Dec, 20:42)
 W12.5-834 both 0,584,834,1389 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
 W12.5-390 dark 0,1550,390,1551 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1550.6)
+W12.6-834 both 0,618,834,1423 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W12.6-390 dark 0,1539,390,1540 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1539.6)

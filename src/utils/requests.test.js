@@ -65,6 +65,7 @@ describe("a request, as the API sends it", () => {
         is_online: false,
         poster: null,
         club: { name: "Circuit Society", slug: "circuit-society" },
+        decideBy: null,
       },
       ticketType: { id: 3, name: "Student" },
       fullName: "Asha Rao",
@@ -73,6 +74,7 @@ describe("a request, as the API sends it", () => {
       declineNote: null,
       closedReason: null,
       ticketId: null,
+      answersUrl: null,
       pay: null,
     });
   });

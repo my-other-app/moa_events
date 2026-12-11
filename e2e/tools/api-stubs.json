@@ -436,5 +436,38 @@
     "registration_id": null
    }
   }
+ ],
+ "w12-6": [
+  {
+   "match": "/api/v1/registration-requests/PxRequestToken0123456789abcdefgh",
+   "json": {
+    "id": "9c2e",
+    "token": "PxRequestToken0123456789abcdefgh",
+    "status": "pending",
+    "event": {
+     "id": 505,
+     "slug": "civic-tech-hackathon",
+     "name": "Civic tech hackathon",
+     "event_datetime": "2027-01-30T09:00:00+05:30",
+     "location_name": "Kerala Startup Mission, Kalamassery",
+     "is_online": false,
+     "poster": null,
+     "club": {
+      "name": "Kochi Devs Collective",
+      "slug": "kochi-devs-collective"
+     },
+     "decide_by": "2027-01-25T18:00:00+05:30"
+    },
+    "ticket_type": null,
+    "full_name": "Meera Iyer",
+    "submitted_at": "2026-12-18T21:04:00+05:30",
+    "decided_at": null,
+    "decline_note": null,
+    "closed_reason": null,
+    "ticket_id": null,
+    "pay": null,
+    "answers_url": "/answers/505/edit?k=px-preview"
+   }
+  }
  ]
 }

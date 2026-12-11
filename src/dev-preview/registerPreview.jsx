@@ -7,6 +7,7 @@ import Ticket from "@/components/ticket";
 import TicketTransfer from "@/components/tickettransfer";
 import TicketCancel from "@/components/ticketcancel";
 import Claim from "@/components/claim";
+import RequestStatus from "@/components/request";
 import { SitePage } from "@/components/discover/chrome";
 
 const noop = () => {};
@@ -102,6 +103,15 @@ export function ClaimPreview({ token }) {
   return (
     <AuthContext.Provider value={fakeAuth(false)}>
       <Claim token={token} />
+    </AuthContext.Provider>
+  );
+}
+
+/** W12.6: an application's status link, opened signed out (the frame's header has Sign in). */
+export function RequestPreview({ token }) {
+  return (
+    <AuthContext.Provider value={fakeAuth(false)}>
+      <RequestStatus token={token} />
     </AuthContext.Provider>
   );
 }

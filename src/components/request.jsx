@@ -4,16 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { requestsApi } from "@/api/requests";
 import { eventPath } from "@/utils/eventpage";
-import { formatWhen } from "@/utils/format";
+import { formatDay, formatTime, formatWhen } from "@/utils/format";
 import { rupees } from "@/utils/register";
-import { clubName, describeRequestError, statusWord, underReviewNote } from "@/utils/requests";
+import { clubName, describeRequestError, statusWord } from "@/utils/requests";
 import { AnswersNeededNote } from "./answersneeded";
 import { ErrorState } from "./discover/bits";
-import { Crumbs, SitePage } from "./discover/chrome";
-import { EpIcon } from "./discover/eventbits";
-import Icon from "./discover/icons";
+import { SitePage } from "./discover/chrome";
 import { PayNote, Spinner } from "./register/finishpayment";
-import { Summary } from "./register/summary";
 
 /**
  * /requests/{token}: where a registration stands, for an event that reviews
@@ -53,21 +50,6 @@ import { Summary } from "./register/summary";
  * card: the registration is the browser's to read.
  */
 
-/** The request's event, as the summary draws an event. */
-const asEvent = (e) => ({
-  id: e.id,
-  slug: e.slug,
-  name: e.name,
-  starts_at: e.starts_at,
-  ends_at: null,
-  duration_hours: null,
-  is_online: e.is_online,
-  location_name: e.location_name,
-  poster: e.poster,
-  poster_thumb: null,
-  category: null,
-});
-
 const eventLink = (e) => (e?.slug || (e?.id !== null && e?.id !== undefined) ? eventPath(e) : null);
 
 /** Whether the person can still cancel it here: under review, or confirmed with a ticket still to pay for. */
@@ -75,15 +57,9 @@ const cancellable = (r) => r?.status === "pending" || (r?.status === "approved" 
 
 function Skeleton() {
   return (
-    <div className="rg-skel" role="status" aria-label="Loading your registration">
-      <span className="dc-skel rg-skel-title" />
-      <span className="dc-skel rg-skel-lede" />
-      {[0, 1].map((i) => (
-        <span key={i} className="rg-skel-field">
-          <span className="dc-skel rg-skel-label" />
-          <span className="dc-skel rg-skel-input" />
-        </span>
-      ))}
+    <div className="tf-skel" role="status" aria-label="Loading your registration">
+      <span className="dc-skel tf-skel-title" />
+      <span className="dc-skel tf-skel-line" />
     </div>
   );
 }
@@ -91,22 +67,17 @@ function Skeleton() {
 /** A link that is no registration (the API's 404): said kindly, with somewhere to go. */
 function NotFound() {
   return (
-    <div className="rg-closed cl-ended" role="status">
-      <span className="rg-closed-icon" aria-hidden="true">
-        <EpIcon name="ticket" size={26} />
-      </span>
-      <h1 className="rg-h1">This link isn&rsquo;t valid</h1>
-      <p className="rg-closed-text">
+    <div className="tf-flow" role="status">
+      <h1 className="tf-h1">This link isn&rsquo;t valid</h1>
+      <p className="tf-lede">
         We couldn&rsquo;t find a registration at this address. Check that the whole link was copied from your email: each link shows one registration.
       </p>
-      <div className="rg-closed-actions">
-        <Link className="dc-btn" href="/events">
-          Find events
-        </Link>
-        <Link className="dc-btn dc-btn--ghost" href="/me/tickets">
-          My tickets
-        </Link>
-      </div>
+      <Link className="dc-btn dc-btn--accent tf-wide" href="/events">
+        Find events
+      </Link>
+      <Link className="dc-btn dc-btn--ghost tf-wide" href="/me/tickets">
+        My tickets
+      </Link>
     </div>
   );
 }
@@ -115,7 +86,7 @@ function NotFound() {
  * "Cancel my registration", then the question, with the way to keep it.
  * `open`: asked straight away (the email's link), the question brought into view.
  */
-function Withdraw({ token, label, question, open = false, onDone, onChanged }) {
+function Withdraw({ token, label, question, open = false, onDone, onChanged, small = false }) {
   const [asking, setAsking] = useState(open);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
@@ -149,13 +120,13 @@ function Withdraw({ token, label, question, open = false, onDone, onChanged }) {
   };
 
   return (
-    <div className="rq-withdraw">
+    <>
       {asking ? (
-        <div className="wl-leave" role="group" aria-label="Cancel your registration">
+        <div className="cl-leave rq-leave" role="group" aria-label="Cancel your registration">
           <p ref={ask} tabIndex={-1}>
             {question}
           </p>
-          <div className="wl-leave-actions">
+          <div className="cl-leave-actions">
             <button type="button" className="dc-btn dc-btn--sm dc-btn--ghost" onClick={go} disabled={busy}>
               {busy ? (
                 <>
@@ -166,18 +137,18 @@ function Withdraw({ token, label, question, open = false, onDone, onChanged }) {
                 "Yes, cancel it"
               )}
             </button>
-            <button type="button" className="rg-textbtn" onClick={() => setAsking(false)} disabled={busy}>
+            <button type="button" className="dc-btn dc-btn--sm dc-btn--ghost" onClick={() => setAsking(false)} disabled={busy}>
               Keep my registration
             </button>
           </div>
         </div>
       ) : (
-        <button type="button" className="rg-textbtn" onClick={() => setAsking(true)}>
+        <button type="button" className={small ? "dc-btn dc-btn--sm dc-btn--ghost" : "dc-btn dc-btn--ghost tf-wide"} onClick={() => setAsking(true)}>
           {label}
         </button>
       )}
       <PayNote problem={problem} />
-    </div>
+    </>
   );
 }
 
@@ -210,17 +181,19 @@ function Facts({ request, withWhen = true }) {
   );
 }
 
+/** "Fri 18 Dec, 21:04" (Figma W12.6's step line); empty when missing. */
+const stamp = (iso) => (iso ? `${formatDay(iso)}, ${formatTime(iso)}` : "");
+
 /**
- * Figma W12.6: where a registration under review is, as three steps --
- * sent (with when), the club reviewing (now), the decision by email. No
- * decision date: the API has none (D11).
+ * Figma W12.6: where an application is, as three choice cards -- sent (with when), the club reviewing (now; with
+ * the event's `decide_by` when the club gave one, Q34), the decision by email.
  */
-function Steps({ request, club }) {
-  const sent = formatWhen(request.submittedAt);
+function Steps({ request }) {
+  const by = formatDay(request.event.decideBy);
   const steps = [
-    { key: "sent", title: "Registration sent", text: sent ? `${sent} IST` : null, state: "done" },
-    { key: "review", title: `${club} is reviewing`, text: "You'll hear by email", state: "now" },
-    { key: "decision", title: "Decision emailed to you", text: "Confirmed: your ticket comes with it", state: "next" },
+    { key: "sent", title: "Application sent", text: stamp(request.submittedAt) || null, state: "done" },
+    { key: "review", title: "Club is reviewing", text: by ? `Decisions by ${by}` : "You’ll hear by email", state: "now" },
+    { key: "decision", title: "Decision emailed to you", text: "Accepted → ticket attached", state: "next" },
   ];
   return (
     <ol className="rq-steps" aria-label="Where your registration is">
@@ -244,20 +217,19 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
   const club = clubName(e.club);
   const clubMid = clubName(e.club, { start: false });
   const href = eventLink(e);
-  const first = String(request.fullName || "").trim().split(/\s+/)[0];
   const chip = statusWord(request);
   const back = href ? (
-    <Link className="dc-btn dc-btn--ghost" href={href}>
+    <Link className="dc-btn dc-btn--ghost tf-wide" href={href}>
       Back to the event
     </Link>
   ) : null;
   const findMore = (
-    <Link className="dc-btn dc-btn--ghost" href="/events">
+    <Link className="dc-btn dc-btn--ghost tf-wide" href="/events">
       Find other events
     </Link>
   );
   const myTickets = (
-    <Link className="dc-btn" href="/me/tickets">
+    <Link className="dc-btn dc-btn--accent tf-wide" href="/me/tickets">
       My tickets
     </Link>
   );
@@ -267,7 +239,6 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
     if (notice) heading.current?.focus({ preventScroll: true });
   }, [notice, request.status]);
 
-  let icon = "ticket";
   let title;
   let tone = "";
   let body = null;
@@ -276,38 +247,41 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
 
   switch (request.status) {
     case "pending":
-      icon = "mail";
-      title = "Your registration is under review";
-      body = (
-        <p className="rg-closed-text">
-          {first ? `${first}, you’re` : "You’re"} registered for <strong>{e.name}</strong>. {underReviewNote(e.club)} There&rsquo;s nothing else to do.
-        </p>
-      );
-      actions = back;
+      // Figma W12.6: "Your application", "{event} · {club}", the three steps, then "Edit my answers" (when the
+      // club lets answers be changed: `answers_url`) and "Withdraw", side by side.
+      title = "Your application";
+      body = <p className="tf-lede">{[e.name, e.club?.name].filter(Boolean).join(" · ")}</p>;
       after = (
-        <Withdraw
-          token={token}
-          label="Cancel my registration"
-          question={`Cancel your registration? ${club} won't review it any more. You can register again while registration is open.`}
-          open={askToCancel}
-          onDone={onWithdrawn}
-          onChanged={onChanged}
-        />
+        <div className="rq-row">
+          {request.answersUrl ? (
+            <a className="dc-btn dc-btn--sm dc-btn--ghost" href={request.answersUrl}>
+              Edit my answers
+            </a>
+          ) : null}
+          <Withdraw
+            token={token}
+            small
+            label="Withdraw"
+            question={`Cancel your registration? ${club} won't review it any more. You can register again while registration is open.`}
+            open={askToCancel}
+            onDone={onWithdrawn}
+            onChanged={onChanged}
+          />
+        </div>
       );
       break;
     case "approved":
       tone = "good";
-      icon = "check";
       if (request.ticketId) {
         title = "You're in";
         body = (
-          <p className="rg-closed-text">
+          <p className="tf-lede">
             {club} confirmed your registration for <strong>{e.name}</strong>. Your ticket is in your email too.
           </p>
         );
         actions = (
           <>
-            <Link className="dc-btn" href={`/tickets/${encodeURIComponent(request.ticketId)}`}>
+            <Link className="dc-btn dc-btn--accent tf-wide" href={`/tickets/${encodeURIComponent(request.ticketId)}`}>
               View your ticket
             </Link>
             {back}
@@ -318,7 +292,7 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
         const amount = request.pay.amount > 0 ? rupees(request.pay.amount) : null;
         title = "Your registration is confirmed";
         body = (
-          <p className="rg-closed-text">
+          <p className="tf-lede">
             {amount ? `Pay ${amount}` : "Pay"}
             {by ? (
               <>
@@ -330,14 +304,14 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
           </p>
         );
         actions = (
-          <Link className="dc-btn dc-btn--accent" href={`/claim/${encodeURIComponent(request.pay.claimToken)}`}>
+          <Link className="dc-btn dc-btn--accent tf-wide" href={`/claim/${encodeURIComponent(request.pay.claimToken)}`}>
             {amount ? `Pay ${amount}` : "Pay now"}
           </Link>
         );
         after = (
           <Withdraw
             token={token}
-            label="I can't come: cancel my registration"
+            label="I can’t come — cancel my registration"
             question="Cancel your registration? Your ticket will go to someone else, and you can't undo this."
             open={askToCancel}
             onDone={onWithdrawn}
@@ -346,7 +320,7 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
         );
       } else {
         title = "Your registration is confirmed";
-        body = <p className="rg-closed-text">Look in your email for your ticket, or for the link to pay for it.</p>;
+        body = <p className="tf-lede">Look in your email for your ticket, or for the link to pay for it.</p>;
         actions = (
           <>
             {myTickets}
@@ -359,11 +333,11 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
       title = "Your registration wasn't confirmed";
       body = (
         <>
-          <p className="rg-closed-text">
+          <p className="tf-lede">
             Thank you for your interest in <strong>{e.name}</strong>. {club} couldn&rsquo;t confirm your registration this time.
           </p>
           {request.declineNote ? (
-            <p className="rg-closed-text rg-cancel-reason rq-note">
+            <p className="tf-lede rq-note">
               <span>{club} said:</span> {request.declineNote}
             </p>
           ) : null}
@@ -371,7 +345,7 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
       );
       actions = (
         <>
-          <Link className="dc-btn" href="/events">
+          <Link className="dc-btn dc-btn--accent tf-wide" href="/events">
             Find other events
           </Link>
           {back}
@@ -381,14 +355,14 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
     case "withdrawn":
       title = "You cancelled your registration";
       body = (
-        <p className="rg-closed-text">
+        <p className="tf-lede">
           {club} won&rsquo;t review it any more. If you change your mind, you can register again while registration is open.
         </p>
       );
       actions = (
         <>
           {href ? (
-            <Link className="dc-btn" href={eventPath(e, "register")}>
+            <Link className="dc-btn dc-btn--accent tf-wide" href={eventPath(e, "register")}>
               Register again
             </Link>
           ) : null}
@@ -399,7 +373,7 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
     case "lapsed":
       title = "Your registration has expired";
       body = (
-        <p className="rg-closed-text">
+        <p className="tf-lede">
           {club} confirmed your registration for <strong>{e.name}</strong>, but it wasn&rsquo;t paid in time. If registration is still open, you can register
           again.
         </p>
@@ -414,10 +388,9 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
     case "closed":
       if (request.closedReason === "registered_directly") {
         tone = "good";
-        icon = "check";
-        title = "You're registered";
+          title = "You're registered";
         body = (
-          <p className="rg-closed-text">
+          <p className="tf-lede">
             You have a ticket for <strong>{e.name}</strong> already.
           </p>
         );
@@ -432,11 +405,11 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
       title = "This registration is closed";
       body =
         request.closedReason === "event_cancelled" ? (
-          <p className="rg-closed-text">
+          <p className="tf-lede">
             <strong>{e.name}</strong> was cancelled. We&rsquo;ve emailed you about it.
           </p>
         ) : (
-          <p className="rg-closed-text">
+          <p className="tf-lede">
             <strong>{e.name}</strong> ended before {clubMid} could confirm your registration.
           </p>
         );
@@ -450,31 +423,28 @@ function Status({ request, token, askToCancel = false, onWithdrawn, onChanged, n
       break;
     default:
       title = "Your registration";
-      body = <p className="rg-closed-text">Check your email for the latest from {clubMid} about your registration.</p>;
+      body = <p className="tf-lede">Check your email for the latest from {clubMid} about your registration.</p>;
       actions = back;
   }
 
   return (
-    <div className={`rg-closed rq-status${tone ? ` is-${tone}` : ""}`}>
-      <span className="rg-closed-icon" aria-hidden="true">
-        {icon === "ticket" ? <EpIcon name="ticket" size={26} /> : <Icon name={icon} size={26} />}
-      </span>
+    <div className={`tf-flow rq-status${tone ? ` is-${tone}` : ""}`}>
       {notice ? (
         <p className="rq-notice" role="status">
           {notice}
         </p>
       ) : null}
-      {chip ? <p className={`rq-chip${request.status === "approved" ? " is-good" : ""}`}>{chip}</p> : null}
-      <h1 className="rg-h1" ref={heading} tabIndex={-1}>
+      {chip && request.status !== "pending" ? <p className={`tk-pill rq-chip${request.status === "approved" ? " is-good" : ""}`}>{chip}</p> : null}
+      <h1 className="tf-h1" ref={heading} tabIndex={-1}>
         {title}
       </h1>
       {body}
       {request.answersNeeded && (request.status === "pending" || request.status === "approved") ? (
         <AnswersNeededNote needed={request.answersNeeded} what={request.ticketId ? "ticket" : "registration"} className="rq-answers" />
       ) : null}
-      {request.status === "pending" ? <Steps request={request} club={request.event.club?.name || "The club"} /> : null}
-      <Facts request={request} withWhen={request.status !== "pending"} />
-      {actions ? <div className="rg-closed-actions">{actions}</div> : null}
+      {request.status === "pending" ? <Steps request={request} /> : null}
+      {request.status !== "pending" ? <Facts request={request} /> : null}
+      {actions}
       {after}
     </div>
   );
@@ -559,30 +529,28 @@ export default function RequestStatus({ token, askToCancel = false }) {
     );
   else
     body = (
-      <div className="rg-layout">
-        <Summary
-          event={asEvent(load.request.event)}
-          club={load.request.event.club}
-          place={Boolean(load.request.event.location_name || load.request.event.is_online)}
-        />
-        <div className="rg-main">
-          <Status
-            request={load.request}
-            token={token}
-            askToCancel={asks && cancellable(load.request)}
-            onWithdrawn={withdrawn}
-            onChanged={changed}
-            notice={notice}
-          />
-        </div>
-      </div>
+      <Status
+        request={load.request}
+        token={token}
+        askToCancel={asks && cancellable(load.request)}
+        onWithdrawn={withdrawn}
+        onChanged={changed}
+        notice={notice}
+      />
     );
 
   return (
     <SitePage>
-      <div className="dc-wrap rg rq" data-dark="">
-        <Crumbs trail={[["My tickets", "/me/tickets"], ["Application"]]} />
-        {body}
+      <div className="dc-wrap tk tf rq" data-dark="">
+        <nav className="tk-crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li>
+              <Link href="/me/tickets">My tickets</Link>
+            </li>
+            <li aria-current="page">Application</li>
+          </ol>
+        </nav>
+        <div className="tf-flow">{body}</div>
       </div>
     </SitePage>
   );

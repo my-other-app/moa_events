@@ -1006,3 +1006,94 @@ a.tk-row:hover {
   color: #e3b86a;
 }
 
+/* ---------- W12.6 · Your application (Figma 345:58059…; components/request.jsx) ---------- */
+/* The W12.3 column: crumb, title, "{event} · {club}", three choice cards, then Edit my answers / Withdraw (Button/S). */
+.rq .rq-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Figma "App Choice Card": 1px line (2px lime on the current step, inside and counted), 14 in, a 18px radio, 12 apart. */
+.rq .rq-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--dc-line);
+  border-radius: 12px;
+  background: var(--dc-bg);
+}
+.rq .rq-step.is-now {
+  border: 2px solid #c5cf3a;
+  background: #fdffd6;
+}
+.rq .rq-step-dot {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px #878e99;
+}
+.rq .rq-step.is-now .rq-step-dot {
+  background: #f9ffa1;
+  box-shadow: inset 0 0 0 5px #c5cf3a;
+}
+.rq .rq-step-words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.rq .rq-step-title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--dc-ink);
+}
+.rq .rq-step-text {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dc-text);
+}
+.rq .rq-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Figma's Button/S labels set ~1.7px wider than Chrome's Bebas: 15 in (not 14) keeps both buttons' edges on the frame's. */
+.rq .rq-row > .dc-btn--sm {
+  padding-left: 15px;
+  padding-right: 15px;
+}
+.rq .rq-row .rq-leave {
+  flex: 1 1 100%;
+}
+.rq .rq-leave p:focus {
+  outline: none;
+}
+.rq .rq-chip {
+  align-self: flex-start;
+  height: auto;
+  min-height: 26px;
+  text-transform: none;
+}
+.rq .rq-chip:not(.is-good) {
+  background: var(--dc-sunken);
+}
+.rq .rq-notice {
+  margin: 0;
+}
+:root[data-theme="dark"] .rq .rq-step.is-now {
+  border-color: #6d7236;
+  background: #262a1b;
+}
+:root[data-theme="dark"] .rq .rq-step-dot {
+  box-shadow: inset 0 0 0 1.5px #565d65;
+}
+:root[data-theme="dark"] .rq .rq-step.is-now .rq-step-dot {
+  box-shadow: inset 0 0 0 5px #6d7236;
+}
+

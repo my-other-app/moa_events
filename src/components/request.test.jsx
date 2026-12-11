@@ -77,50 +77,50 @@ afterAll(() => {
 });
 
 describe("a registration under review", () => {
-  it("first paints a loading card, then says it's under review, with what was registered", async () => {
+  it("first paints a loading card, then shows the application as Figma W12.6 draws it", async () => {
     let answer;
     requestsApi.byToken.mockReturnValue(new Promise((r) => (answer = r)));
     show();
     expect(screen.getByRole("status", { name: "Loading your registration" })).toBeInTheDocument();
     await act(async () => answer(request()));
-    expect(await heading("Your registration is under review")).toBeInTheDocument();
-    expect(chip()).toHaveTextContent("Under review");
+    expect(await heading("Your application")).toBeInTheDocument();
+    expect(chip()).toBeNull();
     expect(requestsApi.byToken).toHaveBeenCalledWith(TOKEN);
-    expect(screen.getByText(/registered for/)).toHaveTextContent(
-      "Asha, you’re registered for Hack Night 04. Circuit Society reviews every registration. If yours is confirmed, your ticket will come by email. There’s nothing else to do.",
-    );
-    expect(screen.getByText("Student")).toBeInTheDocument();
-    // When it was sent is the first of the three steps (Figma W12.6), the club reviewing it the current one.
-    expect(screen.getByRole("list", { name: "Where your registration is" })).toHaveTextContent("Registration sent");
-    expect(screen.getByText("Circuit Society is reviewing").closest("li")).toHaveAttribute("aria-current", "step");
-    expect(screen.queryByText("Sent")).toBeNull();
-    expect(screen.getByText("Mon 26 Oct · 10:15 IST")).toBeInTheDocument();
-    expect(link("Back to the event")).toHaveAttribute("href", "/events/hack-night-04");
-    // The event beside it.
-    expect(screen.getByRole("complementary", { name: "Your registration" })).toHaveTextContent("by Circuit Society");
-    // Nothing is asked until the person asks.
+    expect(screen.getByText("Hack Night 04 · Circuit Society")).toBeInTheDocument();
+    // Sent (with when), the club reviewing it (now), the decision by email.
+    const steps = screen.getByRole("list", { name: "Where your registration is" });
+    expect(steps).toHaveTextContent("Application sent");
+    expect(screen.getByText("Mon 26 Oct, 10:15")).toBeInTheDocument();
+    expect(screen.getByText("Club is reviewing").closest("li")).toHaveAttribute("aria-current", "step");
+    expect(screen.getByText("You’ll hear by email")).toBeInTheDocument();
+    expect(steps).toHaveTextContent("Accepted → ticket attached");
+    // No way to change answers unless the API gives one; nothing is asked until the person asks.
+    expect(screen.queryByRole("link", { name: "Edit my answers" })).toBeNull();
     expect(asking()).toBeNull();
   });
 
-  it("without a first name: you're registered", async () => {
-    requestsApi.byToken.mockResolvedValue(request({ full_name: "" }));
+  it("the club's decision date and the answers link, when the API sends them", async () => {
+    requestsApi.byToken.mockResolvedValue(
+      request({ answers_url: "https://myotherapp.in/answers/123/edit?k=abc", event: { ...RAW.event, decide_by: "2027-01-25T18:00:00+05:30" } }),
+    );
     show();
-    await heading("Your registration is under review");
-    expect(screen.getByText(/registered for/)).toHaveTextContent(/^You’re registered for Hack Night 04\./);
+    await heading("Your application");
+    expect(screen.getByText("Decisions by Mon 25 Jan")).toBeInTheDocument();
+    expect(link("Edit my answers")).toHaveAttribute("href", "/answers/123/edit?k=abc");
   });
 
   it("is cancelled only after asking, then says so", async () => {
     requestsApi.byToken.mockResolvedValue(request());
     requestsApi.withdraw.mockResolvedValue(request({ status: "withdrawn" }));
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel my registration" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw" }));
     expect(requestsApi.withdraw).not.toHaveBeenCalled();
     const ask = asking();
     expect(ask).toHaveTextContent("Cancel your registration? Circuit Society won't review it any more. You can register again while registration is open.");
     // Keeping it puts things back as they were.
     fireEvent.click(within(ask).getByRole("button", { name: "Keep my registration" }));
     expect(asking()).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel my registration" }));
+    fireEvent.click(screen.getByRole("button", { name: "Withdraw" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
     expect(await heading("You cancelled your registration")).toBeInTheDocument();
     expect(requestsApi.withdraw).toHaveBeenCalledWith(TOKEN);
@@ -133,7 +133,7 @@ describe("a registration under review", () => {
     requestsApi.byToken.mockResolvedValue(request());
     requestsApi.withdraw.mockReturnValue(new Promise(() => {}));
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel my registration" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
     expect(await screen.findByRole("button", { name: /Cancelling…/ })).toBeDisabled();
   });
@@ -142,7 +142,7 @@ describe("a registration under review", () => {
     requestsApi.byToken.mockResolvedValueOnce(request()).mockResolvedValueOnce(request({ status: "approved", ticket_id: "MOA7Q4K2X" }));
     requestsApi.withdraw.mockRejectedValue(apiFailure({ response: { status: 409, data: { error_code: "REQUEST_NOT_PENDING" } } }));
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel my registration" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
     expect(await heading("You're in")).toBeInTheDocument();
     expect(screen.getByText("Your registration changed meanwhile, so it wasn't cancelled. Here's where it stands now.")).toBeInTheDocument();
@@ -160,7 +160,7 @@ describe("a registration under review", () => {
       }),
     );
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel my registration" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
     expect(await heading("Your registration wasn't confirmed")).toBeInTheDocument();
     expect(screen.getByText("Your registration changed meanwhile, so it wasn't cancelled. Here's where it stands now.")).toBeInTheDocument();
@@ -171,19 +171,22 @@ describe("a registration under review", () => {
     requestsApi.byToken.mockResolvedValue(request());
     requestsApi.withdraw.mockRejectedValue(apiFailure(new Error("Network Error")));
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel my registration" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("We couldn't cancel your registration");
     expect(alert).toHaveTextContent("Check your connection and try again.");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your registration is under review");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your application");
   });
 
   it("names the club as the club when the API doesn't name it", async () => {
     requestsApi.byToken.mockResolvedValue(request({ event: { id: 9, slug: "x", name: "Night", club: null } }));
     show();
-    await heading("Your registration is under review");
-    expect(screen.getByText(/registered for/)).toHaveTextContent("The club reviews every registration.");
+    await heading("Your application");
+    expect(screen.getByText("Night")).toBeInTheDocument();
+    expect(asking()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Withdraw" }));
+    expect(asking()).toHaveTextContent("Cancel your registration? The club won't review it any more.");
   });
 });
 
@@ -196,7 +199,7 @@ describe("the email's cancel link (?withdraw=1)", () => {
     // Nothing to ask about while it loads.
     expect(asking()).toBeNull();
     await act(async () => answer(request()));
-    await heading("Your registration is under review");
+    await heading("Your application");
     const ask = asking();
     expect(ask).toHaveTextContent("Cancel your registration? Circuit Society won't review it any more.");
     expect(requestsApi.withdraw).not.toHaveBeenCalled();
@@ -210,10 +213,10 @@ describe("the email's cancel link (?withdraw=1)", () => {
   it("keeping it closes the question, and the registration stays as it was", async () => {
     requestsApi.byToken.mockResolvedValue(request());
     show({ askToCancel: true });
-    await heading("Your registration is under review");
+    await heading("Your application");
     fireEvent.click(within(asking()).getByRole("button", { name: "Keep my registration" }));
     expect(asking()).toBeNull();
-    expect(screen.getByRole("button", { name: "Cancel my registration" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Withdraw" })).toBeInTheDocument();
     expect(requestsApi.withdraw).not.toHaveBeenCalled();
   });
 
@@ -248,7 +251,7 @@ describe("the email's cancel link (?withdraw=1)", () => {
     requestsApi.byToken.mockRejectedValueOnce(apiFailure(new Error("Network Error"))).mockResolvedValueOnce(request());
     show({ askToCancel: true });
     fireEvent.click(await screen.findByRole("button", { name: /Try again/ }));
-    await heading("Your registration is under review");
+    await heading("Your application");
     expect(asking()).not.toBeNull();
   });
 });
@@ -279,7 +282,7 @@ describe("a registration the club confirmed", () => {
     requestsApi.byToken.mockResolvedValue(request({ status: "approved", pay: { amount: 199, pay_by: null, claim_token: CLAIM } }));
     requestsApi.withdraw.mockResolvedValue(request({ status: "withdrawn" }));
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "I can't come: cancel my registration" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I can’t come — cancel my registration" }));
     expect(asking()).toHaveTextContent("Cancel your registration? Your ticket will go to someone else, and you can't undo this.");
     fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
     expect(await heading("You cancelled your registration")).toBeInTheDocument();
@@ -399,26 +402,13 @@ describe("a link that isn't one, and a page that didn't load", () => {
     expect(await screen.findByRole("heading", { name: "Your registration didn't load" })).toBeInTheDocument();
     expect(screen.getByText(/read this registration/)).toHaveTextContent("We couldn't reach MyOtherApp to read this registration. Check your connection and try again.");
     fireEvent.click(screen.getByRole("button", { name: /Try again/ }));
-    expect(await heading("Your registration is under review")).toBeInTheDocument();
+    expect(await heading("Your application")).toBeInTheDocument();
   });
 
   it("too many tries says to wait", async () => {
     requestsApi.byToken.mockRejectedValue(apiFailure({ response: { status: 429, data: {}, headers: {} } }));
     show();
     expect(await screen.findByText("Too many tries in a row. Wait a minute, then try again.")).toBeInTheDocument();
-  });
-});
-
-describe("the event beside the registration", () => {
-  it("says nothing of a venue the registration doesn't carry, and names it when it does", async () => {
-    requestsApi.byToken.mockResolvedValue(request());
-    const first = show();
-    const aside = await screen.findByRole("complementary", { name: "Your registration" });
-    expect(aside).not.toHaveTextContent("Venue to be announced");
-    first.unmount();
-    requestsApi.byToken.mockResolvedValue(request({ event: { id: 123, slug: "hack-night-04", name: "Hack Night 04", event_datetime: "2026-11-08T18:00:00+05:30", location_name: "Lab 3B, COEP" } }));
-    show();
-    expect(await screen.findByRole("complementary", { name: "Your registration" })).toHaveTextContent("Lab 3B, COEP");
   });
 });
 
@@ -434,7 +424,7 @@ describe("details the club asked for", () => {
   it("under review: noted, with the way to add them, and the registration stays as it is", async () => {
     requestsApi.byToken.mockResolvedValue(request({ answers_needed: needed }));
     show();
-    await heading("Your registration is under review");
+    await heading("Your application");
     const note = screen.getByText(/2 details needed/).closest(".cx-note");
     expect(note).toHaveTextContent("2 details needed · Add them");
     expect(note).toHaveTextContent("Your registration stays as it is.");
@@ -456,7 +446,7 @@ describe("details the club asked for", () => {
     first.unmount();
     requestsApi.byToken.mockResolvedValue(request());
     show();
-    await heading("Your registration is under review");
+    await heading("Your application");
     expect(screen.queryByText(/details needed/)).toBeNull();
   });
 });

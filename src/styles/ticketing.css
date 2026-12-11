@@ -588,27 +588,6 @@
   font-weight: 700;
   color: var(--dc-link);
 }
-.rq-status.is-good .rg-closed-icon {
-  background: var(--dc-slate);
-  color: var(--dc-accent);
-}
-/* The status chip above the title: "Under review", "Confirmed", "Not confirmed"... */
-.rq-chip {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  margin: 0 0 10px;
-  padding: 3px 10px;
-  border-radius: 14px;
-  background: var(--dc-sunken);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--dc-ink);
-}
-.rq-chip.is-good {
-  background: var(--dc-accent);
-}
 .rq-notice {
   margin-bottom: 14px;
   padding: 10px 12px;
@@ -623,22 +602,6 @@
   border-radius: 0 10px 10px 0;
   background: var(--dc-sunken);
 }
-.rq-withdraw {
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--dc-line);
-}
-.rq-withdraw .wl-leave {
-  width: 100%;
-}
-/* Opened by the email's cancel link: the question holds the focus (read out), with no ring around plain text. */
-.rq-withdraw .wl-leave p:focus {
-  outline: none;
-}
-
 /* My tickets: registrations under review. */
 .me-request .me-ticket-number.me-request-state {
   font-family: var(--dc-display);

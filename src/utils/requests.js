@@ -1,3 +1,4 @@
+import { siteHref } from "@/lib/href";
 import { parseAnswersNeeded } from "./answers";
 import { formatWhen } from "./format";
 import { rupees } from "./register";
@@ -87,6 +88,8 @@ export function parseRequest(d) {
       is_online: ev.is_online === true,
       poster: ev.poster || null,
       club: club && str(club.name) ? { name: str(club.name), slug: str(club.slug) } : null,
+      // Q34: when the club says applicants hear back (W12.6 "Decisions by Mon 25 Jan"); optional.
+      decideBy: iso(ev.decide_by) || iso(o.decide_by),
     },
     ticketType: tt && str(tt.name) ? { id: idOf(tt.id), name: str(tt.name) } : null,
     fullName: str(o.full_name) || "",
@@ -96,6 +99,8 @@ export function parseRequest(d) {
     closedReason: o.status === "closed" && CLOSED_REASONS.has(o.closed_reason) ? o.closed_reason : null,
     ticketId: ticket,
     pay: claimToken ? { amount: Math.max(0, num(pay.amount) ?? 0), payBy: iso(pay.pay_by), claimToken, claimUrl: str(pay.claim_url) } : null,
+    // Where the applicant changes their answers while it is under review (backend ask, W12.6 "Edit my answers"); optional.
+    answersUrl: o.status === "pending" ? siteHref(o.answers_url) : null,
     ...(needed ? { answersNeeded: needed } : {}),
   };
 }

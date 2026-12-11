@@ -7,7 +7,7 @@ import { EventView } from "@/components/discover/eventpage";
 import { civicTechHackathon, introToRust, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
-import RegisterPreview, { CancelPreview, ClaimPreview, TicketPreview, TransferPreview } from "./registerPreview";
+import RegisterPreview, { CancelPreview, ClaimPreview, RequestPreview, TicketPreview, TransferPreview } from "./registerPreview";
 import { registerClub, registerEvent } from "@/server/eventscoped";
 
 /** name → the page it renders (dev only; see app/dev-preview). */
@@ -67,6 +67,8 @@ export const PREVIEWS = {
   "w12-2": () => <CancelPreview ticketid="GH-0412" />,
   // W12.5 Claim a waitlist spot (345:57716…): Meera's free spot at the Gemini hackathon, held 11 h 42 min (api-stubs "w12-5").
   "w12-5": () => <ClaimPreview token="PxClaimToken0123456789abcdefghij" />,
+  // W12.6 Request status (345:58059…): an application under review at the civic tech hackathon (api-stubs "w12-6").
+  "w12-6": () => <RequestPreview token="PxRequestToken0123456789abcdefgh" />,
   // W12.3 Transfer (345:56872…): the form, the email field focused (e2e/tools/capture.mjs).
   "w12-3": () => <TransferPreview ticketid="GH-0412" />,
   "w10-01": eventPage(geminiHackathon()),

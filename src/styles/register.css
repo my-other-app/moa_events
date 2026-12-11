@@ -2338,67 +2338,6 @@
   padding-top: 24px;
 }
 
-/* ---------- W12.6 · a registration under review, as three steps (request.jsx Steps) ---------- */
-.rq-steps {
-  display: grid;
-  gap: 12px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.rq-step {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 14px 16px;
-  border: 1px solid var(--dc-line);
-  border-radius: 12px;
-  background: var(--dc-bg);
-}
-.rq-step.is-now {
-  border: 2px solid #c5cf3a;
-  background: #fdffd6;
-}
-.rq-step-dot {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  border: 1.5px solid var(--dc-muted);
-  border-radius: 999px;
-}
-.rq-step.is-done .rq-step-dot {
-  border-color: var(--dc-link-text);
-  background: var(--dc-link-text);
-  box-shadow: inset 0 0 0 3px var(--dc-bg);
-}
-.rq-step.is-now .rq-step-dot {
-  border-color: #a3ad22;
-  box-shadow: inset 0 0 0 3px #fdffd6;
-  background: #a3ad22;
-}
-.rq-step-words {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.rq-step-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--dc-ink);
-}
-.rq-step-text {
-  font-size: 12px;
-  color: var(--dc-text);
-}
-:root[data-theme="dark"] .rq-step.is-now {
-  border-color: #6d7236;
-  background: #23260f;
-}
-:root[data-theme="dark"] .rq-step.is-now .rq-step-dot {
-  box-shadow: inset 0 0 0 3px #23260f;
-}
-
 /* ---------- dark: the surfaces above that are drawn white or pale ---------- */
 
 /* Rows, marks, steppers and blocks take the page's surface. */
