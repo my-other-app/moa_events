@@ -76,7 +76,7 @@ describe("the home page", () => {
     expect(within(screen.getByRole("heading", { name: "From the clubs" }).closest("section")).getByRole("link", { name: "Club 5" })).toHaveAttribute("href", "/clubs/club-5");
     // Near you: placed by nothing here, so nothing shows once the answer is in.
     await waitFor(() => expect(nearFetch).toHaveBeenCalledWith("/api/near", expect.anything()));
-    expect(screen.queryByRole("heading", { name: /Happening near/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /Coming up near/ })).toBeNull();
     expect(screen.queryByText(/km away/)).toBeNull();
   });
 
@@ -89,10 +89,10 @@ describe("the home page", () => {
     show();
     // The week across India holds the place while it is asked; the same section then turns local.
     expect(screen.getByRole("heading", { name: "Happening this week" })).toBeInTheDocument();
-    expect(await screen.findByRole("heading", { name: "Happening near Pune" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Coming up near Pune" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Happening this week" })).toBeNull();
-    expect(screen.getByText("This week near you")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See all: Happening near Pune" })).toHaveAttribute("href", "/events?sort=distance&near=18.52%2C73.86");
+    expect(screen.getByText("Near you")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See all: Coming up near Pune" })).toHaveAttribute("href", "/events?sort=distance&near=18.52%2C73.86");
     expect(screen.getByText("· 2.5 km away")).toBeInTheDocument();
     const clubs = screen.getByRole("heading", { name: "Clubs near Pune" }).closest("section");
     expect(within(clubs).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Club 7", "Club 5"]);
@@ -139,14 +139,14 @@ describe("the home page", () => {
     show();
     await waitFor(() => expect(document.querySelector(".dc-hero2-where .dc-where-label")).toHaveTextContent("Pune"));
     expect(screen.getByRole("heading", { name: "Popular clubs" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /Happening near/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /Coming up near/ })).toBeNull();
   });
 
   it("asks with the place kept in this browser, and again when a place is shared", async () => {
     localStorage.setItem("moa.where", JSON.stringify({ lat: 18.52, lng: 73.86 }));
     answers = (url) => (url.includes("lat=") ? { where: { lat: 18.52, lng: 73.86, source: "browser" }, near: [event(1, { starts_at: soon() })], clubs: [] } : NOWHERE);
     show();
-    expect(await screen.findByRole("heading", { name: "Happening near you" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Coming up near you" })).toBeInTheDocument();
     expect(nearFetch).toHaveBeenCalledTimes(1);
     expect(nearFetch).toHaveBeenCalledWith("/api/near?lat=18.52&lng=73.86", expect.anything());
 
@@ -181,7 +181,7 @@ describe("the home page", () => {
     answers = new TypeError("offline");
     show();
     await waitFor(() => expect(nearFetch).toHaveBeenCalled());
-    expect(screen.queryByRole("heading", { name: /Happening near/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /Coming up near/ })).toBeNull();
     expect(screen.getByRole("heading", { name: "Popular clubs" })).toBeInTheDocument();
   });
 
@@ -208,7 +208,7 @@ describe("the home page", () => {
     const { html, problems, unmount } = await hydrate(element, { inBrowser: () => localStorage.setItem("moa.where", JSON.stringify({ lat: 18.52, lng: 73.86 })) });
     // On the server: the week across India (near you replaces it in the browser, in the same place).
     expect(html).toContain("Happening this week");
-    expect(html).not.toMatch(/Happening near/);
+    expect(html).not.toMatch(/Coming up near/);
     expect(problems.filter((p) => /hydrat|did not match|mismatch/i.test(p))).toEqual([]);
     // In the browser, once hydrated: one question, with the kept place.
     await waitFor(() => expect(nearFetch).toHaveBeenCalledTimes(1));

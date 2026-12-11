@@ -1,6 +1,7 @@
 import { Link } from "@/lib/router";
 import { isEmptyHome } from "@/api/parse";
-import { EmptyState, Section, StoreButtons } from "./bits";
+import { EmptyState, Section } from "./bits";
+import { OfficialBadges } from "./stores";
 import { EventRail } from "./eventcard";
 import { ThreadCard } from "./threadcard";
 import { HomeHero } from "./hero";
@@ -17,7 +18,7 @@ function AppBand() {
           </h2>
           <p>Follow clubs, get your ticket in a tap, vote in polls and hear about events before they fill up — all in the MyOtherApp app.</p>
         </div>
-        <StoreButtons tone="light" glyph="download" />
+        <OfficialBadges />
       </div>
     </section>
   );

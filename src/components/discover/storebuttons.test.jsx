@@ -20,6 +20,14 @@ afterEach(() => {
 });
 
 describe("the store badges", () => {
+  it("the app band's official badges (Q40): the stores' own artwork, each a link with the store's words", async () => {
+    vi.resetModules();
+    const { OfficialBadges } = await import("./stores.jsx");
+    render(<OfficialBadges appStoreUrl="https://apps.apple.com/in/app/x/id1" playStoreUrl="https://play.google.com/store/apps/details?id=x" />);
+    expect(screen.getByRole("link", { name: "Get it on Google Play" })).toHaveAttribute("href", "https://play.google.com/store/apps/details?id=x");
+    expect(screen.getByRole("img", { name: "Download on the App Store" })).toHaveAttribute("src", "/brand/stores/app-store-badge.svg");
+  });
+
   it("link to both stores once the App Store address is set", async () => {
     vi.stubEnv("NEXT_PUBLIC_APP_STORE_URL", "https://apps.apple.com/in/app/myotherapp/id6700000000");
     const { StoreButtons } = await load();

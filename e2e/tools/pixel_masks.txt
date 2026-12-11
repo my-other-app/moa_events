@@ -168,3 +168,7 @@ W12.5-834 both 0,584,834,1389 # Q6 (owner 8 Dec): Figma slip — the tablet foot
 W12.5-390 dark 0,1550,390,1551 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1550.6)
 W12.6-834 both 0,618,834,1423 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
 W12.6-390 dark 0,1539,390,1540 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1539.6)
+W1.1-1440 both 120,765,620,854 # Q38 (owner 11 Dec): "Near you · Coming up near {city} · Free and paid events coming up near you" — the row is topped up past this week, so Figma's "next 7 days" words were not true
+W1.1-834 both 48,606,460,689 # Q38 (owner 11 Dec): "Coming up near {city}" and its honest eyebrow and line
+W1.1-390 both 20,619,370,732 # Q38 (owner 11 Dec): "Coming up near {city}" and its honest eyebrow and line
+W1.1-1440 both 900,4190,1320,4290 # Q40 (owner 11 Dec): the stores' official badges on the app band in place of Figma's download-arrow buttons (Figma's own note asks for them); 834/390 already inside the Q6 band masks

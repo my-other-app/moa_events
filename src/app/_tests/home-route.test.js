@@ -55,7 +55,7 @@ describe("/", () => {
     const out = html(await route.default());
     for (const words of ["Find your people.", "This week", "Event 1", "Online events", "Popular", "Most Followed", "From the clubs", "Kits are in!", "Tech", "34"]) expect(out).toContain(words);
     // Near you is the browser's: the server sends the week across India in its place.
-    expect(out).not.toMatch(/Happening near/);
+    expect(out).not.toMatch(/Coming up near/);
     expect(out).not.toContain("Event 9");
     expect(out).not.toContain("Ashburn");
     expect(out).not.toMatch(/km away/);

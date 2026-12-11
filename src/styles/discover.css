@@ -3913,3 +3913,23 @@ a.ev-pager-n:hover {
     top: 1px;
   }
 }
+
+/* Q40: the stores' own badges on the app band, 52 tall, 12 apart. */
+.dc-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dc-badge {
+  display: inline-flex;
+  border-radius: 8px;
+}
+.dc-badge img {
+  display: block;
+  width: auto;
+  height: 52px;
+}
+.dc-badge:focus-visible {
+  outline: 2px solid var(--dc-accent);
+  outline-offset: 3px;
+}

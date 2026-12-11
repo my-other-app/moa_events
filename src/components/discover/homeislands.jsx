@@ -89,7 +89,7 @@ export function nearThisWeek(events, now) {
 
 /**
  * "This week" (Figma W1.1): once the visitor is placed and something near them starts in the next
- * seven days, "This week near you · Happening near Thiruvananthapuram" (a short week is topped up to a
+ * seven days, "Near you · Coming up near Thiruvananthapuram" (Q38, owner 11 Dec; a short week is topped up to a
  * row with the next ones near, as the frame's Sat 9 Jan card); until then (and when nothing near is on
  * this week), the server's week across India. One section either way, so nothing jumps.
  */
@@ -99,7 +99,7 @@ export function ThisWeek({ events }) {
   if (local.length) {
     const city = near.where.city;
     return (
-      <Section id="this-week" className="hm-band hm-band--subtle" eyebrow="This week near you" title={`Happening near ${city || "you"}`} sub="Free and paid events in the next 7 days" seeAll={`/events?sort=distance&near=${encodeURIComponent(nearParam(near.where))}`} seeAllLabel="See all events">
+      <Section id="this-week" className="hm-band hm-band--subtle" eyebrow="Near you" title={`Coming up near ${city || "you"}`} sub="Free and paid events coming up near you" seeAll={`/events?sort=distance&near=${encodeURIComponent(nearParam(near.where))}`} seeAllLabel="See all events">
         <EventRail events={local} limit={RAIL} />
       </Section>
     );

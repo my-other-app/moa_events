@@ -65,3 +65,23 @@ export function StoreButtons({ tone = "dark", size = "md", glyph = "store", appS
     </div>
   );
 }
+
+/**
+ * The stores' own badges (Q40, owner 11 Dec: Figma's note asks for them on the app band): Apple's
+ * "Download on the App Store" (its SVG, unchanged) and Google's "Get it on Google Play" (its PNG, the clear
+ * space around it trimmed), each 52 tall. The footer keeps Figma's download-arrow buttons (Q20).
+ */
+export function OfficialBadges({ appStoreUrl = APP_STORE_URL, playStoreUrl = PLAY_STORE_URL }) {
+  return (
+    <div className="dc-stores dc-badges">
+      <a className="dc-badge" href={playStoreUrl} target="_blank" rel="noopener noreferrer">
+        <img src="/brand/stores/google-play-badge.png" width={175} height={52} alt="Get it on Google Play" />
+      </a>
+      {appStoreUrl ? (
+        <a className="dc-badge" href={appStoreUrl} target="_blank" rel="noopener noreferrer">
+          <img src="/brand/stores/app-store-badge.svg" width={156} height={52} alt="Download on the App Store" />
+        </a>
+      ) : null}
+    </div>
+  );
+}
