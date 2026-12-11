@@ -46,7 +46,7 @@ import { Summary } from "./register/summary";
  */
 
 /** The page's event, as the summary card draws an event. */
-const asEvent = (e) => ({
+export const asEvent = (e) => ({
   id: e.id,
   slug: e.slug,
   name: e.name,
@@ -73,7 +73,7 @@ const focusField = (key) => {
   el.focus({ preventScroll: true });
 };
 
-function Skeleton() {
+export function Skeleton() {
   return (
     <div className="rg-skel" role="status" aria-label="Loading your details">
       <span className="dc-skel rg-skel-title" />
@@ -89,7 +89,7 @@ function Skeleton() {
 }
 
 /** A panel: an icon, a title, what it means, and where to go. */
-function Panel({ icon = "ticket", tone = "", title, children, actions, heading }) {
+export function Panel({ icon = "ticket", tone = "", title, children, actions, heading }) {
   return (
     <div className={`rg-closed an-panel${tone ? ` is-${tone}` : ""}`} role="status">
       <span className="rg-closed-icon" aria-hidden="true">
@@ -105,7 +105,7 @@ function Panel({ icon = "ticket", tone = "", title, children, actions, heading }
 }
 
 /** A link that is no link of ours, or not this browser's (404, or 401/403 without a key). */
-function InvalidLink() {
+export function InvalidLink() {
   return (
     <Panel
       title="This link doesn’t work"
@@ -129,7 +129,7 @@ function InvalidLink() {
 }
 
 /** The way to the ticket (a confirmed registration) or the registration (one under review), and back to the event. */
-function Onward({ page, primary = true }) {
+export function Onward({ page, primary = true }) {
   const back = eventLink(page.event);
   const own =
     page.person.kind === "request"
@@ -239,7 +239,7 @@ function Saved({ page }) {
 }
 
 /** A refusal that isn't about one answer: said above the button. */
-function Problem({ problem }) {
+export function Problem({ problem }) {
   if (!problem) return null;
   return (
     <div className={`rg-problem${problem.tone ? ` rg-problem--${problem.tone}` : ""}`} role="alert">

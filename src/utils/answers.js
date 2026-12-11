@@ -287,3 +287,43 @@ export function describeAnswersError(error, keys = []) {
   if (f.status >= 500) return { kind: "server", message: "Something broke on our side. Wait a moment and try again." };
   return { kind: "message", message: f.message || "That didn't save. Try again in a moment." };
 }
+
+/* ---------- a registration under review: its answers (backend BATCH23) ---------- */
+
+/** Why a request's answers can't be changed (409 REQUEST_NOT_EDITABLE's errors.reason, or the read's `reason`), in words. */
+export const REQUEST_ANSWER_REASONS = {
+  not_pending: "This registration isn’t under review any more, so its answers can’t be changed.",
+  decided: "The organisers have already decided on this registration, so its answers can’t be changed.",
+  no_questions: "This event doesn’t ask any questions, so there’s nothing to change.",
+  event_closed: "Registration for this event has closed, so the answers can’t be changed any more.",
+};
+
+/**
+ * GET|PUT /registration-requests/{token}/answers: `{request_id, status, editable, reason, event, questions,
+ * answers, status_url}`, read as the answers page's own shape (parseAnswersPage) with every question asked: the
+ * applicant may change any answer while the club hasn't decided. Null when it isn't one.
+ */
+export function parseRequestAnswers(d) {
+  const o = obj(d);
+  if (!o) return null;
+  const base = parseAnswersPage({ ...o, asked: [], status: "done" });
+  const reason = typeof o.reason === "string" && REQUEST_ANSWER_REASONS[o.reason] ? o.reason : null;
+  const editable = o.editable === true && base.questions.length > 0;
+  return {
+    ...base,
+    status: editable ? "open" : "closed",
+    asked: base.questions.map((q) => q.key),
+    reason: editable ? null : reason || (base.questions.length ? "not_pending" : "no_questions"),
+    person: { firstName: null, kind: "request" },
+    requestHref: siteHref(o.status_url),
+  };
+}
+
+/** A refusal while saving a request's answers: describeAnswersError's, with 409 REQUEST_NOT_EDITABLE's reason. */
+export function describeRequestAnswersError(error, keys = []) {
+  const p = describeAnswersError(error, keys);
+  if (p.kind !== "closed") return p;
+  const data = obj(error?.data) || obj(error?.response?.data);
+  const r = obj(data?.errors)?.reason;
+  return { kind: "closed", reason: typeof r === "string" && REQUEST_ANSWER_REASONS[r] ? r : "not_pending" };
+}

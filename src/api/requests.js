@@ -1,6 +1,7 @@
 import apiClient from "./client";
 import { apiFailure } from "@/utils/ticketing";
 import { parseRequest, parseRequestList } from "@/utils/requests";
+import { parseRequestAnswers } from "@/utils/answers";
 
 /**
  * Registration requests (registrations under review, for an event that reviews them), from the
@@ -35,6 +36,31 @@ export const requestsApi = {
   /** Withdraws it (pending, or confirmed and not yet paid): the request as it stands now. */
   withdraw: (token) =>
     apiClient.post(`/api/v1/registration-requests/${at(token)}/withdraw`, {}, { skipAuth: true }).then((r) => parseRequest(r.data), fail),
+
+  /**
+   * The answers of a registration under review (BATCH23), by its status link's token: GET to read, PUT
+   * `{answers}` to replace them all. Throws apiFailure()'s shape with the body as `data` (field errors, 409
+   * REQUEST_NOT_EDITABLE's reason).
+   */
+  answers: (token) =>
+    apiClient.get(`/api/v1/registration-requests/${at(token)}/answers`, { skipAuth: true }).then(
+      (r) => {
+        const page = parseRequestAnswers(r.data);
+        if (!page) throw notFound();
+        return page;
+      },
+      (error) => {
+        throw { ...apiFailure(error), data: error?.response?.data ?? null };
+      },
+    ),
+
+  saveAnswers: (token, answers) =>
+    apiClient.put(`/api/v1/registration-requests/${at(token)}/answers`, { answers }, { skipAuth: true }).then(
+      (r) => parseRequestAnswers(r.data),
+      (error) => {
+        throw { ...apiFailure(error), data: error?.response?.data ?? null };
+      },
+    ),
 
   /**
    * The reader's own requests, open ones first. Null from a server without
