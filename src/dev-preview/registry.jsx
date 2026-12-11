@@ -4,17 +4,25 @@ import { eventsHead, eventsPageState } from "@/seo/listings";
 import { HomeView } from "@/components/discover/homepage";
 import { SitePage } from "@/components/discover/chrome";
 import { EventView } from "@/components/discover/eventpage";
-import { civicTechHackathon, introToRust, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
+import { everySection, civicTechHackathon, introToRust, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
 import RegisterPreview, { SignedInPreview, CancelPreview, ClaimPreview, PosterSharePreview, RequestPreview, TicketPreview, TransferPreview } from "./registerPreview";
 import { registerClub, registerEvent } from "@/server/eventscoped";
+import { parseShareRow } from "@/utils/share";
+
+/** W10.11's share row: WhatsApp, LinkedIn, X, Copy link (GET /events/{id}/share). */
+const EVERY_SHARE = ["whatsapp", "linkedin", "x", "copy"].map((platform) => ({
+  platform,
+  text: "Build with AI: Gemini Hackathon",
+  url: `https://myotherapp.in/events/build-with-ai-gemini-hackathon?utm_medium=share&utm_source=${platform}`,
+}));
 
 /** name → the page it renders (dev only; see app/dev-preview). */
 // The reader's own line ("14 from your college", batch 5) is read in the browser when signed in; fixtures give Figma's.
-const eventPage = (raw, viewer = { count: 14 }) => () => (
+const eventPage = (raw, viewer = { count: 14 }, shareRow = null) => () => (
   <SitePage>
-    <EventView page={parseEventPage(raw)} shareRow={null} viewerPreview={viewer} />
+    <EventView page={parseEventPage(raw)} shareRow={shareRow} viewerPreview={viewer} />
   </SitePage>
 );
 
@@ -158,6 +166,8 @@ export const PREVIEWS = {
   "w10-04": eventPage(civicTechHackathon(), null),
   // W10.09 Online (343:50318…).
   "w10-09": eventPage(introToRust(), null),
+  // W10.11 Every section the product has (633:106162…): the share row as the server reads it (src/server/share.js).
+  "w10-11": eventPage(everySection(), null, parseShareRow(EVERY_SHARE)),
   // W10.10 You're going (343:51161…): Meera signed in, holding ticket GH-0412 (GET /events/info: e2e/tools/api-stubs.json
   // "w10-10"); the door is at Gate 2 (`entry_point`).
   "w10-10": () => (

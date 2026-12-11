@@ -847,6 +847,22 @@ export function parseEventDetail(e) {
       online_platform: (v, all) => (all.is_online ? str(v)?.trim().slice(0, 40) || null : null),
       team_max: (v) => (Number.isInteger(v) && v > 1 ? v : null),
       questions_count: (v) => (Number.isInteger(v) && v > 0 ? v : null),
+      // W10.11 (backend ask, Q66): the prizes by place ("1st" · "₹25,000 + Pixel 9"), up to eight; none on an older API.
+      prizes: (v) => {
+        const rows = (Array.isArray(v) ? v : [])
+          .map((p) => obj(p))
+          .filter((p) => p && str(p.label) && str(p.prize))
+          .slice(0, 8)
+          .map((p) => ({ label: p.label.trim().slice(0, 40), prize: p.prize.trim().slice(0, 80) }));
+        return rows.length ? rows : null;
+      },
+      // W10.11 (backend ask, Q66): the club's words for the event, shown as pills under About ("Beginner-friendly").
+      tags: (v) => {
+        const rows = (Array.isArray(v) ? v : []).map((t) => (typeof t === "string" ? str(t)?.trim().slice(0, 32) : null)).filter(Boolean).slice(0, 8);
+        return rows.length ? rows : null;
+      },
+      // W10.11 (backend ask, Q66): the contact's role ("Event lead"), beside the name.
+      contact_role: (v, all) => str(obj(all.contact)?.role)?.trim().slice(0, 40) || null,
       // The link-preview picture (feature-register/social-posting-contract.md): an https address, or nothing.
       share_image_url: (v) => (typeof v === "string" && /^https:\/\/[^\s]+$/i.test(v.trim()) ? v.trim() : null),
     }),

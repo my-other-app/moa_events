@@ -76,32 +76,45 @@ const calendarEvent = (e) => ({
  * "Hosted by A and B" (or "A, B and C"): every host's logo, overlapping,
  * the host's first, then the names, each a link to its club's page.
  */
-function HostsRow({ hosts }) {
+function HostsRow({ hosts, club }) {
+  // Figma W10.11: the host's face, "GDG Cloud Trivandrum + IEEE CET", then the host's tag (Verified, or its followers).
   return (
     <div className="ep-club ep-hosts">
-      <HostFaces hosts={hosts} size={24} className="ep-hosts-faces" />
+      <Avatar name={hosts[0].name} src={hosts[0].logo} size={24} />
       <p className="ep-club-text">
         <span className="ep-club-by">Hosted by</span>{" "}
         <span className="ep-club-name ep-hosts-names">
-          <HostLinks hosts={hosts} />
+          {hosts.map((h, i) => (
+            <span key={h.slug || h.id || i}>
+              {i ? <span className="ep-hosts-plus">{" + "}</span> : null}
+              {h.slug ? <Link to={`/clubs/${encodeURIComponent(h.slug)}`}>{h.name}</Link> : h.name}
+            </span>
+          ))}
         </span>
+        <ClubTag club={club} />
       </p>
     </div>
   );
 }
 
+/** Beside the club's name: Verified, or else how many follow it (Figma W10.11's Tag: "1,240 followers"). */
+function ClubTag({ club }) {
+  if (club?.verified) return <Verified />;
+  if (!(club?.followers > 0)) return null;
+  return <span className="ep-club-meta ep-verified ep-followers">{`${club.followers.toLocaleString("en-IN")} ${club.followers === 1 ? "follower" : "followers"}`}</span>;
+}
+
 /** Who runs it: the club, as one link to its page; with co-hosts, every host (HostsRow). */
 function ClubRow({ club, cohosts }) {
   const hosts = hostsOf(club, cohosts);
-  if (hosts.length > 1) return <HostsRow hosts={hosts} />;
+  if (hosts.length > 1) return <HostsRow hosts={hosts} club={club} />;
   const inner = (
     <>
       <Avatar name={club.name} src={club.logo} size={24} />
       <span className="ep-club-text">
         <span className="ep-club-by">Hosted by</span>
         <span className="ep-club-name">{club.name}</span>
-        {club.verified ? <Verified /> : null}
-        {!club.verified && club.followers > 0 ? <span className="ep-club-meta">{plural(club.followers, "follower")}</span> : null}
+        <ClubTag club={club} />
       </span>
     </>
   );
@@ -165,7 +178,7 @@ const Dot = () => (
  * the way to the map, or how an online event is joined), and the price with
  * who is going and the seats left.
  */
-function Facts({ event, club, venueLink, viewerPreview = null }) {
+function Facts({ event, club, venueLink, viewerPreview = null, demand = false }) {
   const lines = scheduleLines(event);
   // A cancelled event has no seats to speak of; one that reviews registrations shows none either (seatsLeft).
   const left = event.status === "cancelled" ? null : seatsLeft(event);
@@ -230,6 +243,8 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
             <span className="ep-fact-sub">
               {people ? ` · ${people}` : ""}
               {cancelled ? null : <FromYourCollege eventRef={event.slug || String(event.id)} preview={viewerPreview} />}
+              {/* Figma W10.11: the club's "High demand" closes the line ("Free · 389 going · High demand"). */}
+              {demand && !cancelled ? " · High demand" : ""}
               {seats ? <span className="ep-fact-seats">{` · ${seats}`}</span> : null}
               {registerState(event).kind === "full" ? <WaitlistCount eventId={String(event.id)} approval={event.requires_approval === true} /> : null}
             </span>
@@ -246,7 +261,7 @@ function Facts({ event, club, venueLink, viewerPreview = null }) {
  * each registration); otherwise "● Sold out", "Registration closed" or "● Cancelled" in its place — the club's
  * tags, its topics, the prize.
  */
-function Chips({ event, prize, topics, demand }) {
+function Chips({ event, prize, topics }) {
   const kind = registerState(event).kind;
   const pill = statusPill(event);
   const cancelled = kind === "cancelled";
@@ -266,12 +281,6 @@ function Chips({ event, prize, topics, demand }) {
   return (
     <p className="ep-chips">
       {kind === "live" || kind === "cancelled" ? stateChip : null}
-      {demand ? (
-        <span className="ep-chip ep-chip--demand">
-          <Icon name="zap" size={14} />
-          High demand
-        </span>
-      ) : null}
       {event.category ? <span className="ep-chip ep-chip--cat">{event.category.name}</span> : null}
       {open && event.is_online ? <span className="ep-chip ep-chip--cat">Online</span> : null}
       {open ? (
@@ -294,12 +303,12 @@ function Chips({ event, prize, topics, demand }) {
         </span>
       ))}
       {topics.map((t) => (
-        <Link key={t.slug} className="ep-chip ep-chip--topic" to={topicPagePath(t)} style={topicTone(t)}>
-          <span className="tp-chip-dot" aria-hidden="true" />
+        <Link key={t.slug} className="ep-chip ep-chip--topic" to={topicPagePath(t)}>
           {t.name}
         </Link>
       ))}
-      {prize ? (
+      {/* The total in prizes, where the event doesn't list them by place (Figma W10.11 draws no chip beside its list). */}
+      {prize && !event.prizes ? (
         <a className="ep-chip ep-chip--prize" href="#prizes">
           <EpIcon name="trophy" size={14} />₹{rupees.format(prize)} in prizes
         </a>
@@ -374,19 +383,19 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
   const hosts = club ? hostsOf(club, cohosts) : [];
   const faq = page.faq || [];
 
+  // Figma W10.11's tabs: About, Agenda, Speakers, Prizes, Sponsors (and partners), Venue, Guidelines, Contact, Organiser
+  // (the FAQ before Contact, as W10.01); the organising team sits under the organiser, with no tab of its own.
   const sections = [
     hasAbout && ["about", "About"],
-    prize && ["prizes", "Prizes"],
     agenda.items.length > 0 && ["agenda", "Agenda"],
     speakers.length > 0 && ["speakers", "Speakers"],
-    sponsors.length > 0 && ["sponsors", sponsors.length === 1 ? "Sponsor" : "Sponsors"],
-    partners.length > 0 && ["partners", partners.length === 1 ? "Partner" : "Partners"],
+    prize && ["prizes", "Prizes"],
+    (sponsors.length > 0 || partners.length > 0) && ["sponsors", sponsors.length ? (sponsors.length === 1 ? "Sponsor" : "Sponsors") : partners.length === 1 ? "Partner" : "Partners"],
     hasVenue && ["venue", "Venue"],
     event.guidelines && ["guidelines", "Guidelines"],
     faq.length > 0 && ["faq", "FAQ"],
-    hosts.length > 0 && ["organiser", hosts.length === 1 ? "Organiser" : "Organisers"],
-    showTeam && ["team", "Team"],
     contact && ["contact", "Contact"],
+    hosts.length > 0 && ["organiser", "Organiser"],
   ]
     .filter(Boolean)
     .map(([id, label]) => ({ id, label }))
@@ -429,13 +438,13 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
           <Crumbs topics={topics} city={event.city || null} online={event.is_online} />
           {/* Figma W10.10: holding a ticket, "You're going" and the type (read in the browser; these pills until then). */}
           <GoingChips eventId={String(event.id)} kind={regState.kind} category={event.category?.name || null}>
-            <Chips event={event} prize={prize} topics={topics} demand={demand} />
+            <Chips event={event} prize={prize} topics={topics} />
           </GoingChips>
           {club ? <ClubRow club={club} cohosts={cohosts} /> : null}
           <h1 id="ep-title" className="ep-title">
             {event.name}
           </h1>
-          <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} viewerPreview={viewerPreview} />
+          <Facts event={event} club={club} venueLink={hasVenue && !event.is_online} viewerPreview={viewerPreview} demand={demand} />
           {/* Share and Add to calendar sit in the register card's menu (owner, Q4 8 Dec); on a phone, on the poster's corner. */}
           {/* Figma W10.10: holding a ticket, the card becomes the ticket (its QR, its options, Open ticket). */}
           <GoingCard
@@ -474,12 +483,11 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
             </EpSection>
           ) : null}
 
-          {prize && !cancelled ? <Prizes amount={prize} /> : null}
           {agenda.items.length && live ? <LiveAgenda agenda={agenda} event={liveEvent} serverNow={serverNow} /> : null}
           {agenda.items.length && !live && !cancelled ? <Agenda agenda={agenda} /> : null}
           {speakers.length && !cancelled ? <Speakers speakers={speakers} /> : null}
-          {sponsors.length && !cancelled ? <Backers kind="sponsor" items={sponsors} /> : null}
-          {partners.length && !cancelled ? <Backers kind="partner" items={partners} /> : null}
+          {prize && !cancelled ? <Prizes amount={prize} prizes={event.prizes || null} /> : null}
+          {(sponsors.length || partners.length) && !cancelled ? <Backers sponsors={sponsors} partners={partners} /> : null}
           {hasVenue && !cancelled ? <Venue event={event} /> : null}
 
           {event.guidelines && !cancelled ? (
@@ -491,7 +499,7 @@ export function EventView({ page, shareRow = null, viewerPreview = null }) {
           {faq.length && !cancelled ? <Faq items={faq} /> : null}
           {hosts.length ? <Organisers hosts={hosts} club={club} anchor={event.is_online && !cancelled ? "venue" : null} /> : null}
           {showTeam ? <Team team={team} source={teamSource} club={club} /> : null}
-          {contact ? <Contact contact={contact} /> : null}
+          {contact ? <Contact contact={contact} role={event.contact_role || null} /> : null}
           {cancelled ? null : <ShareRow row={shareRow} />}
         </div>
       </div>

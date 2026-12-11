@@ -742,5 +742,29 @@
         "is_paid": true
       }
     }
+  ],
+  "w10-11": [
+    {
+      "match": "/api/v1/games/501/public",
+      "json": {
+        "event": {
+          "id": 501,
+          "name": "Build with AI: Gemini Hackathon",
+          "slug": "build-with-ai-gemini-hackathon"
+        },
+        "cards": {
+          "on": true,
+          "name": "Hero Cards"
+        },
+        "hunt": {
+          "on": true,
+          "name": "Scavenger hunt"
+        },
+        "me": {
+          "can_play": false,
+          "reason": "NOT_CHECKED_IN"
+        }
+      }
+    }
   ]
 }

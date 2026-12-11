@@ -284,3 +284,56 @@ export function introToRust() {
     },
   };
 }
+
+/**
+ * W10.11 Every section the product has (633:106162…): the Gemini hackathon with all of it — a co-host, topics, high
+ * demand, the prizes by place, sponsors and partners, guidelines, the organising team, a contact, the share row.
+ * The speakers carry bios (so they open, and the page says so). Games (Hero Cards, Scavenger hunt) are read in the
+ * browser (e2e/tools/api-stubs.json "w10-11").
+ */
+export function everySection() {
+  const bio = (who) => ({ bio: `${who} talks about building with Gemini.`, link: null });
+  const base = geminiHackathon({
+    interests: ["Beginners welcome"],
+    topics: [
+      { slug: "ai-ml", name: "AI & ML" },
+      { slug: "cloud", name: "Cloud" },
+    ],
+    high_demand: true,
+    has_prize: true,
+    prize_amount: 50000,
+    // Owner Q-list (W10.11, backend ask): the prizes by place, and the words under About.
+    prizes: [
+      { label: "1st", prize: "₹25,000 + Pixel 9" },
+      { label: "2nd", prize: "₹15,000" },
+      { label: "3rd", prize: "₹10,000" },
+      { label: "Best use of Gemma", prize: "Pixel Buds Pro" },
+    ],
+    tags: ["Beginner-friendly", "AI & ML", "Cloud", "Hackathons"],
+    guidelines: "- Bring your laptop and charger — power at every table.\n- Teams of 2 to 4. Solo? We match you at 12:30.\n- Code of conduct applies all day. Be kind.\n- Photo ID at the door for the Pro ticket.",
+    contact: { name: "Arjun Menon", role: "Event lead", email: "arjun.m@example.com", phone: "+91 98470 55555" },
+  });
+  return {
+    ...base,
+    club: { ...base.club, verified: false },
+    cohosts: [{ club_id: 31, name: "IEEE CET", slug: "ieee-cet", logo: null }],
+    faq: [],
+    speakers: base.speakers.map((s) => ({ ...s, ...bio(s.name) })),
+    sponsors: [
+      { id: 1, name: "Tidewater Analytics", label: "Gold", link: null, logo: null },
+      { id: 2, name: "Kitchen Cart", label: "Food partner", link: null, logo: null },
+    ],
+    partners: [
+      { id: 3, name: "DevSpace", label: "Venue partner", link: null, logo: null },
+      { id: 4, name: "Tinkerhub CET", label: "Community", link: null, logo: null },
+      { id: 5, name: "IEDC CET", label: "Community", link: null, logo: null },
+    ],
+    team: [
+      { name: "Rahul P", role: "Club lead", photo: null },
+      { name: "Arjun Menon", role: "Event lead", photo: null },
+      { name: "Sneha R.", role: "Volunteers", photo: null },
+      { name: "Meera S.", role: "Speakers", photo: null },
+    ],
+    team_source: "event",
+  };
+}
