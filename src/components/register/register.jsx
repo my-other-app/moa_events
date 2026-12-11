@@ -8,7 +8,8 @@ import { useAuth } from "@/auth/context";
 import { cancelOneTap } from "@/auth/google";
 import { paymentsApi } from "@/api/payments";
 import { describePayment, holdMinutesLeft, payOrder } from "@/utils/payment";
-import { currentRef } from "@/utils/ref";
+import { currentRef, deviceId } from "@/utils/ref";
+import { referralsApi, walletAt } from "@/api/referrals";
 import { picksTotal } from "@/utils/picks";
 import { eventPath, eventUrl, registerState } from "@/utils/eventpage";
 import {
@@ -945,17 +946,33 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   const discount = applied && fee !== null ? Math.min(fee, applied.discount) : 0;
 
   const addOns = picksTotal(shelf, picks);
-  const total = fee === null ? null : Math.max(0, fee - discount) + addOns;
-  const pays = total === null || total > 0;
   // The Pay step (W11.3) is there for anything that costs something before a code takes it off, so a code
   // that makes it free leaves the step in place (it then registers).
   const payStep = !approval && (fee === null || fee > 0 || addOns > 0);
+  // The signed-in person's ticket credit at this club (BATCH24 wallet, off unless the club pays referral credit):
+  // spent on the ticket only (not add-ons), up to its price, when they leave "Use my credit" ticked.
+  const [walletPaise, setWalletPaise] = useState(0);
+  const [useCredit, setUseCredit] = useState(true);
+  const clubId = club?.id ?? null;
+  useEffect(() => {
+    setWalletPaise(0);
+    if (!accountEmail || !payStep || clubId === null) return undefined;
+    let alive = true;
+    referralsApi.wallet().then((w) => alive && setWalletPaise(walletAt(w, clubId)));
+    return () => {
+      alive = false;
+    };
+  }, [accountEmail, payStep, clubId]);
+  const ticketDue = fee === null ? 0 : Math.max(0, fee - discount);
+  const credit = useCredit && walletPaise > 0 ? Math.min(walletPaise / 100, ticketDue) : 0;
+  const total = fee === null ? null : ticketDue - credit + addOns;
+  const pays = total === null || total > 0;
   const signInStep = auth.enabled;
   const steps = useMemo(() => stepsFor({ items: shelf, chooseTicket, signIn: signInStep, pays: payStep }), [shelf, chooseTicket, signInStep, payStep]);
   const ticketLabel = chooseTicket || namesType ? chosen?.name || null : null;
   const lines = useMemo(
-    () => orderLines({ fee, items: shelf, picks, ticket: ticketLabel, discount: discount > 0 ? { code: applied.code, amount: discount } : null }),
-    [fee, shelf, picks, ticketLabel, discount, applied],
+    () => orderLines({ fee, items: shelf, picks, ticket: ticketLabel, discount: discount > 0 ? { code: applied.code, amount: discount } : null, credit }),
+    [fee, shelf, picks, ticketLabel, discount, applied, credit],
   );
 
   const byWhatsapp = wantsWhatsapp(values, whatsapp);
@@ -1275,6 +1292,8 @@ function Flow({ event, club, info, onDone, earlier = null }) {
       organisation: values.organisation,
       followClub: Boolean(clubName) && followClub,
       sponsors,
+      useWallet: credit > 0,
+      deviceId: deviceId(),
     });
     let stage = "register";
     let responseData = null;
@@ -1643,6 +1662,15 @@ function Flow({ event, club, info, onDone, earlier = null }) {
 
           {onPay && !payFailed ? (
             <div className="rg-pay">
+              {walletPaise > 0 && ticketDue > 0 ? (
+                <CheckField
+                  name="use_wallet"
+                  label={`Use my ${rupees(Math.min(walletPaise / 100, ticketDue))} credit from ${clubLabel(club, { start: false })}`}
+                  value={useCredit ? "Yes" : ""}
+                  option="Yes"
+                  onChange={(v) => setUseCredit(v === "Yes")}
+                />
+              ) : null}
               {total !== 0 ? (
                 <div className="rg-methods" role="radiogroup" aria-label="How you'll pay">
                   {Object.entries(METHODS).map(([id, m]) => (

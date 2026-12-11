@@ -47,9 +47,11 @@ describe("/posters/{ticket}", () => {
   });
 
   it("hands the ticket over, with the email link's key when there is one", async () => {
-    expect((await render({ ticketid: T }, params({ s: S }))).props).toEqual({ ticketid: T, s: S });
-    expect((await render({ ticketid: T })).props).toEqual({ ticketid: T, s: "" });
-    expect((await (await route()).default({ params: params({ ticketid: "12345" }) })).props).toEqual({ ticketid: "12345", s: "" });
+    expect((await render({ ticketid: T }, params({ s: S }))).props).toEqual({ ticketid: T, s: S, edit: false });
+    expect((await render({ ticketid: T })).props).toEqual({ ticketid: T, s: "", edit: false });
+    expect((await (await route()).default({ params: params({ ticketid: "12345" }) })).props).toEqual({ ticketid: "12345", s: "", edit: false });
+    // `?edit=1` opens the maker straight away (the share page, Figma W12.4, otherwise).
+    expect((await render({ ticketid: T }, params({ edit: "1" }))).props.edit).toBe(true);
     expect((await render({ ticketid: T }, params({ s: [S, "other-key-aaaaaaaaaaaa"] }))).props.s).toBe(S);
   });
 

@@ -8,6 +8,7 @@ import TicketTransfer from "@/components/tickettransfer";
 import TicketCancel from "@/components/ticketcancel";
 import Claim from "@/components/claim";
 import RequestStatus from "@/components/request";
+import PosterPage from "@/components/poster/posterpage";
 import { SitePage } from "@/components/discover/chrome";
 
 const noop = () => {};
@@ -115,6 +116,15 @@ export function RequestPreview({ token }) {
   return (
     <AuthContext.Provider value={fakeAuth(false)}>
       <RequestStatus token={token} />
+    </AuthContext.Provider>
+  );
+}
+
+/** W12.4: the holder's poster page (Tell your friends), Meera signed in. */
+export function PosterSharePreview({ ticketid }) {
+  return (
+    <AuthContext.Provider value={fakeAuth(true)}>
+      <PosterPage ticketid={ticketid} />
     </AuthContext.Provider>
   );
 }

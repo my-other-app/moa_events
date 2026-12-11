@@ -72,7 +72,15 @@ export function registerEvent(e, page = null) {
 
 /** The club as those parts name it. */
 export const registerClub = (club) =>
-  club ? { name: club.name, slug: club.slug || null, ...(club.whatsapp_updates === true ? { whatsapp_updates: true } : {}) } : null;
+  club
+    ? {
+        name: club.name,
+        slug: club.slug || null,
+        // The club's id: the Pay step looks up the signed-in person's credit there (BATCH24 wallet).
+        ...(club.id !== null && club.id !== undefined ? { id: club.id } : {}),
+        ...(club.whatsapp_updates === true ? { whatsapp_updates: true } : {}),
+      }
+    : null;
 
 const WORDS = { register: "Register", live: "Live", compete: "Competition" };
 

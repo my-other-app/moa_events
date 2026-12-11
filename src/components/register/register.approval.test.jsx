@@ -140,7 +140,7 @@ describe("a paid event whose club reviews every registration", () => {
     go();
     expect(await heading(/We’ll let you know/)).toBeInTheDocument();
     const [, payload] = eventsApi.registerForEvent.mock.calls[0];
-    expect(payload).toEqual({ full_name: "Asha Rao", email: "asha@example.org", phone: "98765 43210", additional_details: {}, accepts_approval: true, follow_club: true });
+    expect(payload).toEqual({ full_name: "Asha Rao", email: "asha@example.org", phone: "98765 43210", additional_details: {}, accepts_approval: true, device_id: expect.stringMatching(/^[0-9a-f]{32}$/), follow_club: true });
     expect(paymentsApi.createPaymentOrder).not.toHaveBeenCalled();
     expect(window.Razorpay).not.toHaveBeenCalled();
 

@@ -164,6 +164,7 @@ describe("registering for a paid event", () => {
       phone: "98765 43210",
       additional_details: {},
       accepts_approval: true,
+      device_id: expect.stringMatching(/^[0-9a-f]{32}$/),
       // "Keep me posted about Circuit Society events" (Figma W11.2) starts ticked.
       follow_club: true,
     });
@@ -308,6 +309,7 @@ describe("registering for a free event", () => {
       phone: "98765 43210",
       additional_details: {},
       accepts_approval: true,
+      device_id: expect.stringMatching(/^[0-9a-f]{32}$/),
       ref: "x7k2m9pq",
       follow_club: true,
     });
@@ -815,6 +817,7 @@ describe("the WhatsApp box", () => {
       phone: "98765 43210",
       additional_details: {},
       accepts_approval: true,
+      device_id: expect.stringMatching(/^[0-9a-f]{32}$/),
       whatsapp_opt_in: true,
       follow_club: true,
     });
@@ -908,6 +911,7 @@ describe("the club's updates on WhatsApp", () => {
       phone: "98765 43210",
       additional_details: {},
       accepts_approval: true,
+      device_id: expect.stringMatching(/^[0-9a-f]{32}$/),
       club_updates_whatsapp: true,
       follow_club: true,
     });

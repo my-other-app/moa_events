@@ -487,12 +487,17 @@
               "status": "none"
             }
           }
-        ],
-        "referral": {
-          "url": "https://myo.app/e/gemini-hack/meera",
-          "top_n": 3,
-          "reward": "hoodie"
-        }
+        ]
+      }
+    },
+    {
+      "match": "/api/v1/referrals/tickets/GH-0412",
+      "json": {
+        "enabled": true,
+        "link": "https://myo.app/e/gemini-hack/meera",
+        "code": "MEERA412",
+        "top_n": 3,
+        "reward_text": "a hoodie"
       }
     }
   ],
@@ -657,6 +662,72 @@
         "amount": 29900,
         "razorpay_order_id": "order_px",
         "key_id": "rzp_test_px"
+      }
+    }
+  ],
+  "w12-4": [
+    {
+      "match": "/api/v1/referrals/tickets/GH-0412",
+      "json": {
+        "enabled": true,
+        "event": {
+          "id": 501,
+          "slug": "gemini-hack",
+          "name": "Build with AI: Gemini Hackathon"
+        },
+        "link": "https://myo.app/e/gemini-hack/meera",
+        "code": "MEERA412",
+        "reward_text": "a hoodie",
+        "top_n": 3,
+        "mine": {
+          "clicks": 0,
+          "confirmed": 0,
+          "pending": 0,
+          "reversed": 0,
+          "rank": null,
+          "credit_paise": 0
+        },
+        "leaders": [],
+        "frozen": false
+      }
+    },
+    {
+      "match": "/api/v1/posters/GH-0412",
+      "json": {
+        "available": true,
+        "key": "0123456789abcdef0123456789abcdef",
+        "event": {
+          "id": 501,
+          "name": "Build with AI: Gemini Hackathon",
+          "slug": "gemini-hack",
+          "starts_at": "2026-12-20T09:00:00+05:30",
+          "ends_at": "2026-12-20T18:00:00+05:30",
+          "venue": "Technopark"
+        },
+        "guest": {
+          "name": "Meera Iyer",
+          "first_name": "Meera",
+          "initials": "MI",
+          "role": "attendee",
+          "role_label": "Attendee"
+        },
+        "moment": {
+          "key": "going",
+          "phrase": "I’m going",
+          "caption": null
+        },
+        "share_url": "https://myo.app/e/gemini-hack/meera",
+        "photo": null,
+        "formats": [
+          {
+            "key": "square",
+            "width": 1080,
+            "height": 1080,
+            "render": {
+              "status": "none"
+            }
+          }
+        ]
       }
     }
   ]

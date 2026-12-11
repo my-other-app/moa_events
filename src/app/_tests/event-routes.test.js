@@ -73,7 +73,7 @@ describe("the event's own client pages", () => {
     expect(ok.value.type.name).toBe(component);
     if (sub === "register") {
       expect(ok.value.props.event).toMatchObject({ id: 123, slug: "hack-night-04", name: "Hack Night 04", has_fee: true, fee: 250 });
-      expect(ok.value.props.club).toEqual({ name: "Circuit Society", slug: "circuit-society" });
+      expect(ok.value.props.club).toEqual({ name: "Circuit Society", slug: "circuit-society", id: 3 });
     } else if (sub === "live") expect(ok.value.props).toEqual({ eventId: "123", eventSlug: "hack-night-04", eventName: "Hack Night 04" });
     else expect(ok.value.props).toEqual({ eventId: "123", eventSlug: "hack-night-04" });
     expect(await outcome(() => route.default({ params: params({ slug: "123" }), searchParams: params({ ref: "abc12345", utm_source: ["qr", "poster"] }) }))).toEqual({

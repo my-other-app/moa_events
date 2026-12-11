@@ -7,7 +7,7 @@ import { EventView } from "@/components/discover/eventpage";
 import { civicTechHackathon, introToRust, flutterForwardKochi, geminiHackathon, geminiLive, startupLegalCancelled } from "./eventFixtures";
 import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
-import RegisterPreview, { CancelPreview, ClaimPreview, RequestPreview, TicketPreview, TransferPreview } from "./registerPreview";
+import RegisterPreview, { CancelPreview, ClaimPreview, PosterSharePreview, RequestPreview, TicketPreview, TransferPreview } from "./registerPreview";
 import { registerClub, registerEvent } from "@/server/eventscoped";
 
 /** name → the page it renders (dev only; see app/dev-preview). */
@@ -134,6 +134,9 @@ export const PREVIEWS = {
   "w12-1": () => <TicketPreview ticketid="GH-0412" />,
   // W12.2 Cancel (345:56507…): Meera's paid Student ticket for Flutter Forward Kochi, ₹199 back (api-stubs "w12-2").
   "w12-2": () => <CancelPreview ticketid="GH-0412" />,
+  // W12.4 Tell your friends (345:57300…): Meera's poster for the Gemini hackathon, referrals on with a hoodie for
+  // the top 3 (api-stubs "w12-4"; the link is Figma's sample, the real one is https://myotherapp.in/l/<code>).
+  "w12-4": () => <PosterSharePreview ticketid="GH-0412" />,
   // W12.5 Claim a waitlist spot (345:57716…): Meera's free spot at the Gemini hackathon, held 11 h 42 min (api-stubs "w12-5").
   "w12-5": () => <ClaimPreview token="PxClaimToken0123456789abcdefghij" />,
   // W12.6 Request status (345:58059…): an application under review at the civic tech hackathon (api-stubs "w12-6").

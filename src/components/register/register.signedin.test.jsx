@@ -143,6 +143,7 @@ describe("registering signed in", () => {
       phone: "98765 43210",
       additional_details: {},
       accepts_approval: true,
+      device_id: expect.stringMatching(/^[0-9a-f]{32}$/),
       follow_club: true,
     });
     // Figma W11.5: signed in, the ticket is in the email and under My tickets; Apple Wallet is offered.
@@ -179,6 +180,7 @@ describe("registering signed in", () => {
       phone: "98765 43210",
       additional_details: {},
       accepts_approval: true,
+      device_id: expect.stringMatching(/^[0-9a-f]{32}$/),
       follow_club: true,
     });
     expect(paymentsApi.createPaymentOrder).toHaveBeenCalledWith("123", "reg-1");
@@ -378,6 +380,7 @@ describe("registering signed out, with sign-in on", () => {
       phone: "98765 43210",
       additional_details: {},
       accepts_approval: true,
+      device_id: expect.stringMatching(/^[0-9a-f]{32}$/),
       follow_club: true,
     });
     expect(
@@ -466,6 +469,7 @@ describe("registering signed out, with sign-in on", () => {
       phone: "98765 00000",
       additional_details: {},
       accepts_approval: true,
+      device_id: expect.stringMatching(/^[0-9a-f]{32}$/),
       follow_club: true,
     });
     expect(screen.getByText(/and under My tickets/)).toBeInTheDocument();

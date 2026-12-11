@@ -99,7 +99,7 @@ function readFormat(v) {
  * guest?}`; available, everything the page needs:
  *
  *   key        the link's key: the pictures and every later call go with it
- *   event      {id, name, slug, startsAt, endsAt, path}: path is its page on this site
+ *   event      {id, name, slug, startsAt, endsAt, venue, path}: path is its page on this site
  *   guest      {name, firstName, initials, role, roleLabel}
  *   moment     {key, phrase, caption}: the caption already filled in
  *   shareUrl   the guest's own link to the event page
@@ -117,6 +117,8 @@ export function parsePoster(d) {
         slug: str(e.slug),
         startsAt: iso(e.starts_at),
         endsAt: iso(e.ends_at),
+        // The venue's short name, as the designs' `venue` slot prints it ("Technopark"; backend ask, optional).
+        venue: str(e.venue)?.slice(0, 60) || null,
         path: str(e.slug) || num(e.id) !== null ? eventPath({ slug: str(e.slug), id: num(e.id) }) : null,
       }
     : null;
@@ -142,7 +144,7 @@ export function parsePoster(d) {
     guest,
     moment: m ? { key: str(m.key) || "before", phrase: str(m.phrase), caption: str(m.caption) } : { key: "before", phrase: null, caption: null },
     shareUrl: https(o.share_url),
-    // Owner Q52 (backend BATCH24, waits on deploy): sign-ups from the poster's link are credited to the holder.
+    // BATCH24: `{url, top_n, reward}` while the event's programme takes referrals; null otherwise.
     referral: parseReferral(o.referral),
     photo:
       p && pw && ph
@@ -153,19 +155,49 @@ export function parsePoster(d) {
 }
 
 /**
- * The poster's referral (owner Q52; backend BATCH24, optional until it lands): `{url, top, reward}` -- the holder's
- * own link (sign-ups from it are credited to them) and, when there is a prize, how many top sharers get what
- * ("Top 3 sharers get a hoodie."). Null when referrals are off or the API doesn't send it.
+ * A ticket's referral programme (owner Q52; backend BATCH24_REFERRALS.md: GET /referrals/tickets/{ticket}, and
+ * the poster's own `referral`), optional until it is deployed: null when it is off, the API doesn't have it, or the link isn't a web address.
+ *
+ *   url       the holder's own link (`link`, https://myotherapp.in/l/<code>): sign-ups from it are credited to them
+ *   code      the link's code
+ *   top       how many top sharers win, and `reward` what they get (`reward_text`, "a hoodie"): both, or neither
+ *   mine      {clicks, confirmed, pending, rank} when the API counts them
+ *   credit    the rupee credit (paise) the holder has earned at this event, when the club pays one (off by default)
+ *   frozen    the board is closed (the event ended): no more credit for new sign-ups
  */
 export function parseReferral(v) {
   const r = obj(v);
   if (!r || r.enabled === false) return null;
-  const url = https(r.url);
+  // GET /referrals/tickets/{ticket} says `link` / `reward_text`; the poster's own `referral` says `url` / `reward`.
+  const url = https(r.link) || https(r.url);
   if (!url) return null;
-  const top =
-    Number.isInteger(r.top_n) && r.top_n > 0 && r.top_n <= 100 ? r.top_n : null;
-  const reward = str(r.reward)?.trim().slice(0, 40) || null;
-  return { url, top: reward ? top : null, reward: top ? reward : null };
+  const top = Number.isInteger(r.top_n) && r.top_n > 0 && r.top_n <= 100 ? r.top_n : null;
+  const reward = (str(r.reward_text) || str(r.reward))?.slice(0, 60) || null;
+  const m = obj(r.mine);
+  const count = (x) => (Number.isInteger(x) && x >= 0 ? x : null);
+  const mine = m ? { clicks: count(m.clicks), confirmed: count(m.confirmed), pending: count(m.pending), rank: count(m.rank) } : null;
+  const credit = m && Number.isInteger(m.credit_paise) && m.credit_paise > 0 ? m.credit_paise : 0;
+  return {
+    url,
+    code: str(r.code),
+    top: reward ? top : null,
+    reward: top ? reward : null,
+    mine,
+    credit,
+    frozen: r.frozen === true,
+  };
+}
+
+/**
+ * The page's line about the programme (Figma W12.4): "Share your poster — anyone who signs up from it is
+ * credited to you. Top 3 sharers get a hoodie." Built from the counts so the words stay the site's; the prize
+ * sentence only with both its count and its name. Without referrals, the poster is just shared.
+ */
+export function referralLine(referral) {
+  if (!referral) return "Share your poster \u2014 it carries your own link to the event.";
+  if (referral.frozen) return "Share your poster \u2014 the sharing board for this event has closed.";
+  const prize = referral.top && referral.reward ? ` Top ${referral.top} sharers get ${referral.reward}.` : "";
+  return `Share your poster \u2014 anyone who signs up from it is credited to you.${prize}`;
 }
 
 /** The format `key` of a poster, or null. */

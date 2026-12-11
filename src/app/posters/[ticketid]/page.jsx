@@ -26,7 +26,9 @@ export const metadata = {
 export default async function PosterRoute({ params, searchParams }) {
   const { ticketid } = await params;
   if (!isKey(ticketid)) notFound();
-  const s = queryValue(((await searchParams) || {}).s);
+  const query = (await searchParams) || {};
+  const s = queryValue(query.s);
   if (s && !isLinkKey(s)) notFound();
-  return <PosterPage ticketid={ticketid} s={s} />;
+  // `?edit=1`: straight to the maker (photo, framing, sizes); else the share page (Figma W12.4).
+  return <PosterPage ticketid={ticketid} s={s} edit={queryValue(query.edit) === "1"} />;
 }

@@ -12,7 +12,7 @@ vi.mock("./summary", () => ({
 const { ticketingApi } = await import("@/api/ticketing");
 const { default: OnWaitlist } = await import("./onwaitlist");
 const { typicalOpenings } = await import("@/utils/ticketing");
-const { parseReferral } = await import("@/utils/poster");
+const { parseReferral, referralLine } = await import("@/utils/poster");
 
 const event = { id: 501, name: "Gemini Hackathon", has_fee: false, fee: 0 };
 
@@ -53,25 +53,26 @@ describe("Q22 / Q52 optional fields", () => {
     expect(typicalOpenings(null)).toBeNull();
   });
 
-  it("a poster's referral needs an https link; the prize needs both its count and its name", () => {
-    expect(
-      parseReferral({
-        url: "https://myo.app/e/gemini-hack/meera",
-        top_n: 3,
-        reward: "hoodie",
-      }),
-    ).toEqual({
-      url: "https://myo.app/e/gemini-hack/meera",
-      top: 3,
-      reward: "hoodie",
+  it("a ticket's referral (BATCH24) needs a web link; the prize needs both its count and its name", () => {
+    const r = parseReferral({
+      enabled: true,
+      link: "https://myotherapp.in/l/AB12CD34",
+      code: "AB12CD34",
+      top_n: 3,
+      reward_text: "a hoodie",
+      mine: { clicks: 41, confirmed: 6, pending: 1, reversed: 0, rank: 4, credit_paise: 0 },
     });
-    expect(parseReferral({ url: "https://myo.app/x", top_n: 3 })).toEqual({
-      url: "https://myo.app/x",
-      top: null,
-      reward: null,
-    });
-    expect(parseReferral({ url: "javascript:alert(1)" })).toBeNull();
-    expect(parseReferral({ enabled: false, url: "https://myo.app/x" })).toBeNull();
+    expect(r).toMatchObject({ url: "https://myotherapp.in/l/AB12CD34", code: "AB12CD34", top: 3, reward: "a hoodie", credit: 0, frozen: false });
+    expect(r.mine).toEqual({ clicks: 41, confirmed: 6, pending: 1, rank: 4 });
+    expect(referralLine(r)).toBe("Share your poster \u2014 anyone who signs up from it is credited to you. Top 3 sharers get a hoodie.");
+    expect(parseReferral({ link: "https://myo.app/x", top_n: 3 })).toMatchObject({ url: "https://myo.app/x", top: null, reward: null });
+    expect(referralLine(parseReferral({ link: "https://myo.app/x", top_n: 3 }))).toBe("Share your poster \u2014 anyone who signs up from it is credited to you.");
+    expect(referralLine(null)).toBe("Share your poster \u2014 it carries your own link to the event.");
+    expect(parseReferral({ link: "javascript:alert(1)" })).toBeNull();
+    expect(parseReferral({ enabled: false, link: "https://myo.app/x" })).toBeNull();
+    // The poster's own `referral` (BATCH24 final): `{url, top_n, reward}`.
+    expect(parseReferral({ url: "https://myo.app/x", top_n: 3, reward: "a hoodie" })).toMatchObject({ url: "https://myo.app/x", top: 3, reward: "a hoodie" });
+    expect(parseReferral({ top_n: 3 })).toBeNull();
     expect(parseReferral(undefined)).toBeNull();
   });
 });

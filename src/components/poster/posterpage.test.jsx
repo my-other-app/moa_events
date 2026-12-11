@@ -22,6 +22,7 @@ vi.mock("@/api/posters", () => ({
     note: vi.fn(async () => true),
   },
 }));
+vi.mock("@/api/referrals", () => ({ referralsApi: { forTicket: vi.fn(async () => null) } }));
 vi.mock("@/utils/posterphoto", async (importOriginal) => {
   const real = await importOriginal();
   return { ...real, preparePhoto: vi.fn() };
@@ -64,10 +65,11 @@ const READY = (fp = "fp1", over = {}) => ({ status: "ready", fingerprint: fp, re
 const png = (name = "poster") => new Blob([name], { type: "image/png" });
 const refusal = (status, data = {}) => ({ __apiFailure: true, status, code: data.error_code || null, errors: data.errors || null, message: data.message || null, network: false, authExpired: false, retryAfter: null, trackId: null, data });
 
+// The maker (`?edit=1`); the W12.4 share page has its own tests (posterpage.share.test.jsx).
 const open = (s = "") =>
   render(
     <MemoryRouter initialEntries={[`/posters/${T}${s ? `?s=${s}` : ""}`]}>
-      <PosterPage ticketid={T} s={s} />
+      <PosterPage ticketid={T} s={s} edit />
     </MemoryRouter>,
   );
 

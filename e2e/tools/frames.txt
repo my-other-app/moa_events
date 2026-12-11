@@ -65,3 +65,6 @@ W11.7 w11-7 390
 W11.4 w11-4?step=pay&ticket_type=21 1440
 W11.4 w11-4?step=pay&ticket_type=21 834
 W11.4 w11-4?step=pay&ticket_type=21 390
+W12.4 w12-4 1440
+W12.4 w12-4 834
+W12.4 w12-4 390

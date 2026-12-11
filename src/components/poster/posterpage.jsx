@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { postersApi } from "@/api/posters";
+import { referralsApi } from "@/api/referrals";
 import { useAuth } from "@/auth/context";
 import { cookieSessionOn } from "@/auth/cookiemode";
-import { describePosterError, frameAspect, frameRadius, formatOf, posterFilename, unavailableWords } from "@/utils/poster";
+import { describePosterError, frameAspect, frameRadius, formatOf, posterFilename, referralLine, unavailableWords } from "@/utils/poster";
+import { formatDay } from "@/utils/format";
 import { CENTRED, clampFraming, sameFraming } from "@/utils/posterframe";
 import { ACCEPT, preparePhoto } from "@/utils/posterphoto";
-import { copyText } from "@/utils/sharefile";
+import { canShareFile, copyText, downloadBlob, fileFor, shareFile } from "@/utils/sharefile";
 import { ErrorState } from "../discover/bits";
 import { Crumbs, SitePage } from "../discover/chrome";
 import Icon from "../discover/icons";
@@ -258,7 +260,7 @@ function PhotoCard({ poster, fmt, photoView, framing, onFraming, dirty, busy, sa
   );
 }
 
-function Maker({ initial, ticketid, linkKey, onUnavailable, onRefused }) {
+function Maker({ initial, ticketid, linkKey, onUnavailable, onRefused, onDone = null }) {
   const [poster, setPoster] = useState(initial);
   const cred = linkKey || initial.key || "";
   const [format, setFormat] = useState(initial.formats[0].key);
@@ -586,6 +588,11 @@ function Maker({ initial, ticketid, linkKey, onUnavailable, onRefused }) {
           <CaptionBox caption={caption} />
           {poster.shareUrl ? <LinkLine url={poster.shareUrl} onCopied={() => note("copy_link")} /> : null}
           <p className="pp-privacy">On iPhone, use Share, then &ldquo;Save Image&rdquo;, to put your poster in Photos.</p>
+          {onDone ? (
+            <button type="button" className="dc-btn dc-btn--ghost" onClick={() => onDone(poster)} disabled={busy !== null}>
+              Back to sharing
+            </button>
+          ) : null}
         </div>
       </div>
     </>
@@ -615,11 +622,203 @@ function LinkLine({ url, onCopied }) {
   );
 }
 
+/* ---------- W12.4 · Tell your friends (Figma 345:57300…) ---------- */
+
+/** "I’m going" → "I’m going to" (the card's kicker reads into the event's name); other phrases as they are. */
+export const kickerOf = (phrase) => {
+  const p = (phrase || "I’m going").trim();
+  return /\b(to|at|in|for)$/i.test(p) || !/going$/i.test(p) ? p : `${p} to`;
+};
+
+/** A link as the card prints it: no scheme, no trailing slash. */
+export const bareLink = (url) => String(url || "").replace(/^https?:\/\//i, "").replace(/\/$/, "");
+
+/**
+ * The poster drawn by the server in format `key`, as a blob, or null when it can't be had now (busy, slow,
+ * refused). Asked for (POST …/render) when it isn't drawn, then waited for, as the maker does.
+ */
+async function posterBlob(ticketid, cred, poster, key, alive) {
+  const fmt = formatOf(poster, key);
+  if (!fmt) return null;
+  try {
+    let st = fmt.render;
+    let asked = false;
+    if (st.status === "none" || st.status === "failed") {
+      asked = true;
+      st = await postersApi.render(ticketid, cred, key);
+    }
+    const until = Date.now() + DRAW_PATIENCE_MS;
+    while (st.status !== "ready") {
+      if (!alive()) return null;
+      if (st.status === "failed" || Date.now() > until) return null;
+      if (st.status === "none") {
+        if (asked) return null;
+        asked = true;
+        st = await postersApi.render(ticketid, cred, key);
+        continue;
+      }
+      await sleep(between(st.retryAfterMs || 1500, 800, 4000));
+      st = await postersApi.renderStatus(ticketid, cred, key);
+    }
+    return await postersApi.image(ticketid, cred, key, st.fingerprint);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The page as Figma W12.4 draws it: the title, the referral line, the poster card (the event, the holder, their
+ * link), the share chips and the photo line. The card's avatar opens the poster maker (photo, framing, sizes:
+ * G49, kept on the owner's word), which comes back here.
+ *
+ * The chips share the server's drawing of the poster, read in the background as soon as the page opens (a
+ * phone's share sheet must start while the tap is fresh): Story size for WhatsApp status and Instagram story
+ * when the club offers it, else the first size. Without a share sheet for files, WhatsApp opens with the
+ * caption and Instagram story / Download save the picture.
+ */
+function ShareView({ poster, referral, ticketid, cred, onEdit }) {
+  const link = referral?.url || poster.shareUrl || null;
+  const key = formatOf(poster, "story") ? "story" : poster.formats[0].key;
+  const [blob, setBlob] = useState(null);
+  const [said, setSaid] = useState("");
+  const [face, setFace] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    posterBlob(ticketid, cred, poster, key, () => alive).then((b) => alive && b && setBlob(b));
+    return () => {
+      alive = false;
+    };
+  }, [ticketid, cred, poster, key]);
+
+  // The holder's photo in the card's circle, when there is one.
+  const hasPhoto = Boolean(poster.photo);
+  useEffect(() => {
+    if (!hasPhoto) return undefined;
+    let alive = true;
+    let url = null;
+    postersApi.photo(ticketid, cred).then(
+      (b) => {
+        url = objectUrl(b);
+        if (alive) setFace(url);
+        else revokeUrl(url);
+      },
+      () => {},
+    );
+    return () => {
+      alive = false;
+      revokeUrl(url);
+    };
+  }, [hasPhoto, ticketid, cred]);
+
+  const caption = poster.moment.caption || (link ? `${kickerOf(poster.moment.phrase)} ${poster.event?.name || "this event"}! Join me: ${link}` : "");
+  const note = (action) => postersApi.note(ticketid, cred, action, key);
+  const filename = posterFilename(poster, key);
+  const file = blob ? fileFor(blob, filename) : null;
+  const notYet = "Your poster is still being drawn. Try again in a moment.";
+
+  const sheet = async () => {
+    const out = await shareFile({ file, text: caption, title: poster.event?.name || "" });
+    if (out === "shared") note("share");
+    return out;
+  };
+  const save = () => {
+    if (!blob) return setSaid(notYet);
+    if (downloadBlob(blob, filename)) {
+      note("download");
+      setSaid("Poster saved.");
+    }
+  };
+  const whatsapp = async () => {
+    if (file && canShareFile(file) && (await sheet()) !== "failed") return;
+    window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, "_blank", "noopener,noreferrer");
+  };
+  const story = async () => {
+    if (file && canShareFile(file) && (await sheet()) !== "failed") return;
+    if (!blob) return setSaid(notYet);
+    save();
+    setSaid("Poster saved. Add it to your Instagram story from your photos.");
+  };
+  const linkedin = () => {
+    if (!link) return;
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`, "_blank", "noopener,noreferrer");
+  };
+  const copy = async () => {
+    if (!link) return;
+    const ok = await copyText(link);
+    setSaid(ok ? "Link copied." : "Copy the link by hand.");
+    if (ok) note("copy_link");
+  };
+
+  const when = [formatDay(poster.event?.startsAt), poster.event?.venue].filter(Boolean).join(" \u00b7 ");
+  const name = poster.guest?.name || "You";
+  return (
+    <div className="tf-flow">
+      <h1 className="tf-h1">Tell your friends</h1>
+      <p className="tf-lede">{referralLine(referral)}</p>
+      <figure className="ps-card" aria-label={`Your poster for ${poster.event?.name || "the event"}`}>
+        <p className="ps-kicker">{kickerOf(poster.moment.phrase)}</p>
+        <p className="ps-title">{poster.event?.name}</p>
+        <div className="ps-row">
+          <button type="button" className="ps-face" onClick={onEdit} aria-label={hasPhoto ? "Change your photo" : "Add your photo"} title={hasPhoto ? "Change your photo" : "Add your photo"}>
+            {face ? <img src={face} alt="" /> : poster.guest?.initials || name.slice(0, 2).toUpperCase()}
+          </button>
+          <div className="ps-who">
+            <p className="ps-name">{name}</p>
+            {when ? <p className="ps-when">{when}</p> : null}
+          </div>
+        </div>
+        {link ? <p className="ps-link">{bareLink(link)}</p> : null}
+      </figure>
+      <div className="ps-chips">
+        <button type="button" className="dc-chipbtn" onClick={whatsapp}>
+          WhatsApp status
+        </button>
+        <button type="button" className="dc-chipbtn" onClick={story}>
+          Instagram story
+        </button>
+        {link ? (
+          <button type="button" className="dc-chipbtn" onClick={linkedin}>
+            LinkedIn
+          </button>
+        ) : null}
+        {link ? (
+          <button type="button" className="dc-chipbtn" onClick={copy}>
+            Copy link
+          </button>
+        ) : null}
+        <button type="button" className="dc-chipbtn" onClick={save}>
+          Download
+        </button>
+      </div>
+      <span className="dc-sr" role="status" aria-live="polite">
+        {said}
+      </span>
+      <p className="ps-note">Your photo is only used on this poster and deleted after the event.</p>
+    </div>
+  );
+}
+
 /* ---------- the page ---------- */
 
-export default function PosterPage({ ticketid, s = "" }) {
+/**
+ * `edit`: open straight in the maker (`?edit=1`: the photo, its framing and the sizes); else the W12.4 share
+ * page, whose card's photo circle opens the maker.
+ */
+export default function PosterPage({ ticketid, s = "", edit = false }) {
   const [load, setLoad] = useState({ status: "loading", poster: null, problem: null, reason: null });
   const [attempt, setAttempt] = useState(0);
+  const [referral, setReferral] = useState(null);
+  const [editing, setEditing] = useState(Boolean(edit));
+
+  // The ticket's referral programme (BATCH24): read alongside; null (no referral words) when off or not there.
+  useEffect(() => {
+    let alive = true;
+    referralsApi.forTicket(ticketid, s).then((r) => alive && setReferral(r));
+    return () => {
+      alive = false;
+    };
+  }, [ticketid, s]);
 
   useEffect(() => {
     let alive = true;
@@ -647,8 +846,11 @@ export default function PosterPage({ ticketid, s = "" }) {
 
   const back = s ? (load.poster?.event?.path ? { href: load.poster.event.path, label: "The event" } : null) : { href: `/tickets/${encodeURIComponent(ticketid)}`, label: "Your ticket" };
 
+  const sharing = load.status === "ready" && !editing;
   let body;
-  if (load.status === "ready")
+  if (sharing)
+    body = <ShareView poster={load.poster} referral={referral || load.poster.referral || null} ticketid={ticketid} cred={s || load.poster.key || ""} onEdit={() => setEditing(true)} />;
+  else if (load.status === "ready")
     body = (
       <Maker
         initial={load.poster}
@@ -656,6 +858,10 @@ export default function PosterPage({ ticketid, s = "" }) {
         linkKey={s}
         onUnavailable={(reason) => setLoad((x) => ({ ...x, status: "unavailable", reason }))}
         onRefused={(kind) => setLoad((x) => ({ ...x, status: kind }))}
+        onDone={(poster) => {
+          setLoad((x) => ({ ...x, poster }));
+          setEditing(false);
+        }}
       />
     );
   else if (load.status === "unavailable") body = <Unavailable reason={load.reason} event={load.poster?.event} ticketid={ticketid} />;
@@ -670,6 +876,22 @@ export default function PosterPage({ ticketid, s = "" }) {
     );
   else body = <Skeleton />;
 
+  if (sharing)
+    return (
+      <SitePage>
+        <div className="dc-wrap tk tf ps" data-dark="">
+          <nav className="tk-crumbs" aria-label="Breadcrumb">
+            <ol>
+              <li>
+                <Link href="/me/tickets">My tickets</Link>
+              </li>
+              <li aria-current="page">Poster</li>
+            </ol>
+          </nav>
+          {body}
+        </div>
+      </SitePage>
+    );
   return (
     <SitePage>
       <div className="dc-wrap rg pp">

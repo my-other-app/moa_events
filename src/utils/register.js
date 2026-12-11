@@ -317,6 +317,8 @@ export function buildPayload({
   organisation = "",
   followClub = false,
   sponsors = false,
+  useWallet = false,
+  deviceId = null,
 }) {
   let details = {};
   if (questions.length > 0) {
@@ -350,6 +352,9 @@ export function buildPayload({
   if (org) payload.organisation = org.slice(0, 120);
   if (followClub) payload.follow_club = true;
   if (sponsors) payload.share_with_sponsors = true;
+  // Referrals (BATCH24): spend the club's ticket credit first, and this browser's id for the self-referral check.
+  if (useWallet) payload.use_wallet = true;
+  if (typeof deviceId === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(deviceId)) payload.device_id = deviceId;
   return payload;
 }
 
@@ -706,10 +711,12 @@ export function applyStockRefusal(items, picks, { itemId, variantId = null, avai
  * names its type when there is a choice of them), what a discount code took
  * off it (`discount`: {code, amount}, a negative line), and every add-on picked.
  */
-export function orderLines({ fee, items = [], picks = {}, ticket = null, discount = null }) {
+export function orderLines({ fee, items = [], picks = {}, ticket = null, discount = null, credit = 0 }) {
   // Figma W11.3: "Student ticket ₹299", "Code EARLYGDG −₹100".
   const lines = [ticket ? { id: "ticket", label: /ticket$/i.test(ticket) ? ticket : `${ticket} ticket`, amount: fee } : { id: "ticket", label: "Ticket", amount: fee }];
   if (discount && Number(discount.amount) > 0) lines.push({ id: "discount", label: `Code ${discount.code}`, amount: -Number(discount.amount) });
+  // The club's ticket credit (BATCH24 wallet), when the person chose to use it.
+  if (Number(credit) > 0) lines.push({ id: "credit", label: "Your credit", amount: -Number(credit) });
   for (const item of items) {
     const p = picks[item.id];
     if (!p || !p.qty) continue;

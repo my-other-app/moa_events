@@ -183,3 +183,6 @@ W11.7-834 both 0,664,834,1469 # Q6 (owner 8 Dec): Figma slip — the tablet foot
 W11.7-390 dark 0,1628,390,1629 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
 W11.4-834 both 0,712,834,1517 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
 W11.4-390 dark 0,1661,390,1662 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
+W12.4-1440 both 1293,22,1315,41 # owner rule (11 Dec): the avatar shows the reader's own initials (Meera Iyer "MI"); Figma's sample says "AR"
+W12.4-834 both 0,693,834,1498 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W12.4-390 dark 0,1700,390,1701 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1700.6)
