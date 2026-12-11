@@ -72,11 +72,11 @@ So **55 states / 328 frames are built** (B + P) and **47 states / 282 frames are
 | W11.6 | Register — Application sent | 344:53764 / 344:53922 / 344:54075 | 344:54993 / 344:55022 / 344:55049 | `/events/{slug}/register` | B | Panel/Requested |
 | W11.7 | Register — Joined the waitlist | 344:54228 / 344:54343 / 344:54453 | 344:55076 / 344:55101 / 344:55124 | `/events/{slug}/register` | B | Panel |
 | W12.1 | Ticket — Your ticket | 345:56090 / 345:56245 / 345:56376 | 345:58450 / 345:58484 / 345:58518 | `/tickets/{id}` | B | ticket.jsx |
-| W12.2 | Ticket — Cancel | 345:56507 / 345:56646 / 345:56759 | 345:58552 / 345:58568 / 345:58584 | `/tickets/cancel`, `/tickets/{id}/cancel` | P | ticketcancel.jsx; holder route on /cancel/mine (12th session), layout not yet the frame's |
+| W12.2 | Ticket — Cancel | 345:56507 / 345:56646 / 345:56759 | 345:58552 / 345:58568 / 345:58584 | `/tickets/cancel`, `/tickets/{id}/cancel` | B | ticketcancel.jsx in the frame's column (13th session; paid refund card, reason picker) |
 | W12.3 | Ticket — Transfer | 345:56872 / 345:57036 / 345:57168 | 345:58600 / 345:58613 / 345:58626 | `/tickets/{id}/transfer` | B | tickettransfer.jsx (batch 14); accept: transferaccept.jsx `/tickets/transfer?t=` |
 | W12.4 | Ticket — “I’m going” poster | 345:57300 / 345:57454 / 345:57585 | 345:58639 / 345:58664 / 345:58689 | `/posters/{id}` | O | poster maker kept, light only (G49) |
-| W12.5 | Ticket — Claim a waitlist spot | 345:57716 / 345:57843 / 345:57951 | 345:58714 / 345:58729 / 345:58744 | `/claim/{token}` | B | claim.jsx |
-| W12.6 | Ticket — Request status | 345:58059 / 345:58197 / 345:58316 | 345:58759 / 345:58774 / 345:58789 | `/requests/{token}` | B | request.jsx |
+| W12.5 | Ticket — Claim a waitlist spot | 345:57716 / 345:57843 / 345:57951 | 345:58714 / 345:58729 / 345:58744 | `/claim/{token}` | B | claim.jsx in the frame's column (13th session) |
+| W12.6 | Ticket — Request status | 345:58059 / 345:58197 / 345:58316 | 345:58759 / 345:58774 / 345:58789 | `/requests/{token}` | B | request.jsx in the frame's column (13th session) |
 | W13.1 | Live room — Now, Q&A and poll | 346:59761 / 346:59956 / 346:60122 | 346:61287 / 346:61341 / 346:61395 | `/events/{slug}/live` | O | waits for live-room PRs (G98) |
 | W13.2 | Compete — Team and submission | 346:60288 / 346:60492 / 346:60673 | 346:61449 / 346:61478 / 346:61507 | `/events/{slug}/compete` | O | G98 |
 | W13.3 | Play — Quiz | 346:60854 / 346:61009 / 346:61142 | 346:61536 / 346:61577 / 346:61618 | `/play/{id}` | O | G98, light only |
@@ -784,6 +784,71 @@ Every state in frames.txt, PX_EDGES=1: **14 states fully pass** (W1.1, W2.1, W10
 W11.1, W11.2, W11.3, W12.1, W12.3). **89 of 90 frames pass**, all with 0 edges off; the one fail is still W10.09 390
 light (mean only, as in 6.2f). No regressions from the header split or the signed-in header.
 
+#### Thirteenth session (11 Dec) — W12.2, W12.5, W12.6 PASS 6/6; W1.1 Q38/Q40; W10.09 390 light passes; Q37; offline
+| Frame | W12.2 L / D | W12.5 L / D | W12.6 L / D | W1.1 L / D | W10.09 L / D |
+|---|---|---|---|---|---|
+| 1440 | 0.85 / 0.75 | 1.02 / 0.89 | 0.94 / 0.81 | 1.30 / 1.17 | 1.43 / 1.23 |
+| 834 | 0.32 / 0.30 | 0.29 / 0.26 | 0.28 / 0.25 | 1.30 / 1.33 | 1.12 / 1.05 |
+| 390 | 1.85 / 1.63 | 1.86 / 1.62 | 1.89 / 1.63 | 1.59 / 1.48 | 1.91 / 1.66 |
+All 0 edges off.
+
+**Harness fix (urgent, 12 Dec):** plain `python3` on this Mac is a Framework 3.13 that prints nothing and exits 0.
+`pixel_all.sh` now runs `~/.pyenv/versions/3.11.11/bin/python3` by its full path, and a compare that prints no
+numbers is reported as `FAIL no measurement`. Checked both ways: a wrong capture prints FAIL (mean 180), and the
+broken Python prints FAIL. Every number in this session came from runs that printed means.
+
+Built:
+- **W12.2** `/tickets/{id}/cancel` and the email's `/tickets/cancel?t=` in the W12 column: "Cancel your ticket?",
+  "{event} · {day} · {type} ticket" (`ticket_label`, optional), the green card "You get ₹199 back / Free cancellation
+  until {cancel_deadline}. The refund goes to the {UPI} account you paid from in 5–7 working days." (`refund.refund`,
+  `refund.method` optional; a kept gateway fee is said; a free ticket: "Your seat goes to someone else"), the reason
+  select (field-sizing: content, 160 at its value; "Rather not say" sends none), "Cancel ticket and refund ₹199" /
+  "Cancel my ticket", "Keep my ticket" (back to the ticket). One press cancels: the page is the question. 502
+  REFUND_FAILED keeps the ticket and says so. Masked (owner's correctness rule): "5–7 working days" (Razorpay's stated
+  time; Figma "3–5") and "only seen by you and the organisers" (the club's alert carries the reason; Figma "our support
+  team"). Q6, Q25.
+- **W12.5** `/claim/{token}` in the W12 column: "Spot open" pill, "A spot opened up — it’s yours", "{event} · {day} ·
+  {place}", the hold card ("Held for you for 11 h 42 min / If you don’t claim it by {day}, {time}, it goes to the next
+  person."), "Claim my spot" (or "Claim and pay ₹299"), "I can’t go — pass it on" (asks once more, in place). The name
+  field only when the line has no name; email, code and the order only when the offer needs them. The club-confirmed
+  pay link keeps its words. Masked: the hold line's date (sample-data rule: Figma's "Thu 17 Dec, 22:10" doesn't fit
+  its own 11 h 42 min on Mon 14 Dec 09:00), Q6, Q25.
+- **W12.6** `/requests/{token}` in the W12 column: "Your application", "{event} · {club}", three choice cards (sent
+  "Fri 18 Dec, 21:04"; "Club is reviewing" with "Decisions by {decide_by}" (Q34) or "You’ll hear by email"; "Decision
+  emailed to you / Accepted → ticket attached"), "Edit my answers" (only with `answers_url`, backend ask) and
+  "Withdraw" (asks first). Other statuses keep their words in the same column. Button/S labels set 1.7px narrower in
+  Chrome: 15 in each side keeps both buttons' edges on Figma's. Masks: Q6, Q25 only.
+- **Q38 / Q40 (W1.1):** "Near you · Coming up near {city} · Free and paid events coming up near you"; the app band
+  shows the stores' official badges (public/brand/stores: Apple's SVG unchanged, Google's PNG with its clear space
+  trimmed), 52 tall, stacked on a phone; "Online 53" from `stats.online_upcoming`. Both masked as approved.
+- **W10.09 390 light:** the rail eyebrow is 13/17 (Figma's box; was 16.9), which puts the footer on a whole row.
+  Rounding the crumb and agenda lines too was tried and reverted: it moves every W10 state's capture-row FAQ cuts.
+- **Q37 join link:** the ticket page shows an online event's join card from `online_join`, else GET
+  `/events/tickets/{id}/join` (signed in, or the emailed link's `?s=`): the link while open (new tab, http(s) only),
+  when it opens otherwise (asked again as it opens), or that the club set none. A visitor with only the emailed link
+  gets the join card.
+- **Works offline (owner, 11 Dec):** `public/ticket-sw.js`, scope /tickets/ only: ticket pages network-first, kept by
+  path (never the `?s=`), and the hashed build files; never the API. The page keeps only what the drawn ticket shows
+  (`utils/ticketoffline.js`), per id, dropped two days after the event; with no network it opens that copy with "You’re
+  offline. This is the copy saved on this device…". Sign-out (`clearSession`) deletes every kept ticket and the cache.
+  Checked in a real browser on a production build (`e2e/tools/offline.mjs`; needs `next build` + `next start`, as dev
+  pages don't hydrate offline): online once, then API and network cut → the ticket, its QR and the offline line.
+
+### 6.2j Full re-measure (11–12 Dec, thirteenth session, pyenv Python, after the rail eyebrow change)
+Every state in frames.txt (54 rows × light/dark), PX_EDGES=1, every line printed a mean: **18 states fully pass,
+108 of 108 frames**, all 0 edges off: W1.1, W2.1, W10.01, .02, .03, .04, .05, .06, .08, .09, W11.1, W11.2, W11.3,
+W12.1, W12.2, W12.3, W12.5, W12.6. No regressions. (The twelfth session's 14 states / 89 of 90 were from runs that
+printed means, so that count stands.)
+
+#### Resume here (end of thirteenth session)
+- Done: W12.2, W12.5, W12.6, W10.09 (6/6 each); W1.1 re-measured with Q38/Q40 (6/6); Q37 join link; ticket offline
+  cache. Full re-measure 6.2j: 18 states, 108/108 frames.
+- Next, in order: W12.4 once Q52 is answered; then the remaining inventory states not in frames.txt, starting with
+  the ones on the event/register path (W10.07, W10.10, W10.11, W11.4–W11.7), then W13–W15, W2.2–W2.5, W1.2, W3–W9,
+  W16+ and W0.x. For each: preview + api-stubs entry + frames.txt row, measure with
+  `PY=~/.pyenv/versions/3.11.11/bin/python3`.
+- Open questions: Q50–Q56 below.
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
@@ -914,6 +979,26 @@ Open (new, 11 Dec, twelfth session):
   code) only when the recipient accepts, and the holder can take a pending offer back. Built "Yours stops working
   once they accept." (masked). Recommendation: approve; the alternative is changing the backend to void the
   ticket on offer, which would strand it if they never accept.
-- **Works offline pill (W12.1):** built as drawn. It is true of the QR at the door (the scanners work offline), not
-  of the web page itself (no service worker). Recommendation: keep the words; a PWA cache of the ticket page can
-  follow.
+- **Works offline pill (W12.1): answered 11 Dec** (keep the words and make them true). Built in the thirteenth
+  session: a service worker scoped to /tickets/ plus a per-ticket copy on the device, cleared on sign-out.
+- **Q47–Q49: answered 11 Dec** (approved as recommended).
+- **Q50 W12.2 copy (masked):** "5–7 working days" (Razorpay's stated refund time; Figma "3–5") and "Your reason is
+  only seen by you and the organisers" (the club's cancel alert carries it; Figma "our support team").
+  Recommendation: approve both; the alternative for the second is the backend dropping the reason from the club's
+  alert.
+- **Q51 Backend asks (built to read them, optional today):** the cancel preview's `ticket_label` and
+  `refund.method` (else the lede drops the type and the card says "the account you paid from"); the request
+  payload's `answers_url` plus an edit-answers route for pending applications (else "Edit my answers" is hidden).
+  Recommendation: add all three in the next backend batch.
+- **Q52 W12.4 (poster / share after registering):** not built. The frame promises a referral credit and a hoodie,
+  which no backend has, and it replaces the G49 poster maker the owner kept. Recommendation: restyle the G49 poster
+  maker into the W12 column and leave out the referral/hoodie line; build referral credit later as its own feature.
+- **Q53 W12.5 hold date (masked):** Figma's "Thu 17 Dec, 22:10" contradicts its own "11 h 42 min" on Mon 14 Dec;
+  the page writes the real expiry. Recommendation: approve.
+- **Q54 Store badges on a phone (W1.1 390):** the official badges are wider than Figma's drawn buttons, so they
+  stack in two rows (masked). Recommendation: approve (Apple/Google brand rules forbid shrinking them below 40 tall).
+- **Q55 Online reminder email:** W10.09's copy ("we'll email the link an hour before") assumes a 1-hour reminder
+  that batch 17 says does not exist. Recommendation: the backend adds it (the join endpoint it links to is ready);
+  until then the copy over-promises.
+- **Q56 Join link after the event:** the ticket page hides the join card once the endpoint says `ended`.
+  Recommendation: keep (a recording link can be a later field).
