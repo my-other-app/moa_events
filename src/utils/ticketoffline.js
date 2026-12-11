@@ -102,7 +102,8 @@ export function clearOfflineTickets() {
 
 /** The ticket pages' service worker, in a production build only (dev's hot reload must never be cached). */
 export function registerTicketWorker() {
-  if (process.env.NODE_ENV !== "production") return;
+  // A dev server registers it only when asked (NEXT_PUBLIC_TICKET_SW=1: the offline check in e2e/tools/offline.mjs).
+  if (process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_TICKET_SW !== "1") return;
   try {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("/ticket-sw.js", { scope: "/tickets/" }).catch(() => {});
