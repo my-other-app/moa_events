@@ -24,6 +24,8 @@ import Icon from "./discover/icons";
 import { eventUrl } from "@/utils/eventpage";
 import { safeHref } from "@/utils/linkify";
 import PlayEntry from "./games/entry";
+import { JoinCard, useOnlineJoin } from "./ticketjoin";
+import { signatureOf } from "@/utils/onlinejoin";
 
 /**
  * The ticket's type (docs/TICKETING.md), when the event sells more than one:
@@ -185,6 +187,8 @@ const Ticket = ({ ticketid }) => {
   const [ticketData, setTicketData] = useState(null);
   const [problem, setProblem] = useState(null); // null | "not_yours" | "missing" | "unreachable"
   const [retryCount, setRetryCount] = useState(0);
+  // The emailed link's signature (`?s=`, the online reminder's link): read once, in the browser.
+  const [signature] = useState(() => (typeof window === "undefined" ? null : signatureOf(window.location.search)));
 
   useEffect(() => {
     const id = ticketData?.event?.id;
@@ -252,10 +256,26 @@ const Ticket = ({ ticketid }) => {
    */
   const posterOffer = usePosterOffer(ticketid, { skip: !ticketData || cancelled || revoked });
 
+  /*
+   * An online event's join link (Q37): from the ticket's `online_join`, else asked with the session or the
+   * link's signature. A visitor who can't read the ticket but holds the emailed link still gets the link.
+   */
+  const join = useOnlineJoin(ticketid, {
+    initial: ticketData?.online_join ?? null,
+    online: Boolean(ticketData?.event?.is_online),
+    signature,
+    skip: cancelled || revoked || (!ticketData && !(problem && signature)),
+  });
+
   if (problem) {
     return (
       <div className="dc-wrap tk" data-dark="">
-        <TicketProblem problem={problem} onRetry={() => setRetryCount((c) => c + 1)} />
+        {join ? (
+          <div className="tk-main">
+            <JoinCard join={join} />
+          </div>
+        ) : null}
+        {join && problem !== "unreachable" ? null : <TicketProblem problem={problem} onRetry={() => setRetryCount((c) => c + 1)} />}
       </div>
     );
   }
@@ -408,6 +428,8 @@ const Ticket = ({ ticketid }) => {
         ) : (
           drawnTicket
         )}
+
+        {good ? <JoinCard join={join} /> : null}
 
         {good ? (
           <div className="tk-actions">

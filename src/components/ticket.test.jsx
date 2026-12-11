@@ -16,7 +16,7 @@ vi.mock("@/api/events", () => {
     const data = await fetchTicketDetails(id);
     return data ? { ticket: data, problem: null } : { ticket: null, problem: "unreachable" };
   });
-  return { eventsApi: { fetchTicketDetails, fetchTicket, fetchTicketImage: vi.fn() } };
+  return { eventsApi: { fetchTicketDetails, fetchTicket, fetchTicketImage: vi.fn(), fetchJoin: vi.fn(async () => null) } };
 });
 vi.mock("@/api/competition", () => ({ competitionApi: { leaderboard: vi.fn() } }));
 // Whether the ticket has an "I'm attending" poster to make: none unless a test says so.
@@ -164,6 +164,50 @@ describe("the ticket page", () => {
     expect(screen.queryByText("Ticket Holder Name")).toBeNull();
     expect(field("Ticket ID")).toBe("MOA77");
     expect(screen.queryByText("N/A")).toBeNull();
+  });
+
+  it("an online event's join link (Q37): from the ticket's online_join while it is open, opened in a new tab", async () => {
+    eventsApi.fetchTicketDetails.mockResolvedValue(
+      ticket(
+        {
+          online_join: {
+            online: true,
+            platform: "Google Meet",
+            opens_at: "2026-12-20T08:45:00+05:30",
+            ends_at: "2026-12-20T18:00:00+05:30",
+            status: "open",
+            join_url: "https://meet.google.com/abc-defg-hij",
+          },
+        },
+        { is_online: true, location_name: null },
+      ),
+    );
+    open();
+    const go = await screen.findByRole("link", { name: "Join on Google Meet" });
+    expect(go).toHaveAttribute("href", "https://meet.google.com/abc-defg-hij");
+    expect(go).toHaveAttribute("target", "_blank");
+    expect(eventsApi.fetchJoin).not.toHaveBeenCalled();
+  });
+
+  it("the online reminder's link (?s=): a visitor who can't read the ticket still gets the join link", async () => {
+    window.history.pushState({}, "", "/tickets/MOA77?s=sig_abcdef123456");
+    eventsApi.fetchTicket.mockResolvedValueOnce({ ticket: null, problem: "not_yours" });
+    eventsApi.fetchJoin.mockResolvedValueOnce({ platform: "Google Meet", opensAt: null, endsAt: null, status: "open", joinUrl: "https://meet.google.com/x" });
+    open();
+    expect(await screen.findByRole("link", { name: "Join on Google Meet" })).toHaveAttribute("href", "https://meet.google.com/x");
+    expect(eventsApi.fetchJoin).toHaveBeenCalledWith("MOA77", "sig_abcdef123456");
+    window.history.pushState({}, "", "/");
+  });
+
+  it("an online event not open yet says when; a link that isn't a web address is never drawn", async () => {
+    eventsApi.fetchTicketDetails.mockResolvedValue(ticket({ online_join: null }, { is_online: true, location_name: null }));
+    eventsApi.fetchJoin.mockResolvedValueOnce({ platform: "Zoom", opensAt: "2026-12-20T08:45:00+05:30", endsAt: null, status: "not_yet", joinUrl: null });
+    open();
+    expect(await screen.findByText(/The join link shows here from Sun 20 Dec, 08:45/)).toBeInTheDocument();
+    expect(eventsApi.fetchJoin).toHaveBeenCalledWith("MOA77", null);
+    const { parseOnlineJoin } = await import("@/utils/onlinejoin");
+    expect(parseOnlineJoin({ online: true, status: "open", join_url: "javascript:alert(1)" })).toMatchObject({ status: "no_link", joinUrl: null });
+    expect(parseOnlineJoin({ online: false })).toBeNull();
   });
 
   it.each([

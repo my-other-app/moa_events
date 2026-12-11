@@ -1,5 +1,6 @@
 import apiClient from "./client";
 import { isSignedIn, storeGuestTokens } from "@/auth/session";
+import { parseOnlineJoin } from "@/utils/onlinejoin";
 
 /**
  * Why a ticket's details didn't come, from the API's answer:
@@ -106,6 +107,21 @@ export const eventsApi = {
      * page tells a visitor which it is.
      */
     fetchTicket: (ticketId) => readTicket(ticketId),
+
+    /**
+     * An online event's join link for the ticket's holder (batch 17 §8): signed in, or with the emailed
+     * link's signature `s` (then no session goes along). Null when the event isn't online, or on any refusal.
+     */
+    fetchJoin: async (ticketId, signature = null) => {
+        try {
+            const response = await apiClient.get(`/api/v1/events/tickets/${encodeURIComponent(ticketId)}/join`, {
+                ...(signature ? { params: { s: signature }, skipAuth: true } : {}),
+            });
+            return parseOnlineJoin(response?.data);
+        } catch {
+            return null;
+        }
+    },
 
     /**
      * The ticket as the club designed it: the server's own render of the
