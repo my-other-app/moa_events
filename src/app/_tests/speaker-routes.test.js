@@ -44,21 +44,20 @@ describe("/speakers/{slug}", { timeout: 30000 }, () => {
     expect(meta.robots).toBeUndefined();
   });
 
-  it("renders the profile and its talks, every image on a stable address", async () => {
+  it("renders the profile and its talks as Figma W7.2, every image on a stable address", async () => {
     const route = await load({ "/api/v1/speakers/asha-rao": { body: SPEAKER() } });
     const out = html(await route.default({ params: params({ slug: "asha-rao" }) }), "/speakers/asha-rao");
     const text = out.replace(/<!-- -->/g, "");
-    for (const words of ["Asha Rao", "Engineer · Zoho", "Kochi", "Builds compilers.", "Upcoming talks", "Hack Night 04", "Writing a tiny compiler", "by Circuit Society", "Past talks", "DevFest 25", "41 followers"]) {
+    for (const words of ["Asha Rao", "Engineer · Zoho", "Kochi", "Builds compilers.", "Upcoming talks", "Hack Night 04", "Writing a tiny compiler", "Past talks", "Slides and recordings", "DevFest 25", "41 followers"]) {
       expect(text.replace(/<[^>]+>/g, "")).toContain(words);
     }
     expect(out).toContain('href="/events/hack-night-04"');
-    expect(out).toContain('href="/topics/development"');
+    expect(out).toContain('href="/events/hack-night-04/register"');
     expect(out).toContain('href="https://linkedin.com/in/asha"');
     expect(out).not.toContain("javascript:");
     // No presigned link in a cached page.
     expect(out).not.toMatch(/X-Amz-|s3\.amazonaws\.com/);
     expect(out).toContain("/media/speakers/asha-rao/photo?size=medium");
-    expect(out).toContain("/media/events/hack-night-04/poster?size=medium");
   });
 
   it("describes them as a ProfilePage with a Person, and a breadcrumb trail", async () => {

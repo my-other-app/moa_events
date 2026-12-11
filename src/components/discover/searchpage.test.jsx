@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { SearchView, matchTopics } from "./searchpage";
+import { SearchView, matchTopics, parseSearchExtras } from "./searchpage";
 
 const TOPICS = [
   { slug: "development", name: "Development", interests: [{ id: 3, name: "Web Development" }, { id: 9, name: "Cybersecurity" }] },
@@ -34,9 +34,31 @@ describe("search (W9)", () => {
     expect(screen.getByRole("searchbox")).toHaveValue("dev");
   });
 
-  it("says when nothing matches, and invites a search with no words", () => {
-    const { unmount } = show({ q: "zzz", events: page([]), clubs: page([]), topics: [] });
-    expect(screen.getByRole("heading", { name: "Nothing matches “zzz”" })).toBeInTheDocument();
+  it("adds speakers and posts from the search extras (W9.1), each optional", () => {
+    show({
+      q: "flutter",
+      events: page([], 6),
+      clubs: page([], 2),
+      topics: [{ kind: "topic", name: "Mobile", href: "/topics/mobile" }],
+      extras: parseSearchExtras({ speakers: [{ slug: "kevin-t", name: "Kevin T.", headline: "Flutter developer" }], posts_total: 4 }),
+    });
+    const tabs = within(screen.getByRole("list", { name: "Results by kind" })).getAllByRole("listitem");
+    expect(tabs.map((t) => t.textContent)).toEqual(["All14", "Events6", "Clubs2", "Speakers1", "Topics1", "Posts4"]);
+    expect(screen.getByRole("heading", { name: "More matches" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Kevin T. — Flutter developer" })).toHaveAttribute("href", "/speakers/kevin-t");
+    expect(parseSearchExtras(null)).toBeNull();
+  });
+
+  it("says when nothing matches (W9.2): the suggestion, what to try, an alert, and invites a search with no words", () => {
+    const extras = parseSearchExtras({ suggestion: "quantum hackathon", related_topic: { slug: "deep-tech", name: "Deep tech" }, popular: [{ label: "AI workshops" }] });
+    const { unmount } = show({ q: "quantum hackathn", events: page([]), clubs: page([]), topics: [], extras });
+    expect(screen.getByRole("heading", { level: 1, name: "No results for “quantum hackathn”" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "quantum hackathon?" })).toHaveAttribute("href", "/search?q=quantum%20hackathon");
+    expect(screen.getByRole("link", { name: "• Fewer words — “quantum”" })).toHaveAttribute("href", "/search?q=quantum");
+    expect(screen.getByRole("link", { name: "• Browse Deep tech events" })).toHaveAttribute("href", "/topics/deep-tech");
+    expect(screen.getByText("Get an email when there’s a quantum event")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "AI workshops" })).toHaveAttribute("href", "/search?q=AI%20workshops");
+    unmount();
     unmount();
     show({ q: "" });
     expect(screen.getByRole("heading", { level: 1, name: "Search MyOtherApp" })).toBeInTheDocument();

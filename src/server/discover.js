@@ -243,3 +243,11 @@ export async function getSitemapPage(kind, page) {
   const { data } = await apiGet(`/api/v1/discover/sitemap/${kind}/${page}`, { revalidate: SITEMAP_REVALIDATE, tags: [TAGS.sitemap], timeoutMs: 15000 });
   return data ? parseSitemapPage(data) : null;
 }
+
+/* ---------- the search extras (W9; backend ask, docs/WEBSITE_PIXEL_LANE_B.md) ---------- */
+
+/** GET /discover/search?q=: speakers, the posts count, a suggestion, a related topic, what people search. Raw. */
+export async function getSearchExtras(q) {
+  const { data } = await apiGet("/api/v1/discover/search", { query: { q }, revalidate: PAGE_REVALIDATE, tags: [TAGS.lists] });
+  return data;
+}

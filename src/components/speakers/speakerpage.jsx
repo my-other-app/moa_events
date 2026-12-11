@@ -1,135 +1,141 @@
 import { Link } from "@/lib/router";
-import { eventPagePath, topicPagePath } from "@/seo/urls";
+import { eventPagePath } from "@/seo/urls";
 import { formatWhen } from "@/utils/format";
-import { LINK_ICON } from "@/utils/speakers";
-import { EmptyState, Img } from "../discover/bits";
-import { EpIcon, Face, RichText } from "../discover/eventparts";
-import Icon from "../discover/icons";
+import { EmptyState } from "../discover/bits";
+import { Face, RichText } from "../discover/eventparts";
+import { Trail } from "../discover/trail";
 import { SpeakerFollow } from "./speakerislands";
-import { Crumbs } from "@/components/discover/chrome";
 
 /**
- * A speaker's page, laid out (src/app/speakers/[slug]/page.jsx renders it on
- * the server): their photo, name, headline, city, links and topics, Follow,
- * their bio, then their upcoming and past talks, each a link to its event.
- * `page` is parseSpeakerPage's result after stableSpeakerPage (every image a
- * /media address). Only Follow runs in the browser.
+ * A speaker's page, as Figma W7.2 (340:35505; src/app/speakers/[slug]/page.jsx renders it on the server): the trail,
+ * their photo (or initials), name, "headline · city" and links, their bio, the next talks (each a card with Register)
+ * and the past ones (a row to the event, with its slides and recording), and "Is this you?" until it is claimed.
+ * `page` is parseSpeakerPage's result after stableSpeakerPage (every image a /media address). Only Follow runs in the
+ * browser; Figma draws no Follow, so it sits at the head's right (kept, owner question in WEBSITE_PIXEL_LANE_B.md).
  */
 
-function Talk({ talk }) {
-  const href = talk.slug || talk.eventId !== null ? eventPagePath({ slug: talk.slug, id: talk.eventId }) : null;
-  const when = formatWhen(talk.date);
-  const body = (
-    <>
-      <span className="sp-talk-poster" aria-hidden="true">
-        <EpIcon name="calendarPlus" size={22} />
-        {talk.poster ? <Img src={talk.poster} alt="" /> : null}
-      </span>
-      <span className="sp-talk-body">
-        {when ? <span className="sp-talk-when">{when} IST</span> : null}
-        <span className="sp-talk-event">{talk.name}</span>
-        {talk.talkTitle ? <span className="sp-talk-title">&ldquo;{talk.talkTitle}&rdquo;</span> : null}
-        {talk.club ? <span className="sp-talk-club">by {talk.club.name}</span> : null}
-      </span>
-    </>
+const shortDay = (iso) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : null);
+const eventOf = (t) => (t.slug || t.eventId !== null ? { slug: t.slug, id: t.eventId } : null);
+
+function NextTalk({ talk }) {
+  const ev = eventOf(talk);
+  const line = [talk.talkTitle ? talk.name : null, formatWhen(talk.date), talk.room, talk.city].filter(Boolean).join(" · ");
+  return (
+    <li className="sp-next">
+      <div className="sp-next-text">
+        <h3 className="sp-next-title">{ev ? <Link to={eventPagePath(ev)}>{talk.talkTitle || talk.name}</Link> : talk.talkTitle || talk.name}</h3>
+        {line ? <p className="sp-next-line">{line}</p> : null}
+      </div>
+      {ev ? (
+        <Link className="dc-btn dc-btn--accent sp-next-go" to={eventPagePath(ev, "register")}>
+          Register
+        </Link>
+      ) : null}
+    </li>
   );
-  return <li>{href ? <Link className="sp-talk" to={href}>{body}</Link> : <span className="sp-talk">{body}</span>}</li>;
 }
 
-function Talks({ id, eyebrow, title, talks, empty }) {
+function PastTalk({ talk }) {
+  const ev = eventOf(talk);
+  const head = [talk.talkTitle ? talk.name : null, shortDay(talk.date)].filter(Boolean).join(" · ");
+  const extras = [talk.slides ? ["slides", talk.slides] : null, talk.recording ? ["recording", talk.recording] : null].filter(Boolean);
   return (
-    <section id={id} className="sp-section" aria-labelledby={`${id}-title`}>
-      {eyebrow ? <p className="dc-section-eyebrow">{eyebrow}</p> : null}
-      <h2 id={`${id}-title`} className="sp-h2">
-        {title}
-        {talks.length ? <span className="sp-count">{talks.length}</span> : null}
-      </h2>
-      {talks.length ? (
-        <ul className="sp-talks">
-          {talks.map((t) => (
-            <Talk key={`${t.eventId}`} talk={t} />
+    <li className={`sp-past${ev ? " is-link" : ""}`}>
+      <div className="sp-past-text">
+        <h3 className="sp-past-title">{ev ? <Link to={eventPagePath(ev)}>{talk.talkTitle || talk.name}</Link> : talk.talkTitle || talk.name}</h3>
+        <p className="sp-past-line">
+          {head}
+          {extras.map(([label, url]) => (
+            <span key={label}>
+              {" · "}
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {label}
+              </a>
+            </span>
           ))}
-        </ul>
-      ) : (
-        <p className="sp-empty">{empty}</p>
-      )}
-    </section>
+        </p>
+      </div>
+      {ev ? (
+        <span className="sp-past-arrow" aria-hidden="true">
+          →
+        </span>
+      ) : null}
+    </li>
   );
 }
 
 export function SpeakerView({ page }) {
-  const talks = page.upcoming.length + page.past.length;
+  const first = page.name.split(/\s+/)[0];
+  const sub = [page.headline, page.city].filter(Boolean).join(" · ");
   return (
-    <article className="sp" aria-labelledby="sp-title">
+    <article className="sp sp--w7" aria-labelledby="sp-title">
       <div className="dc-wrap sp-wrap" data-dark="">
-        <Crumbs trail={[["Home", "/"], [page.name, null]]} />
+        <Trail trail={[["Home", "/"], ["Speakers", null], [page.name, null]]} />
         <header className="sp-head">
-          <Face name={page.name} src={page.photo} size={128} />
+          <Face name={page.name} src={page.photo} size={56} />
           <div className="sp-intro">
-            <p className="dc-eyebrow">
-              <Icon name="award" size={16} /> Speaker
-            </p>
             <h1 id="sp-title" className="sp-name">
               {page.name}
             </h1>
-            {page.headline ? <p className="sp-headline">{page.headline}</p> : null}
-            <p className="sp-facts">
-              {page.city ? (
-                <span>
-                  <Icon name="pin" size={15} /> {page.city}
-                </span>
-              ) : null}
-              {talks ? (
-                <span>
-                  <Icon name="comment" size={15} /> {talks} {talks === 1 ? "talk" : "talks"} on MyOtherApp
-                </span>
-              ) : null}
-            </p>
-            <div className="sp-actions">
-              <SpeakerFollow slug={page.slug} name={page.name} followers={page.followers} />
-              {page.links.length ? (
-                <ul className="sp-links" aria-label={`${page.name} elsewhere`}>
-                  {page.links.map((l) => (
-                    <li key={l.kind}>
-                      <a className="ep-iconlink" href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`${page.name} on ${l.label} (opens in a new tab)`}>
-                        <Icon name={LINK_ICON[l.kind] || "link"} size={17} />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+            {sub ? <p className="sp-headline">{sub}</p> : null}
+            {page.links.length ? (
+              <ul className="sp-links" aria-label={`${page.name} elsewhere`}>
+                {page.links.map((l) => (
+                  <li key={l.kind}>
+                    <a className="sp-tag" href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`${page.name} on ${l.label} (opens in a new tab)`}>
+                      {l.label} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          <div className="sp-side">
+            <SpeakerFollow slug={page.slug} name={page.name} followers={page.followers} />
           </div>
         </header>
 
-        {page.topics.length ? (
-          <ul className="sp-topics" aria-label="Talks about">
-            {page.topics.map((t) => (
-              <li key={t.slug || t.name}>
-                {t.slug ? (
-                  <Link className="ep-chip ep-chip--topic" to={topicPagePath(t)}>
-                    {t.name}
-                  </Link>
-                ) : (
-                  <span className="ep-chip">{t.name}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        {page.bio ? <RichText text={page.bio} className="sp-bio" /> : null}
 
-        {page.bio ? (
-          <section className="sp-section" aria-labelledby="sp-about-title">
-            <p className="dc-section-eyebrow">About</p>
-            <h2 id="sp-about-title" className="sp-h2">
-              About {page.name.split(/\s+/)[0]}
+        <section id="upcoming" className="sp-section" aria-labelledby="upcoming-title">
+          <div>
+            <p className="dc-section-eyebrow">Speaking next</p>
+            <h2 id="upcoming-title" className="sp-h2">
+              Upcoming talks
             </h2>
-            <RichText text={page.bio} className="sp-bio" />
+          </div>
+          {page.upcoming.length ? (
+            <ul className="sp-list">
+              {page.upcoming.map((t) => (
+                <NextTalk key={t.eventId} talk={t} />
+              ))}
+            </ul>
+          ) : (
+            <p className="sp-empty">{`Nothing coming up just now. Follow ${first} to hear when they're on a new event.`}</p>
+          )}
+        </section>
+
+        {page.past.length ? (
+          <section id="past" className="sp-section" aria-labelledby="past-title">
+            <div>
+              <p className="dc-section-eyebrow">Past talks</p>
+              <h2 id="past-title" className="sp-h2">
+                Slides and recordings
+              </h2>
+            </div>
+            <ul className="sp-list sp-list--past">
+              {page.past.map((t) => (
+                <PastTalk key={t.eventId} talk={t} />
+              ))}
+            </ul>
           </section>
         ) : null}
 
-        <Talks id="upcoming" eyebrow="Speaking next" title="Upcoming talks" talks={page.upcoming} empty={`Nothing coming up just now. Follow ${page.name.split(/\s+/)[0]} to hear when they're on a new event.`} />
-        {page.past.length ? <Talks id="past" eyebrow="Past talks" title="Talks they've given" talks={page.past} empty="" /> : null}
+        {page.claimed ? null : (
+          <p className="sp-claimline">
+            <Link to="/speakers/me">Is this you? Claim and edit this profile.</Link>
+          </p>
+        )}
       </div>
     </article>
   );

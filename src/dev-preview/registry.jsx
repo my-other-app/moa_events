@@ -9,6 +9,7 @@ import { HOME, HOME_CITIES } from "./homeFixtures";
 import { EVENTS_PAGE } from "./listFixtures";
 import RegisterPreview, { CancelPreview, ClaimPreview, RequestPreview, TicketPreview, TransferPreview } from "./registerPreview";
 import { registerClub, registerEvent } from "@/server/eventscoped";
+import { PREVIEWS_B } from "./laneB";
 
 /** name → the page it renders (dev only; see app/dev-preview). */
 // The reader's own line ("14 from your college", batch 5) is read in the browser when signed in; fixtures give Figma's.
@@ -155,4 +156,5 @@ export const PREVIEWS = {
   "w10-04": eventPage(civicTechHackathon(), null),
   // W10.09 Online (343:50318…).
   "w10-09": eventPage(introToRust(), null),
+  ...PREVIEWS_B,
 };

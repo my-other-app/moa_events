@@ -183,3 +183,10 @@ W11.7-834 both 0,664,834,1469 # Q6 (owner 8 Dec): Figma slip — the tablet foot
 W11.7-390 dark 0,1628,390,1629 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
 W11.4-834 both 0,712,834,1517 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
 W11.4-390 dark 0,1661,390,1662 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
+# ---- lane B (docs/WEBSITE_PIXEL_LANE_B.md) ----
+W9.1-834 both 0,1182,834,1987 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16 and 805 tall (as on W1.1, W2.1, W10.01 834); the site keeps the 48 margin
+W9.2-834 both 0,725,834,1530 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16 (as W9.1 834)
+W7.2-1440 both 1098,170,1320,214 # owner Q-B2 (pending): Follow + follower count kept at the head's right (Figma W7.2 draws no Follow; the site has speaker follows)
+W7.2-834 both 564,154,786,198 # owner Q-B2 (pending): Follow kept (as W7.2 1440)
+W7.2-834 both 0,928,834,1733 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16 (as W9.1 834)
+W7.2-390 both 148,122,370,166 # owner Q-B2 (pending): Follow kept (as W7.2 1440)

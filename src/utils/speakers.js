@@ -90,6 +90,11 @@ export function parseTalk(t) {
     club: parseClub(o.club),
     talkTitle: str(o.talk_title),
     poster: typeof o.poster === "string" ? str(o.poster) : obj(o.poster) || null,
+    // Figma W7.2 (backend ask, optional): the talk's room, the event's city, the slides and the recording.
+    room: str(o.room),
+    city: str(o.city),
+    slides: safeLink(o.slides_url),
+    recording: safeLink(o.recording_url),
   };
 }
 

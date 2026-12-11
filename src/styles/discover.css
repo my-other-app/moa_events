@@ -2892,45 +2892,7 @@ a.dc-store:active {
   margin-top: 24px;
 }
 
-/* ---------- W9 search ---------- */
-.sr .dc-crumbs {
-  margin-top: 24px;
-}
-.sr-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 48px;
-  margin: 8px 0 28px;
-  padding: 0 16px;
-  border: 1px solid var(--dc-line);
-  border-radius: 999px;
-  background: var(--dc-sunken);
-  color: var(--dc-muted);
-}
-.sr-box:focus-within {
-  border-color: var(--dc-ink);
-}
-.dc-scope .sr-box input {
-  flex: 1 1 auto;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: 16px;
-  color: var(--dc-ink);
-}
-.sr-title {
-  font-family: var(--dc-display);
-  font-weight: 400;
-  font-size: clamp(36px, 6vw, 48px);
-  line-height: 1;
-  color: var(--dc-ink);
-  overflow-wrap: anywhere;
-}
-.sr-tabs {
-  margin: 16px 0 8px;
-}
+/* ---------- W9 search: src/styles/browse.css ---------- */
 
 /* ---------- W0.2a header search suggestions ---------- */
 .dc-header-search {

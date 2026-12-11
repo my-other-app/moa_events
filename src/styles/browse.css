@@ -1,0 +1,524 @@
+/*
+ * Lane B pixel pass (docs/WEBSITE_PIXEL_LANE_B.md): W9 search, W5 topics, W6 clubs, W7.2 speaker, drawn from their
+ * Figma frames (HWxdE3fIrxxKkVdZvjIqLF). Desk 1440 / tablet 834 / phone 390; light and dark through the tokens.
+ */
+
+/* ---------- W9 search (340:37581 results, 340:38303 none) ---------- */
+.sr {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 48px;
+  padding-bottom: 96px;
+}
+.sr-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--dc-ink);
+  border-radius: 999px;
+  background: var(--dc-bg);
+  color: var(--dc-muted);
+}
+.sr-box > svg {
+  flex: 0 0 auto;
+}
+.dc-scope .sr-box input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  line-height: 22.5px;
+  color: var(--dc-text);
+}
+.dc-scope .sr-box input::-webkit-search-cancel-button {
+  display: none;
+}
+.sr-title {
+  font-family: var(--dc-display);
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 36px;
+  letter-spacing: 0.02em;
+  color: var(--dc-ink);
+  overflow-wrap: anywhere;
+}
+.sr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sr-chips--10 {
+  gap: 10px;
+}
+/* Figma's chip text hugs whole pixels (a 45.4 label is 46 wide): one more pixel on the right lands each chip's end. */
+.sr .dc-chipbtn {
+  min-height: 38px;
+  height: 38px;
+  padding: 0 15px 0 14px;
+}
+.sr .sr-tabs .dc-chipbtn.is-on {
+  border-color: var(--dc-ink);
+  color: #111827;
+}
+.sr .sr-tabs .dc-chipbtn.is-on small {
+  color: var(--dc-muted);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .sr .sr-tabs .dc-chipbtn.is-on {
+  border-color: var(--dc-ink);
+}
+:root[data-theme="dark"] .dc-page:has([data-dark]) .sr .sr-tabs .dc-chipbtn.is-on small {
+  color: #636b78;
+}
+.sr .dc-section {
+  padding: 0;
+}
+.sr .dc-section-head {
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+.sr .dc-section-title {
+  font-size: 30px;
+  line-height: 30px;
+  letter-spacing: 0.01em;
+}
+.sr .dc-seeall {
+  gap: 6px;
+  line-height: 20px;
+  color: var(--dc-link-text);
+}
+.sr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* No results (W9.2) */
+.sr-didyou {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--dc-text);
+}
+.sr-didyou a {
+  color: var(--dc-link-text);
+}
+.sr-try {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--dc-subtle);
+}
+.sr-try h2 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dc-ink);
+}
+.sr-try ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sr-try li {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-text);
+}
+.sr-try a {
+  color: inherit;
+}
+.sr-try a:hover,
+.sr-didyou a:hover {
+  text-decoration: underline;
+}
+.sr-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-primary-soft);
+}
+.sr-alert-line {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dc-ink);
+}
+.sr-alert-go {
+  display: flex;
+  gap: 8px;
+}
+.sr-alert .dc-btn {
+  min-height: 36px;
+  height: 36px;
+  padding: 8px 15px 6px;
+  font-size: 18px;
+  line-height: 18px;
+}
+.sr-alert-input {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--dc-field-line, #878e99);
+  border-radius: var(--dc-radius-sm);
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+  font-size: 14px;
+}
+.sr-alert-done,
+.sr-alert-error {
+  flex-basis: 100%;
+  font-size: 14px;
+  color: var(--dc-text);
+}
+
+@media (max-width: 1023px) {
+  .sr {
+    padding-bottom: 72px;
+  }
+  .sr-title {
+    font-size: 30px;
+    line-height: 30px;
+    letter-spacing: 0.01em;
+  }
+  /* Display/S 26 on a 26.5 line, in Figma's whole-pixel box (27). */
+  .sr .dc-section-title {
+    font-size: 26px;
+    line-height: 26.5px;
+    padding-bottom: 0.5px;
+  }
+  .sr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .sr-grid > :nth-child(n + 3) {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .sr {
+    gap: 16px;
+    padding-top: 24px;
+    padding-bottom: 48px;
+  }
+  .sr .dc-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .sr-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sr-grid > :nth-child(n + 3) {
+    display: flex;
+  }
+  .sr-try {
+    padding: 16px;
+  }
+  .sr-alert {
+    flex-direction: column;
+  }
+}
+
+/* The frames' main ends with its own bottom padding, the footer straight after. */
+.dc-page:has(.sr) .dc-footer {
+  margin-top: 0;
+}
+
+/* ---------- Figma's Breadcrumb (W5–W7), src/components/discover/trail.jsx ---------- */
+.fc-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--dc-muted);
+}
+.fc-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fc-crumbs a,
+.fc-crumbs-step {
+  color: var(--dc-link-text);
+}
+.fc-crumbs a:hover {
+  text-decoration: underline;
+}
+.fc-crumbs svg {
+  color: var(--dc-muted);
+}
+
+/* ---------- W7.2 speaker page (340:35505) ---------- */
+.sp--w7 .sp-wrap {
+  --sp-gap: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-gap);
+  max-width: calc(var(--dc-max) + 2 * var(--dc-gutter));
+  padding-top: 48px;
+  padding-bottom: 96px;
+}
+.sp--w7 .sp-head {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  gap: 28px;
+}
+.sp--w7 .sp-head .ep-face {
+  border: 1px solid var(--dc-line);
+  background: var(--dc-sunken);
+  color: var(--dc-ink);
+  font-size: 26px !important;
+  letter-spacing: 0.01em;
+}
+.sp--w7 .sp-intro {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+}
+.sp--w7 .sp-name {
+  margin: 0;
+  font-family: var(--dc-display);
+  font-weight: 400;
+  font-size: 60px;
+  line-height: 57px;
+  letter-spacing: 0;
+  color: var(--dc-ink);
+}
+.sp--w7 .sp-headline {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--dc-text);
+}
+.sp--w7 .sp-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.sp--w7 .sp-links li {
+  display: flex;
+}
+.sp--w7 .sp-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--dc-sunken);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--dc-text);
+}
+.sp--w7 .sp-tag:hover {
+  text-decoration: underline;
+}
+.sp--w7 .sp-side {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.sp--w7 .sp-bio {
+  max-width: none;
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--dc-ink);
+}
+.sp--w7 .sp-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-gap);
+  margin: 0;
+}
+.sp--w7 .sp-h2 {
+  margin: 0;
+  font-family: var(--dc-display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 30px;
+  letter-spacing: 0.01em;
+  color: var(--dc-ink);
+}
+.sp--w7 .sp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp--w7 .sp-list--past {
+  gap: 8px;
+}
+.sp--w7 .sp-next {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--dc-line);
+  border-radius: 16px;
+  background: var(--dc-bg);
+}
+.sp--w7 .sp-next-text,
+.sp--w7 .sp-past-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.sp--w7 .sp-next-text {
+  gap: 4px;
+}
+/* Body 15/700 in Figma's 19 box: Figma sets the glyphs a pixel lower than Chrome's centred line does. */
+.sp--w7 .sp-next-title {
+  position: relative;
+  top: 1px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+  color: var(--dc-ink);
+}
+.sp--w7 .sp-next-line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-text);
+}
+.sp--w7 .sp-next-go {
+  flex: 0 0 auto;
+  padding: 10px 21px 8px;
+}
+.sp--w7 .sp-next-title a:hover,
+.sp--w7 .sp-past-title a:hover,
+.sp--w7 .sp-past-line a:hover {
+  text-decoration: underline;
+}
+.sp--w7 .sp-past {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--dc-line);
+  border-radius: 16px;
+  background: var(--dc-bg);
+}
+.sp--w7 .sp-past-text {
+  gap: 2px;
+}
+.sp--w7 .sp-past-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dc-ink);
+}
+/* The whole row opens the event; the slides and recording links sit above that. */
+.sp--w7 .sp-past.is-link .sp-past-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.sp--w7 .sp-past-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dc-text);
+}
+.sp--w7 .sp-past-line a {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+}
+.sp--w7 .sp-past-arrow {
+  flex: 0 0 auto;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--dc-muted);
+}
+.sp--w7 .sp-empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dc-text);
+}
+.sp--w7 .sp-claimline {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.sp--w7 .sp-claimline a {
+  color: var(--dc-link-text);
+}
+.sp--w7 .sp-claimline a:hover {
+  text-decoration: underline;
+}
+.dc-page:has(.sp--w7) .dc-footer {
+  margin-top: 0;
+}
+@media (max-width: 1023px) {
+  .sp--w7 .sp-wrap {
+    --sp-gap: 32px;
+    padding-bottom: 72px;
+  }
+  .sp--w7 .sp-name {
+    font-size: 36px;
+    line-height: 36px;
+    letter-spacing: 0.02em;
+  }
+  .sp--w7 .sp-h2 {
+    font-size: 26px;
+    line-height: 26.5px;
+    padding-bottom: 0.5px;
+  }
+}
+@media (max-width: 767px) {
+  .sp--w7 .sp-wrap {
+    --sp-gap: 24px;
+    padding-top: 24px;
+    padding-bottom: 48px;
+  }
+  .sp--w7 .sp-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .sp--w7 .sp-intro {
+    align-self: stretch;
+  }
+  .sp--w7 .sp-next {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+  }
+}

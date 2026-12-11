@@ -65,3 +65,13 @@ W11.7 w11-7 390
 W11.4 w11-4?step=pay&ticket_type=21 1440
 W11.4 w11-4?step=pay&ticket_type=21 834
 W11.4 w11-4?step=pay&ticket_type=21 390
+# lane B (docs/WEBSITE_PIXEL_LANE_B.md)
+W9.1 w9-1 1440
+W9.1 w9-1 834
+W9.1 w9-1 390
+W9.2 w9-2 1440
+W9.2 w9-2 834
+W9.2 w9-2 390
+W7.2 w7-2 1440
+W7.2 w7-2 834
+W7.2 w7-2 390
