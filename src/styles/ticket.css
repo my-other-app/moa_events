@@ -936,3 +936,73 @@ a.tk-row:hover {
   border-color: #565d65;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23eef1ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 6 8 10 12 6'/%3E%3C/svg%3E");
 }
+
+/* ---------- W12.5 · A spot opened up (Figma 345:57716…; components/claim.jsx) ---------- */
+/* The W12.3 column: crumb, the "Spot open" pill, title, lede, the hold card, then the two wide buttons. */
+.cl .cl-pill {
+  align-self: flex-start;
+}
+.cl .cl-held {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #fffbeb;
+}
+.cl .cl-held p {
+  margin: 0;
+}
+/* Figma: Bebas 26 on a 26.5 line in a 27 box. */
+.cl .cl-held-title {
+  height: 27px;
+  font-family: var(--dc-display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 26.5px;
+  letter-spacing: 0.01em;
+  color: #92400e;
+}
+.cl .cl-held-text {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-text);
+}
+.cl .cl-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--dc-link-soft);
+  font-size: 14px;
+  color: var(--dc-ink);
+}
+.cl .cl-fields,
+.cl .cl-order {
+  margin: 0;
+}
+.cl .cl-leave {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--dc-line);
+  border-radius: 8px;
+}
+.cl .cl-leave p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-ink);
+}
+.cl .cl-leave-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:root[data-theme="dark"] .cl .cl-held {
+  background: #2b2112;
+}
+:root[data-theme="dark"] .cl .cl-held-title {
+  color: #e3b86a;
+}
+

@@ -524,53 +524,6 @@
   transform: rotate(-6deg);
 }
 
-/* ---------- the claim page ---------- */
-
-.cl-offer {
-  display: grid;
-  gap: 18px;
-}
-.cl-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: -6px;
-  border-radius: 999px;
-  background: var(--dc-slate);
-  color: var(--dc-accent);
-}
-.cl-note {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--dc-link-soft);
-  font-size: 14px;
-  color: var(--dc-ink);
-}
-.cl-who {
-  margin: 0;
-}
-.cl-order {
-  margin: 0;
-}
-.cl-actions {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-}
-.cl-actions > .dc-btn {
-  gap: 8px;
-  min-height: 52px;
-  padding-left: 26px;
-  padding-right: 26px;
-  font-size: 22px;
-}
-.cl-ended {
-  max-width: 640px;
-  margin: 24px auto 0;
-}
-
 /* ---------- registration approval: the club reviews every registration ---------- */
 
 /* The event page's register card: said beside the button. */

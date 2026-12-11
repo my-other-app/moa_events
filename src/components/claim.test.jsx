@@ -91,11 +91,13 @@ describe("an offer standing", () => {
     show();
     expect(screen.getByRole("status", { name: "Loading your offer" })).toBeInTheDocument();
     await act(async () => answer(offer()));
-    expect(await heading("A place opened up for you")).toBeInTheDocument();
+    expect(await heading("A spot opened up — it’s yours")).toBeInTheDocument();
     expect(ticketingApi.offer).toHaveBeenCalledWith(TOKEN);
-    expect(screen.getByText(/the/, { selector: ".rg-lede" })).toHaveTextContent("Asha, the Early bird ticket for Hack Night 04 is yours to claim. It’s held for you until Mon 2 Nov · 18:00 IST.");
-    expect(screen.getByText("as•••@gmail.com")).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Full name/)).toHaveValue("Asha K");
+    expect(screen.getByText("Spot open")).toBeInTheDocument();
+    expect(screen.getByText("Hack Night 04 · Sun 8 Nov · Lab 3B, COEP")).toBeInTheDocument();
+    expect(screen.getByText("If you don’t claim it by Mon 2 Nov, 18:00, it goes to the next person.")).toBeInTheDocument();
+    // The line already has their name: no field for it (Figma W12.5).
+    expect(screen.queryByLabelText(/^Full name/)).toBeNull();
     expect(screen.queryByLabelText(/^Email/)).toBeNull();
     expect(screen.getByRole("button", { name: "Claim and pay ₹199" })).toBeInTheDocument();
   });
@@ -104,7 +106,7 @@ describe("an offer standing", () => {
     ticketingApi.offer.mockResolvedValue(FREE());
     ticketingApi.claim.mockResolvedValue(CLAIMED({ pay_amount: 0 }));
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Claim my place" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Claim my spot" }));
     expect(await heading(/You.re in/)).toBeInTheDocument();
     expect(ticketingApi.claim).toHaveBeenCalledWith(TOKEN, { full_name: "Asha K" });
     expect(paymentsApi.createPaymentOrder).not.toHaveBeenCalled();
@@ -159,11 +161,11 @@ describe("an offer standing", () => {
     ticketingApi.offer.mockResolvedValue(offer({ needs_payment: false, needs_email: true, email: null, phone: "•••••3210" }, { price: 0 }));
     ticketingApi.claim.mockResolvedValue(CLAIMED({ pay_amount: 0 }));
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Claim my place" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Claim my spot" }));
     expect(await screen.findByText("Enter your email: your ticket is sent here.")).toBeInTheDocument();
     expect(ticketingApi.claim).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: "asha@example.org" } });
-    fireEvent.click(screen.getByRole("button", { name: "Claim my place" }));
+    fireEvent.click(screen.getByRole("button", { name: "Claim my spot" }));
     await waitFor(() => expect(ticketingApi.claim).toHaveBeenCalledWith(TOKEN, { full_name: "Asha K", email: "asha@example.org" }));
   });
 
@@ -173,7 +175,7 @@ describe("an offer standing", () => {
     ticketingApi.claim.mockResolvedValue(CLAIMED({ pay_amount: 149 }));
     paymentsApi.createPaymentOrder.mockResolvedValue({ amount: 14900, razorpay_order_id: "order_6" });
     show();
-    await heading("A place opened up for you");
+    await heading("A spot opened up — it’s yours");
     fireEvent.change(screen.getByLabelText(/^Discount code/), { target: { value: "early20" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByRole("button", { name: "Claim and pay ₹149" })).toBeInTheDocument();
@@ -187,7 +189,7 @@ describe("an offer standing", () => {
     ticketingApi.offer.mockResolvedValue(offer());
     ticketingApi.decline.mockResolvedValue({ declined: true });
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "No thanks, give it to the next person" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I can’t go — pass it on" }));
     expect(ticketingApi.decline).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Yes, pass it on" }));
     expect(await heading("You passed on this place")).toBeInTheDocument();
@@ -208,7 +210,7 @@ describe("an offer standing", () => {
     ticketingApi.offer.mockResolvedValue(offer());
     ticketingApi.claim.mockRejectedValue(apiFailure({ response: { status: 409, data: { error_code: "DISCOUNT_CODE_USED_UP" } } }));
     show();
-    await heading("A place opened up for you");
+    await heading("A spot opened up — it’s yours");
     fireEvent.change(screen.getByLabelText(/^Discount code/), { target: { value: "GONE" } });
     fireEvent.click(screen.getByRole("button", { name: "Claim and pay ₹199" }));
     expect(await screen.findByText("That code has been used up.")).toBeInTheDocument();
@@ -239,7 +241,7 @@ describe("an offer no longer standing", () => {
     ticketingApi.offer.mockRejectedValueOnce(apiFailure(new Error("Network Error"))).mockResolvedValueOnce(offer());
     show();
     fireEvent.click(await screen.findByRole("button", { name: /Try again/ }));
-    expect(await heading("A place opened up for you")).toBeInTheDocument();
+    expect(await heading("A spot opened up — it’s yours")).toBeInTheDocument();
   });
 });
 
@@ -254,9 +256,7 @@ describe("a registration the club confirmed (registration approval)", () => {
     paymentsApi.createPaymentOrder.mockResolvedValue({ amount: 19900, razorpay_order_id: "order_9" });
     show();
     expect(await heading("Circuit Society confirmed your registration")).toBeInTheDocument();
-    expect(screen.getByText(/to get your ticket/, { selector: ".rg-lede" })).toHaveTextContent(
-      "Pay ₹199 by Mon 2 Nov · 18:00 IST to get your ticket for Hack Night 04. Your ticket is held for you until then.",
-    );
+    expect(screen.getByText("If you don’t confirm it by Mon 2 Nov, 18:00, your registration expires.")).toBeInTheDocument();
     expect(screen.getByRole("form")).not.toHaveTextContent(LINE_WORDS);
     fireEvent.click(screen.getByRole("button", { name: "Pay ₹199" }));
     await waitFor(() => expect(window.Razorpay).toHaveBeenCalledTimes(1));
@@ -270,10 +270,8 @@ describe("a registration the club confirmed (registration approval)", () => {
     show();
     await heading("Circuit Society confirmed your registration");
     expect(screen.getByRole("button", { name: "Pay ₹159.20" })).toBeInTheDocument();
-    expect(screen.getByText(/to get your ticket/, { selector: ".rg-lede" })).toHaveTextContent(/^Pay ₹159\.20 by/);
     expect(screen.queryByLabelText(/^Discount code/)).toBeNull();
     expect(screen.queryByLabelText(/^Full name/)).toBeNull();
-    expect(screen.getByText("Asha K", { selector: "dd" })).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Your order" })).getByText("₹159.20", { selector: ".rg-total strong" })).toBeInTheDocument();
   });
 
@@ -281,7 +279,7 @@ describe("a registration the club confirmed (registration approval)", () => {
     ticketingApi.offer.mockResolvedValue(approved());
     ticketingApi.decline.mockResolvedValue({ declined: true });
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "I can't come: cancel my registration" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I can’t come — cancel my registration" }));
     const ask = screen.getByRole("group", { name: "Cancel your registration" });
     expect(ask).toHaveTextContent("Cancel your registration? Your ticket will go to someone else, and you can't undo this.");
     expect(within(ask).getByRole("button", { name: "Keep my registration" })).toBeInTheDocument();

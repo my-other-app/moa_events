@@ -6,6 +6,7 @@ import Register from "@/components/register/register";
 import Ticket from "@/components/ticket";
 import TicketTransfer from "@/components/tickettransfer";
 import TicketCancel from "@/components/ticketcancel";
+import Claim from "@/components/claim";
 import { SitePage } from "@/components/discover/chrome";
 
 const noop = () => {};
@@ -92,6 +93,15 @@ export function CancelPreview({ ticketid }) {
   return (
     <AuthContext.Provider value={fakeAuth(true)}>
       <TicketCancel mine={ticketid} />
+    </AuthContext.Provider>
+  );
+}
+
+/** W12.5: a waiting list's claim link, opened signed out (the frame's header has Sign in). */
+export function ClaimPreview({ token }) {
+  return (
+    <AuthContext.Provider value={fakeAuth(false)}>
+      <Claim token={token} />
     </AuthContext.Provider>
   );
 }

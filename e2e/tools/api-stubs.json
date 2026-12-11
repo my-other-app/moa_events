@@ -402,5 +402,39 @@
     "organiser_email": "hello@gdgkochi.example.org"
    }
   }
+ ],
+ "w12-5": [
+  {
+   "match": "/api/v1/waitlist/offers/PxClaimToken0123456789abcdefghij",
+   "json": {
+    "id": "6f1c",
+    "status": "offered",
+    "event": {
+     "id": 501,
+     "slug": "build-with-ai-gemini-hackathon",
+     "name": "Build with AI: Gemini Hackathon",
+     "event_datetime": "2026-12-20T09:00:00+05:30",
+     "location_name": "Technopark",
+     "poster": null,
+     "club": {
+      "name": "GDG Cloud Trivandrum",
+      "slug": "gdg-cloud-trivandrum"
+     }
+    },
+    "ticket_type": {
+     "id": 11,
+     "name": "General",
+     "price": 0,
+     "currency": "INR"
+    },
+    "full_name": "Meera Iyer",
+    "email": "me•••@example.com",
+    "phone": null,
+    "expires_at": "2026-12-14T20:42:00+05:30",
+    "needs_email": false,
+    "needs_payment": false,
+    "registration_id": null
+   }
+  }
  ]
 }

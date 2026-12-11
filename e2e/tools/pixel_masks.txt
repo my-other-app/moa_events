@@ -161,3 +161,8 @@ W12.2-834 both 137,449,697,469 # owner rule (11 Dec, correctness): "only seen by
 W12.2-390 both 20,436,370,476 # owner rule (11 Dec, correctness): "only seen by you and the organisers"
 W12.2-834 both 0,677,834,1482 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
 W12.2-390 dark 0,1657,390,1658 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1657.6)
+W12.5-1440 both 460,349,980,370 # owner sample-data rule (11 Dec): Figma's "Thu 17 Dec, 22:10" doesn't fit its own "11 h 42 min" on Figma's Mon 14 Dec 09:00; the fixture keeps the count, so the end reads Mon 14 Dec, 20:42
+W12.5-834 both 157,335,677,356 # owner sample-data rule: the hold's end follows the 11 h 42 min count (Mon 14 Dec, 20:42)
+W12.5-390 both 40,307,350,349 # owner sample-data rule: the hold's end follows the 11 h 42 min count (Mon 14 Dec, 20:42)
+W12.5-834 both 0,584,834,1389 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W12.5-390 dark 0,1550,390,1551 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1550.6)

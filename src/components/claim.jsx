@@ -5,18 +5,17 @@ import Link from "next/link";
 import { ticketingApi } from "@/api/ticketing";
 import { useAuth } from "@/auth/context";
 import { eventPath } from "@/utils/eventpage";
-import { formatWhen } from "@/utils/format";
+import { formatDay, formatTime, formatWhen } from "@/utils/format";
 import { describePayment, finishPayment, payAsToken } from "@/utils/payment";
 import { isEmail, orderLines, rupees } from "@/utils/register";
 import { clubName } from "@/utils/requests";
 import { describeClaimError, ticketTypeName } from "@/utils/ticketing";
 import { ErrorState } from "./discover/bits";
-import { Crumbs, SitePage } from "./discover/chrome";
-import { EpIcon } from "./discover/eventbits";
+import { SitePage } from "./discover/chrome";
 import Icon from "./discover/icons";
 import { TextField } from "./register/fields";
 import { PayNote, Spinner } from "./register/finishpayment";
-import { Lines, Summary } from "./register/summary";
+import { Lines } from "./register/summary";
 import Success from "./register/success";
 import { DiscountCodeField, useDiscountCode } from "./register/tickets";
 
@@ -104,42 +103,31 @@ function Ended({ kind, offer = null, message = null }) {
   const copy = endedCopy(kind, offer);
   const href = eventLink(offer?.event);
   return (
-    <div className="rg-closed cl-ended" role="status">
-      <span className="rg-closed-icon" aria-hidden="true">
-        <EpIcon name="ticket" size={26} />
-      </span>
-      <h1 className="rg-h1">{copy.title}</h1>
-      <p className="rg-closed-text">{message && kind !== "declined" && kind !== "claimed" && offer?.reason !== "approved" ? message : copy.text}</p>
-      <div className="rg-closed-actions">
-        {kind === "claimed" ? (
-          <Link className="dc-btn" href="/me/tickets">
-            My tickets
-          </Link>
-        ) : null}
-        {href ? (
-          <Link className={`dc-btn${kind === "claimed" ? " dc-btn--ghost" : ""}`} href={href}>
-            Back to the event
-          </Link>
-        ) : null}
-        <Link className="dc-btn dc-btn--ghost" href="/events">
-          Find other events
+    <div className="tf-flow cl-ended" role="status">
+      <h1 className="tf-h1">{copy.title}</h1>
+      <p className="tf-lede">{message && kind !== "declined" && kind !== "claimed" && offer?.reason !== "approved" ? message : copy.text}</p>
+      {kind === "claimed" ? (
+        <Link className="dc-btn dc-btn--accent tf-wide" href="/me/tickets">
+          My tickets
         </Link>
-      </div>
+      ) : null}
+      {href ? (
+        <Link className="dc-btn dc-btn--ghost tf-wide" href={href}>
+          Back to the event
+        </Link>
+      ) : null}
+      <Link className="dc-btn dc-btn--ghost tf-wide" href="/events">
+        Find other events
+      </Link>
     </div>
   );
 }
 
 function Skeleton() {
   return (
-    <div className="rg-skel" role="status" aria-label="Loading your offer">
-      <span className="dc-skel rg-skel-title" />
-      <span className="dc-skel rg-skel-lede" />
-      {[0, 1].map((i) => (
-        <span key={i} className="rg-skel-field">
-          <span className="dc-skel rg-skel-label" />
-          <span className="dc-skel rg-skel-input" />
-        </span>
-      ))}
+    <div className="tf-skel" role="status" aria-label="Loading your offer">
+      <span className="dc-skel tf-skel-title" />
+      <span className="dc-skel tf-skel-line" />
     </div>
   );
 }
@@ -172,7 +160,6 @@ function OfferForm({ offer, token, onOutcome }) {
   const total = Math.max(0, price - discount);
   const lines = orderLines({ fee: price, ticket: type.name, discount: discount > 0 ? { code: code.applied.code, amount: discount } : null });
   const until = formatWhen(offer.expiresAt);
-  const first = String(name || offer.fullName || "").trim().split(/\s+/)[0];
   const busy = phase !== "idle";
 
   const clear = (key) => setErrors((e) => (key in e ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== key)) : e));
@@ -201,8 +188,8 @@ function OfferForm({ offer, token, onOutcome }) {
     if (busy) return;
     const found = {};
     const n = name.trim();
-    if (approved) {
-      // The request's own name is registered: nothing to check here.
+    if (approved || offer.fullName) {
+      // The request's (or the line's) own name is registered: nothing to check here.
     } else if (n.length < 3) found.name = n ? "Enter your full name — at least 3 letters." : "Enter your full name.";
     else if (n.length > 100) found.name = "That's too long — keep it under 100 characters.";
     if (offer.needsEmail && !isEmail(email)) found.email = email.trim() ? "That doesn't look like an email address. Check it for typos." : "Enter your email: your ticket is sent here.";
@@ -282,153 +269,102 @@ function OfferForm({ offer, token, onOutcome }) {
     }
   };
 
-  const go = offer.needsPayment && total > 0 ? (approved ? `Pay ${rupees(total)}` : `Claim and pay ${rupees(total)}`) : approved ? "Get my ticket" : "Claim my place";
+  const go = offer.needsPayment && total > 0 ? (approved ? `Pay ${rupees(total)}` : `Claim and pay ${rupees(total)}`) : approved ? "Get my ticket" : "Claim my spot";
   const busyLabel = phase === "paying" ? "Opening payment…" : phase === "declining" ? (approved ? "Cancelling…" : "Passing it on…") : "Claiming…";
 
+  // Figma W12.5: the pill, the title, "{event} · {day} · {place}", the hold, then the two buttons. Fields and the
+  // order only when the offer needs them (no name on the line, a guest's email, a price).
+  const askName = !approved && !offer.fullName;
+  const lede = [offer.event.name, formatDay(offer.event.starts_at), offer.event.location_name].filter(Boolean).join(" · ");
   return (
-    <div className="rg-layout">
-      <Summary event={asEvent(offer.event)} club={null} lines={lines} total={total} />
-      <div className="rg-main">
-        <form className="cl-offer" noValidate onSubmit={claim} aria-labelledby="cl-title">
-          <span className="cl-badge" aria-hidden="true">
-            <EpIcon name="ticket" size={24} />
-          </span>
-          <h1 className="rg-h1" id="cl-title">
-            {approved ? `${club} confirmed your registration` : "A place opened up for you"}
-          </h1>
-          {approved ? (
-            <p className="rg-lede">
-              {offer.needsPayment && total > 0 ? `Pay ${rupees(total)}` : "Confirm"}
-              {until ? (
-                <>
-                  {" "}
-                  by <strong>{until} IST</strong>
-                </>
-              ) : null}{" "}
-              to get your ticket for <strong>{offer.event.name}</strong>.{until ? " Your ticket is held for you until then." : null}
-            </p>
-          ) : (
-            <p className="rg-lede">
-              {first ? `${first}, the` : "The"} <strong>{type.name}</strong> ticket for <strong>{offer.event.name}</strong> is yours to claim.
-              {until ? (
-                <>
-                  {" "}
-                  It&rsquo;s held for you until <strong>{until} IST</strong>.
-                </>
-              ) : null}
-            </p>
-          )}
-          <HeldFor expiresAt={offer.expiresAt} until={until} approved={approved} />
-          {offer.registrationId ? (
-            <p className="cl-note" role="status">
-              You started claiming it. {offer.needsPayment ? "Finish the payment to make it yours." : "Confirm to finish."}
-            </p>
+    <form className="tf-flow cl-offer" noValidate onSubmit={claim} aria-labelledby="cl-title">
+      <span className="tk-pill cl-pill">{approved ? "Confirmed" : "Spot open"}</span>
+      <h1 className="tf-h1" id="cl-title">
+        {approved ? `${club} confirmed your registration` : "A spot opened up — it’s yours"}
+      </h1>
+      <p className="tf-lede">{lede}</p>
+      <HeldFor expiresAt={offer.expiresAt} approved={approved} />
+      {offer.registrationId ? (
+        <p className="cl-note" role="status">
+          You started claiming it. {offer.needsPayment ? "Finish the payment to make it yours." : "Confirm to finish."}
+        </p>
+      ) : null}
+      {askName || offer.needsEmail || (offer.needsPayment && !approved) ? (
+        <div className="rg-fields cl-fields">
+          {askName ? (
+            <TextField
+              name="cl_name"
+              label="Full name"
+              required
+              value={name}
+              onChange={(v) => {
+                setName(v);
+                clear("name");
+              }}
+              error={errors.name}
+              inputProps={{ type: "text", autoComplete: "name", autoCapitalize: "words", maxLength: 100 }}
+            />
           ) : null}
-
-          <dl className="rg-dl cl-who">
-            {approved && offer.fullName ? (
-              <div>
-                <dt>Name</dt>
-                <dd>{offer.fullName}</dd>
-              </div>
-            ) : null}
-            {offer.email ? (
-              <div>
-                <dt>Email</dt>
-                <dd>{offer.email}</dd>
-              </div>
-            ) : null}
-            {offer.phone ? (
-              <div>
-                <dt>Phone</dt>
-                <dd>{offer.phone}</dd>
-              </div>
-            ) : null}
-          </dl>
-
-          {approved && !offer.needsEmail ? null : (
-            <div className="rg-fields">
-              {approved ? null : (
-                <TextField
-                  name="cl_name"
-                  label="Full name"
-                  required
-                  value={name}
-                  onChange={(v) => {
-                    setName(v);
-                    clear("name");
-                  }}
-                  error={errors.name}
-                  inputProps={{ type: "text", autoComplete: "name", autoCapitalize: "words", maxLength: 100 }}
-                />
-              )}
-              {offer.needsEmail ? (
-                <TextField
-                  name="cl_email"
-                  label="Email"
-                  required
-                  hint="Your ticket is sent here."
-                  value={email}
-                  onChange={(v) => {
-                    setEmail(v);
-                    clear("email");
-                  }}
-                  error={errors.email}
-                  inputProps={{ type: "email", autoComplete: "email", inputMode: "email", autoCapitalize: "none", spellCheck: false, placeholder: "you@example.com" }}
-                />
-              ) : null}
-              {offer.needsPayment && !approved ? <DiscountCodeField code={code} /> : null}
-            </div>
-          )}
-
-          <section className="rg-rblock rg-rblock--pay cl-order" aria-label="Your order">
-            <Lines lines={lines} total={total} />
-            {offer.needsPayment && total > 0 ? (
-              <p className="rg-paynote">
-                <Icon name="creditCard" size={15} />
-                Payment is handled securely by Razorpay. {approved ? "The ticket is yours" : "The place is yours"} once it goes through.
-              </p>
-            ) : null}
-          </section>
-
-          <PayNote problem={problem} className="cl-problem" />
-
-          <div className="cl-actions">
-            <button type="submit" className="dc-btn dc-btn--accent" disabled={busy}>
-              {busy && phase !== "declining" ? (
-                <>
-                  <Spinner />
-                  {busyLabel}
-                </>
-              ) : (
-                go
-              )}
+          {offer.needsEmail ? (
+            <TextField
+              name="cl_email"
+              label="Email"
+              required
+              hint="Your ticket is sent here."
+              value={email}
+              onChange={(v) => {
+                setEmail(v);
+                clear("email");
+              }}
+              error={errors.email}
+              inputProps={{ type: "email", autoComplete: "email", inputMode: "email", autoCapitalize: "none", spellCheck: false, placeholder: "you@example.com" }}
+            />
+          ) : null}
+          {offer.needsPayment && !approved ? <DiscountCodeField code={code} /> : null}
+        </div>
+      ) : null}
+      {offer.needsPayment && total > 0 ? (
+        <section className="rg-rblock rg-rblock--pay cl-order" aria-label="Your order">
+          <Lines lines={lines} total={total} />
+          <p className="rg-paynote">
+            <Icon name="creditCard" size={15} />
+            Payment is handled securely by Razorpay. {approved ? "The ticket is yours" : "The place is yours"} once it goes through.
+          </p>
+        </section>
+      ) : null}
+      <PayNote problem={problem} className="cl-problem" />
+      <button type="submit" className="dc-btn dc-btn--accent tf-wide" disabled={busy}>
+        {busy && phase !== "declining" ? (
+          <>
+            <Spinner />
+            {busyLabel}
+          </>
+        ) : (
+          go
+        )}
+      </button>
+      {declining ? (
+        <div className="cl-leave" role="group" aria-label={approved ? "Cancel your registration" : "Pass on this place"}>
+          <p>
+            {approved
+              ? "Cancel your registration? Your ticket will go to someone else, and you can't undo this."
+              : "Give this spot to the next person in line? You can’t take it back."}
+          </p>
+          <div className="cl-leave-actions">
+            <button type="button" className="dc-btn dc-btn--ghost" onClick={decline} disabled={busy}>
+              {phase === "declining" ? busyLabel : approved ? "Yes, cancel it" : "Yes, pass it on"}
             </button>
-            {declining ? (
-              <div className="wl-leave" role="group" aria-label={approved ? "Cancel your registration" : "Pass on this place"}>
-                <p>
-                  {approved
-                    ? "Cancel your registration? Your ticket will go to someone else, and you can't undo this."
-                    : "Give this place to the next person in line? You can’t take it back."}
-                </p>
-                <div className="wl-leave-actions">
-                  <button type="button" className="dc-btn dc-btn--sm dc-btn--ghost" onClick={decline} disabled={busy}>
-                    {phase === "declining" ? busyLabel : approved ? "Yes, cancel it" : "Yes, pass it on"}
-                  </button>
-                  <button type="button" className="rg-textbtn" onClick={() => setDeclining(false)} disabled={busy}>
-                    {approved ? "Keep my registration" : "Keep it"}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button type="button" className="rg-textbtn" onClick={() => setDeclining(true)} disabled={busy}>
-                {approved ? "I can't come: cancel my registration" : "No thanks, give it to the next person"}
-              </button>
-            )}
+            <button type="button" className="dc-btn dc-btn--ghost" onClick={() => setDeclining(false)} disabled={busy}>
+              {approved ? "Keep my registration" : "Keep it"}
+            </button>
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+      ) : (
+        <button type="button" className="dc-btn dc-btn--ghost tf-wide" onClick={() => setDeclining(true)} disabled={busy}>
+          {approved ? "I can’t come — cancel my registration" : "I can’t go — pass it on"}
+        </button>
+      )}
+    </form>
   );
 }
 
@@ -442,12 +378,15 @@ export function timeLeft(ms, now) {
   return h ? `${h} h ${m} min` : `${m} min`;
 }
 
+/** "Thu 17 Dec, 22:10" (Figma W12.5's hold line); empty when missing. */
+const holdEnd = (iso) => (iso ? `${formatDay(iso)}, ${formatTime(iso)}` : "");
+
 /**
  * Figma W12.5: how long the place is held, ticking each half minute. Worked
  * out only in the browser (the server's clock and the visitor's first paint
  * would disagree), so the first paint shows the time it ends and no count.
  */
-function HeldFor({ expiresAt, until, approved }) {
+function HeldFor({ expiresAt, approved }) {
   const end = expiresAt ? new Date(expiresAt).getTime() : NaN;
   const [now, setNow] = useState(null);
   useEffect(() => {
@@ -456,13 +395,14 @@ function HeldFor({ expiresAt, until, approved }) {
     const t = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(t);
   }, [end]);
+  const until = holdEnd(expiresAt);
   if (!Number.isFinite(end) || !until) return null;
   const left = now === null ? null : timeLeft(end, now);
   return (
     <div className="cl-held">
       <p className="cl-held-title">{left ? `Held for you for ${left}` : now === null ? "Held for you" : "The hold has ended"}</p>
       <p className="cl-held-text">
-        {approved ? "Confirm" : "Claim it"} by {until} IST{approved ? " to keep your ticket." : ", or it goes to the next person in line."}
+        {approved ? `If you don’t confirm it by ${until}, your registration expires.` : `If you don’t claim it by ${until}, it goes to the next person.`}
       </p>
     </div>
   );
@@ -504,11 +444,26 @@ export default function Claim({ token }) {
   else if (offer.status !== "offered") body = <Ended kind={offer.status} offer={offer} />;
   else body = <OfferForm offer={offer} token={token} onOutcome={setOutcome} />;
 
+  if (outcome?.kind === "done")
+    return (
+      <SitePage>
+        <div className="dc-wrap rg cl" data-dark="">
+          {body}
+        </div>
+      </SitePage>
+    );
   return (
     <SitePage>
-      <div className="dc-wrap rg cl" data-dark="">
-        <Crumbs trail={[["My tickets", "/me/tickets"], ["Waitlist"]]} />
-        {body}
+      <div className="dc-wrap tk tf cl" data-dark="">
+        <nav className="tk-crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li>
+              <Link href="/me/tickets">My tickets</Link>
+            </li>
+            <li aria-current="page">{offer?.reason === "approved" ? "Registration" : "Waitlist"}</li>
+          </ol>
+        </nav>
+        <div className="tf-flow">{body}</div>
       </div>
     </SitePage>
   );
