@@ -202,3 +202,21 @@ describe("what a payment's outcome says", () => {
         expect(describePayment("refused", Object.assign(new Error("Network Error"), { network: true })).title).toBe("We couldn't reach MyOtherApp");
     });
 });
+
+describe("a failed try (Figma W11.4)", async () => {
+  const { describePayment, failedReason, holdMinutesLeft, FAILED_TEXT } = await import("./payment");
+  it("says why by the way picked, and that the money comes back", () => {
+    expect(describePayment("failed", { reason: "payment_failed" }, { method: "upi" })).toEqual({ tone: "error", failed: true, title: "Payment didn’t go through", reason: "Your UPI app declined the payment", text: FAILED_TEXT });
+    expect(failedReason({ reason: "payment_cancelled" }, "upi")).toBe("The payment was cancelled");
+    expect(failedReason({ reason: "payment_timed_out" }, "card")).toBe("The payment timed out");
+    expect(failedReason({}, "card")).toBe("Your bank declined the card payment");
+    expect(failedReason(null)).toBe("The payment was declined");
+  });
+  it("the hold in whole minutes, rounded up; nothing when over or unknown", () => {
+    const now = Date.parse("2026-12-14T09:00:00+05:30");
+    expect(holdMinutesLeft("2026-12-14T09:10:00+05:30", now)).toBe(10);
+    expect(holdMinutesLeft("2026-12-14T09:00:30+05:30", now)).toBe(1);
+    expect(holdMinutesLeft("2026-12-14T08:59:00+05:30", now)).toBeNull();
+    expect(holdMinutesLeft(null, now)).toBeNull();
+  });
+});

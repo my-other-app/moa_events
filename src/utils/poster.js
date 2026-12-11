@@ -142,9 +142,30 @@ export function parsePoster(d) {
     guest,
     moment: m ? { key: str(m.key) || "before", phrase: str(m.phrase), caption: str(m.caption) } : { key: "before", phrase: null, caption: null },
     shareUrl: https(o.share_url),
-    photo: p && pw && ph ? { width: pw, height: ph, uploadedAt: iso(p.uploaded_at) } : null,
+    // Owner Q52 (backend BATCH24, waits on deploy): sign-ups from the poster's link are credited to the holder.
+    referral: parseReferral(o.referral),
+    photo:
+      p && pw && ph
+        ? { width: pw, height: ph, uploadedAt: iso(p.uploaded_at) }
+        : null,
     formats: offered,
   };
+}
+
+/**
+ * The poster's referral (owner Q52; backend BATCH24, optional until it lands): `{url, top, reward}` -- the holder's
+ * own link (sign-ups from it are credited to them) and, when there is a prize, how many top sharers get what
+ * ("Top 3 sharers get a hoodie."). Null when referrals are off or the API doesn't send it.
+ */
+export function parseReferral(v) {
+  const r = obj(v);
+  if (!r || r.enabled === false) return null;
+  const url = https(r.url);
+  if (!url) return null;
+  const top =
+    Number.isInteger(r.top_n) && r.top_n > 0 && r.top_n <= 100 ? r.top_n : null;
+  const reward = str(r.reward)?.trim().slice(0, 40) || null;
+  return { url, top: reward ? top : null, reward: top ? reward : null };
 }
 
 /** The format `key` of a poster, or null. */

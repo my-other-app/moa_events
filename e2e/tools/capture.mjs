@@ -15,6 +15,10 @@ const clocks = { "w10-06": "2026-12-14T15:00:00+05:30" };
 const focus = { "w11-2": "#rg-f-q_build", "w12-3": ".tf-field:nth-child(2) input" };
 // A state whose page settles after a timed check (W11.3: the link's discount code is checked 0.9 s in).
 const settle = { "w11-3": 1500 };
+// A state reached by pressing a button (W11.4: the Pay step's button, then Razorpay says the try failed and closes).
+const click = { "w11-4": ".rg-go" };
+// Razorpay's checkout, as a stand-in: the try fails (payment.failed), then the window closes (W11.4).
+const RAZORPAY_FAILS = `window.Razorpay=function(o){var h={};this.on=function(e,f){h[e]=f};this.open=function(){setTimeout(function(){h["payment.failed"]&&h["payment.failed"]({error:{code:"BAD_REQUEST_ERROR",reason:"payment_failed",source:"customer",step:"payment_authorization"}});o.modal&&o.modal.ondismiss&&o.modal.ondismiss()},50)}};`;
 const cache = `${homedir()}/Library/Caches/ms-playwright`;
 const shell = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")).sort().pop();
 const exe = `${cache}/${shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
@@ -44,11 +48,17 @@ try {
       const own = new URL(`../../public/dev-preview/band-${name}-${width}-${theme}.png`, import.meta.url).pathname;
       const band = existsSync(own) ? own : new URL(`../../public/dev-preview/band-${width}-${theme}.png`, import.meta.url).pathname;
       if (existsSync(band)) await page.route(/poster-lime-45\.svg/, (r) => r.fulfill({ contentType: "image/png", body: readFileSync(band) }));
+      if (click[preview]) await page.route(/checkout\.razorpay\.com/, (r) => r.fulfill({ contentType: "application/javascript", body: RAZORPAY_FAILS }));
       await page.addInitScript((t) => localStorage.setItem("moa.theme", t), theme);
       await page.goto(`${base}/dev-preview/${address}`, { waitUntil: "networkidle", timeout: 120000 });
       await page.evaluate(() => document.fonts.ready);
       await page.addStyleTag({ content: "nextjs-portal{display:none!important} *{caret-color:transparent!important}" });
       if (settle[preview]) await page.waitForTimeout(settle[preview]);
+      if (click[preview]) {
+        await page.click(click[preview]);
+        await page.waitForTimeout(1500);
+        await page.evaluate(() => (document.activeElement?.blur(), window.scrollTo(0, 0)));
+      }
       if (focus[preview]) await page.evaluate((sel) => (document.querySelector(sel)?.focus({ preventScroll: true }), window.scrollTo(0, 0)), focus[preview]);
       // QUALITY_BAR_PIXEL §5: a page shorter than its frame is drawn in a window as tall as the frame, so its
       // min-height:100vh layout puts the footer at the frame's bottom as Figma does; anything still short is padded

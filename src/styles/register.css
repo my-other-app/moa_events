@@ -1331,319 +1331,7 @@
   }
 }
 
-/* ---------- you're in ---------- */
-
-.rg-done {
-  display: grid;
-  gap: 24px;
-  padding-top: 12px;
-}
-.rg-done-main {
-  display: contents;
-}
-.rg-done-badge {
-  order: 1;
-}
-.rg-done-title {
-  order: 2;
-}
-.rg-done-lede {
-  order: 3;
-}
-.rg-ticket {
-  order: 4;
-}
-.rg-done-actions {
-  order: 5;
-}
-.rg-done-app {
-  order: 6;
-}
-.rg-done-more {
-  order: 7;
-}
-
-.rg-done-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: -10px;
-  border-radius: 999px;
-  background: var(--dc-slate);
-  color: var(--dc-accent);
-  animation: rg-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
-.rg-done-title {
-  font-family: var(--dc-display);
-  font-weight: 400;
-  font-size: clamp(76px, 22vw, 132px);
-  line-height: 0.84;
-  letter-spacing: 0.005em;
-  color: var(--dc-ink);
-}
-.rg-done-title:focus {
-  outline: none;
-}
-.rg-done-title span {
-  padding: 0 0.04em;
-  background: linear-gradient(transparent 50%, var(--dc-accent) 50%, var(--dc-accent) 80%, transparent 80%);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-.rg-done-lede {
-  max-width: 44ch;
-  margin-top: -8px;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--dc-text);
-}
-.rg-done-lede strong {
-  color: var(--dc-ink);
-}
-.rg-done-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.rg-done-app {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--dc-sunken);
-}
-.rg-done-app-icon {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--dc-ink);
-  box-shadow: inset 0 0 0 1px var(--dc-line);
-}
-.rg-done-app-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--dc-ink);
-}
-.rg-done-app-text {
-  margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--dc-text);
-}
-.rg-done-email {
-  color: var(--dc-ink);
-  overflow-wrap: anywhere;
-}
-.rg-done-app .dc-stores {
-  justify-content: flex-start;
-  margin-top: 16px;
-}
-.rg-done-more {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--dc-muted);
-}
-.rg-done-more a {
-  color: var(--dc-link);
-}
-.rg-done-more a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* The ticket: the event on white, then the stub with the code the door scans. */
-.rg-ticket {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--dc-line);
-  border-radius: 20px;
-  background: #fff;
-  box-shadow:
-    0 1px 2px rgba(17, 24, 39, 0.05),
-    0 24px 48px -20px rgba(17, 24, 39, 0.28);
-  animation: rg-rise 0.5s ease-out 0.1s both;
-}
-.rg-ticket-top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 20px 20px 0;
-}
-.rg-ticket .rg-thumb {
-  width: 60px;
-}
-.rg-ticket-id {
-  min-width: 0;
-}
-.rg-ticket-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--dc-muted);
-}
-.rg-ticket-name {
-  margin-top: 2px;
-  font-family: var(--dc-display);
-  font-size: 30px;
-  line-height: 0.95;
-  letter-spacing: 0.01em;
-  color: var(--dc-ink);
-  overflow-wrap: anywhere;
-}
-.rg-ticket-club {
-  margin-top: 3px;
-  font-size: 14px;
-  color: var(--dc-muted);
-}
-.rg-ticket-facts {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-  padding: 18px 20px 22px;
-}
-.rg-ticket-facts > div {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 12px;
-}
-.rg-ticket-facts dt {
-  padding-top: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--dc-muted);
-}
-.rg-ticket-facts dd {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--dc-ink);
-  overflow-wrap: anywhere;
-}
-.rg-ticket-facts dd span {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--dc-muted);
-}
-.rg-ticket-bottom {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 22px 20px;
-  background: var(--dc-slate);
-  color: #fff;
-}
-.rg-ticket-qr {
-  flex: 0 0 auto;
-  padding: 10px;
-  border-radius: 12px;
-  background: #fff;
-  line-height: 0;
-}
-.rg-ticket-qr svg {
-  display: block;
-  width: 112px;
-  height: 112px;
-}
-.rg-ticket-code {
-  min-width: 0;
-}
-.rg-ticket-bottom .rg-ticket-kicker {
-  color: #9ca3af;
-}
-.rg-ticket-number {
-  margin-top: 2px;
-  font-family: var(--dc-font-mono);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #fff;
-  overflow-wrap: anywhere;
-}
-.rg-ticket-hint {
-  margin-top: 2px;
-  font-size: 13px;
-  color: #cbd5e1;
-}
-.rg-ticket-open.dc-btn {
-  margin-top: 14px;
-  background: var(--dc-accent);
-  color: var(--dc-ink);
-}
-.rg-ticket-open.dc-btn:hover {
-  background: var(--dc-accent-strong);
-}
-
-@media (min-width: 960px) {
-  .rg-done {
-    grid-template-columns: minmax(0, 1fr) 400px;
-    column-gap: 72px;
-    align-items: start;
-    padding-top: 28px;
-  }
-  .rg-done-main {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-  .rg-ticket {
-    position: sticky;
-    top: calc(61px + 24px);
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .rg-ticket-qr svg {
-    width: 128px;
-    height: 128px;
-  }
-  .rg-done-more {
-    margin-top: 4px;
-  }
-}
-
-@keyframes rg-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes rg-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .rg-done-badge,
-  .rg-ticket {
-    animation: none;
-  }
   .rg-spin {
     animation-duration: 2.4s;
   }
@@ -2068,200 +1756,6 @@
 }
 :root[data-theme="dark"] .rg .rg-input::placeholder {
   color: #6b736f;
-}
-
-/* ---------- done: "Registered" (Figma W11.5) ---------- */
-
-.rg .rg-done {
-  padding-top: 0;
-}
-.rg .rg-done-main {
-  display: block;
-}
-.rg-done-kicker {
-  margin-top: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ep-good-ink, #166534);
-}
-.rg .rg-done-title {
-  margin-top: 18px;
-  font-family: var(--dc-display);
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--dc-ink);
-}
-.rg .rg-done-title:focus {
-  outline: none;
-}
-.rg .rg-done-lede {
-  margin-top: 16px;
-  max-width: 60ch;
-  font-size: 17px;
-  line-height: 1.45;
-  color: var(--dc-text);
-}
-.rg .rg-done-lede strong {
-  font-weight: 600;
-  color: var(--dc-ink);
-}
-.rg .rg-ticket {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  margin-top: 24px;
-  padding: 40px 42px;
-  border: 1px solid var(--dc-line);
-  border-radius: 16px;
-  background: var(--dc-bg);
-  box-shadow: none;
-  color: var(--dc-ink);
-}
-.rg .rg-ticket-qr {
-  flex: 0 0 auto;
-  padding: 0;
-  border: 0;
-  background: #fff;
-  line-height: 0;
-}
-:root[data-theme="dark"] .rg .rg-ticket-qr {
-  padding: 8px;
-  border-radius: 6px;
-}
-.rg .rg-ticket-code {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.rg-ticket-line {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--dc-ink);
-  overflow-wrap: anywhere;
-}
-.rg .rg-ticket-line .rg-ticket-number {
-  font: inherit;
-  letter-spacing: 0;
-  color: inherit;
-}
-.rg-ticket-type {
-  font-size: 15px;
-  color: var(--dc-text);
-}
-.rg .rg-ticket-hint {
-  margin: 0;
-  font-size: 15px;
-  color: var(--dc-text);
-}
-.rg-ticket-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 6px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--dc-link-text);
-}
-.rg-ticket-open:hover {
-  text-decoration: underline;
-}
-@media (max-width: 559px) {
-  .rg .rg-ticket {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-    padding: 24px 20px;
-  }
-}
-
-/* The buttons under the ticket: outlined Bebas boxes, as drawn. */
-.rg .rg-done-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-.rg .rg-done-actions .ep-action {
-  min-height: 36px;
-  padding: 3px 14px 0;
-  border: 1px solid var(--dc-line);
-  border-radius: 2px;
-  background: var(--dc-bg);
-  font-family: var(--dc-display);
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--dc-ink);
-}
-.rg .rg-done-actions .ep-action svg {
-  display: none;
-}
-
-/* Bring a friend: the page's one pale lime box. */
-.rg-friend {
-  margin-top: 20px;
-  padding: 16px 16px 18px;
-  border-radius: 16px;
-  background: #fdffd6;
-}
-.rg-friend-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #111827;
-}
-.rg-friend-text {
-  margin-top: 8px;
-  font-size: 15px;
-  color: #4b5563;
-}
-.rg-friend-go {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  margin-top: 12px;
-  padding: 3px 14px 0;
-  border: 1px solid var(--ep-accent-line, #c5cf3a);
-  border-radius: 2px;
-  background: var(--dc-accent);
-  font-family: var(--dc-display);
-  font-size: 20px;
-  letter-spacing: 0.02em;
-  color: #111827;
-}
-.rg-friend-go:hover {
-  background: var(--dc-accent-strong);
-}
-:root[data-theme="dark"] .rg-friend {
-  background: #23261a;
-}
-:root[data-theme="dark"] .rg-friend-title {
-  color: var(--dc-ink);
-}
-:root[data-theme="dark"] .rg-friend-text {
-  color: var(--dc-text);
-}
-
-/* Where the ticket lives now, and the way on: quiet, under the rest. */
-.rg .rg-done-app {
-  margin-top: 28px;
-  padding: 16px;
-  border: 1px solid var(--dc-line);
-  border-radius: 16px;
-  background: var(--dc-sunken);
-}
-.rg .rg-done-more {
-  margin-top: 20px;
-  font-size: 14px;
-}
-.rg .rg-done-title span {
-  padding: 0;
-  background: none;
-}
-.rg .rg-done-app-icon {
-  background: var(--dc-bg);
 }
 
 /* ---------- panels: closed, sent, waiting list, already in (Figma W11.4, W11.6, W11.7) ---------- */
@@ -2926,4 +2420,310 @@
   outline: 2px solid var(--dc-link);
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+/* ==========================================================================
+ * W11.5–W11.7 v2 (12 Dec, fourteenth session): the end states to the pixel.
+ * One stack like the steps: kicker 13/700 (8% tracking), the 36 / 30 title, the 16/24 lede, then the state's cards.
+ * ========================================================================== */
+.dc-scope .rg .rg-done {
+  padding-top: 0;
+}
+.dc-scope .rg .rg-done-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rg-gap);
+  padding-top: 0;
+}
+.dc-scope .rg .rg-done-main > * {
+  margin: 0;
+}
+.dc-scope .rg .rg-done-kicker {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 17px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vf-good-ink, #166534);
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-done-kicker {
+  color: #5fcf90;
+}
+.dc-scope .rg .rg-done-lede {
+  max-width: none;
+}
+/* The ticket's card (Figma W11.5 "card"): the 140 white QR box (r12, 96 code), 16 to the name 15/700 and its 14/21 note. */
+.dc-scope .rg .rg-pass {
+  border: 1px solid var(--dc-line);
+  border-radius: 16px;
+  background: var(--dc-bg);
+}
+.dc-scope .rg .rg-pass-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 15px;
+  color: var(--dc-ink);
+  text-decoration: none;
+}
+.dc-scope .rg .rg-pass:has(.rg-pass-link:hover) {
+  border-color: var(--dc-ink);
+}
+.dc-scope .rg .rg-pass-qr {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  border-radius: 12px;
+  background: #fff;
+}
+.dc-scope .rg .rg-pass-qr svg {
+  display: block;
+  width: 96px;
+  height: 96px;
+}
+.dc-scope .rg .rg-pass-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.dc-scope .rg .rg-pass-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+}
+.dc-scope .rg .rg-pass-hint {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-text);
+}
+@media (max-width: 767px) {
+  .dc-scope .rg .rg-pass-link {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+  .dc-scope .rg .rg-pass-qr {
+    align-self: center;
+  }
+}
+/* Add to Google Calendar / Apple Wallet / Get the app: Figma's Button/S (36, Bebas 18, 4%, r4), 8 apart, wrapping. */
+.dc-scope .rg .rg-done-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dc-scope .rg .rg-done-row .ep-action,
+.dc-scope .rg .rg-friend-go {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 14px 0;
+  border: 1px solid var(--dc-line);
+  border-radius: 4px;
+  background: var(--dc-bg);
+  font-family: var(--dc-display);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0.04em;
+  color: var(--dc-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.dc-scope .rg .rg-done-row .ep-action:hover {
+  border-color: var(--dc-ink);
+}
+.dc-scope .rg .rg-done-row .tk-download-error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--dc-bad-text);
+}
+/* Bring a friend (Figma's pale-lime card, r16, 16 in, 10 apart); the lime Button/S. */
+.dc-scope .rg .rg-friend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  background: #fdffd6;
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-friend {
+  background: #262a1b;
+}
+.dc-scope .rg .rg-friend > * {
+  margin: 0;
+}
+.dc-scope .rg .rg-friend-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+  color: var(--dc-ink);
+}
+.dc-scope .rg .rg-friend-text {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-text);
+}
+.dc-scope .rg .rg-friend-go {
+  border-color: #c5cf3a;
+  background: #f9ffa1;
+  color: #111827;
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-friend-go {
+  border-color: #6d7236;
+}
+/* W11.6 / W11.7 kickers: teal for an application, amber for the waiting list. */
+.dc-scope .rg .rg-done-kicker--sent {
+  color: #0c7360;
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-done-kicker--sent {
+  color: #4fcdb0;
+}
+.dc-scope .rg .rg-done-kicker--wait {
+  color: #92400e;
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-done-kicker--wait {
+  color: #e3b86a;
+}
+/* W11.6 the three steps from here: 14/600 over 14/21, 2 apart; 20 between them. */
+.dc-scope .rg .rg-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rg-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dc-scope .rg .rg-next li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dc-scope .rg .rg-next p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-text);
+}
+.dc-scope .rg .rg-next .rg-next-title {
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dc-ink);
+}
+/* "See my request" / "Leave the waitlist": Figma's outlined Button, full width, 44, Bebas 20. */
+.dc-scope .rg .rg-done-go.dc-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 10px 20px 8px;
+  border: 1px solid var(--dc-line);
+  border-radius: 4px;
+  background: var(--dc-bg);
+  font-family: var(--dc-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dc-ink);
+}
+.dc-scope .rg .rg-done-go.dc-btn:hover {
+  border-color: var(--dc-ink);
+}
+/* W11.7 "If a spot opens": a card, 16 in, 8 apart; the title 15/700, the points 14/21 in ink. */
+.dc-scope .rg .rg-ifspot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--dc-line);
+  border-radius: 16px;
+  background: var(--dc-bg);
+}
+.dc-scope .rg .rg-ifspot p,
+.dc-scope .rg .rg-ifspot ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dc-scope .rg .rg-ifspot-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+  color: var(--dc-ink);
+}
+.dc-scope .rg .rg-ifspot ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dc-scope .rg .rg-ifspot li {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-ink);
+}
+/* W11.4 Payment didn't go through: Figma's Alert (r8, 14/16 in, the 20 icon 12 from its words), then the hold 16/24. */
+.dc-scope .rg .rg-failed {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-failed {
+  border-color: #5b2b25;
+  background: #2d1613;
+}
+.dc-scope .rg .rg-failed-icon {
+  display: flex;
+  flex: 0 0 auto;
+  color: #b91c1c;
+}
+.dc-scope .rg .rg-failed-icon svg {
+  display: block;
+}
+.dc-scope .rg .rg-failed > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dc-scope .rg .rg-failed p,
+.dc-scope .rg .rg-failed-hold {
+  margin: 0;
+}
+.dc-scope .rg .rg-failed-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #991b1b;
+}
+:root[data-theme="dark"] .dc-scope .rg .rg-failed-icon,
+:root[data-theme="dark"] .dc-scope .rg .rg-failed-title {
+  color: #f08b7d;
+}
+.dc-scope .rg .rg-failed-text {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--dc-ink);
+}
+.dc-scope .rg .rg-failed-hold {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--dc-ink);
 }

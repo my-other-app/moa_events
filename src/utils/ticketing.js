@@ -67,6 +67,18 @@ function parseType(t) {
   };
 }
 
+/**
+ * How many places usually open before the day (`waitlist.typical_openings: {low, high}`, Q22: backend ask, optional):
+ * "20–40" for Figma W11.7's "Spots open when people cancel — usually 20–40 before the day". Null when not sent.
+ */
+export function typicalOpenings(v) {
+  const o = obj(v);
+  const low = count(o?.low);
+  const high = count(o?.high);
+  if (!low || !high || high < low) return null;
+  return low === high ? String(low) : `${low}–${high}`;
+}
+
 /** One of the viewer's places in line (`viewer_waitlist`, or what joining answers). */
 export function parseWaitlistEntry(e) {
   const o = obj(e);
@@ -114,8 +126,15 @@ export function parseTicketing(raw) {
     requiresChoice: o.requires_choice === true,
     available: count(o.available),
     soldOut: o.sold_out === true,
-    waitlist: { enabled: wl.enabled === true, offerHours: hours && hours > 0 ? hours : 24, waiting: count(wl.waiting) },
-    viewerWaitlist: Array.isArray(o.viewer_waitlist) ? o.viewer_waitlist.map(parseWaitlistEntry).filter(Boolean) : [],
+    waitlist: {
+      enabled: wl.enabled === true,
+      offerHours: hours && hours > 0 ? hours : 24,
+      waiting: count(wl.waiting),
+      ...(typicalOpenings(wl.typical_openings) ? { usually: typicalOpenings(wl.typical_openings) } : {}),
+    },
+    viewerWaitlist: Array.isArray(o.viewer_waitlist)
+      ? o.viewer_waitlist.map(parseWaitlistEntry).filter(Boolean)
+      : [],
     // The club reviews every registration (registration approval): the form's goes in under review.
     requiresApproval: o.requires_approval === true,
     viewerRequest: viewerRequest(o.viewer_request),

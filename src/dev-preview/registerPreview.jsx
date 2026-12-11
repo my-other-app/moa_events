@@ -51,7 +51,7 @@ export function fakeAuth(signedIn) {
 }
 
 /** The register page as a frame draws it: who is reading, and what is already typed (the tab's draft). */
-export default function RegisterPreview({ event, club, signedIn = true, draft = null, search = "" }) {
+export default function RegisterPreview({ event, club, signedIn = true, draft = null, search = "", done = null }) {
   // Before the form reads it: the draft, and the step in the address.
   useState(() => {
     if (typeof window === "undefined") return null;
@@ -59,6 +59,9 @@ export default function RegisterPreview({ event, club, signedIn = true, draft = 
     sessionStorage.removeItem("moa.onetap");
     sessionStorage.setItem("moa.onetap", "1");
     if (draft) sessionStorage.setItem(`moa.register.${event.id}`, JSON.stringify(draft));
+    // After registering (W11.5, W11.6): the ticket or the request the page shows, as the form keeps it.
+    sessionStorage.removeItem(`moa.register.done.${event.id}`);
+    if (done) sessionStorage.setItem(`moa.register.done.${event.id}`, JSON.stringify({ eventId: event.id, ...done }));
     if (search && window.location.search !== search) window.history.replaceState(null, "", `${window.location.pathname}${search}`);
     return null;
   });

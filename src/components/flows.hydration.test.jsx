@@ -106,7 +106,7 @@ describe("the registration form", () => {
     sessionStorage.setItem("moa.register.done.123", JSON.stringify({ eventId: "123", ticket_id: "MOA77", name: "Asha Rao", email: "asha@example.org", paid: false, amount: 0 }));
     mounted = await hydrate(at("/events/hack-night-04/register", <Register event={page.event} club={page.club} />));
     expect(mounted.problems).toEqual([]);
-    expect(await within(mounted.host).findByText("MOA77")).toBeInTheDocument();
+    expect(await within(mounted.host).findByText(/Ticket #MOA77/)).toBeInTheDocument();
   });
 });
 

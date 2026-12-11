@@ -55,6 +55,10 @@ export function registerEvent(e, page = null) {
     registration_open: e.registration_open,
     category: e.category,
     url: e.url,
+    // When an application hears back (Q34; W11.6's "We’ll let you know by Mon 25 Jan").
+    ...(e.decide_by ? { decide_by: e.decide_by } : {}),
+    // Where the door scans tickets (W11.5's "Show the QR at Gate 2."; backend ask).
+    ...(e.entry_point ? { entry_point: e.entry_point } : {}),
     // Why a cancelled event was called off, for the page that says so.
     ...(e.cancellation ? { cancellation: e.cancellation } : {}),
     // "Free cancellation until …" on the Pay step (W11.3).

@@ -67,10 +67,11 @@ export function Lines({ lines, total, onRemoveCode = null }) {
  * the API's request doesn't carry it), so nothing is said of it rather than
  * "Venue to be announced".
  */
-export function Summary({ event, club, lines = null, total = null, picked = false, place = true, ask = true, onRemoveCode = null }) {
+export function Summary({ event, club, lines = null, total = null, picked = false, place = true, ask = true, onRemoveCode = null, price: said = null }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
-  const sched = scheduleLines(event);
+  // Figma W11: the start only ("Sun 20 Dec 2026 · 09:00 IST"; a 48-hour hackathon too, W11.6); the event page has the rest.
+  const sched = scheduleLines({ starts_at: event.starts_at, status: event.status });
   const where = event.is_online ? "Online" : event.location_name || "Venue to be announced";
   const left = seatsLeft(event);
   const brief = [whenLine(event.starts_at), place ? where : null].filter(Boolean).join(" · ");
@@ -79,10 +80,12 @@ export function Summary({ event, club, lines = null, total = null, picked = fals
   const ticketLine = hasOrder ? lines.find((l) => l.amount === null || l.amount >= 0) : null;
   const price = total === null ? (hasOrder ? "Paid" : null) : total > 0 ? rupees(total) : "Free";
   // A named ticket: its own price ("Student ticket · ₹299", Figma W11.3); the lines under it say the rest.
+  // `said`: the card's line when there is no order to read it from (the ticket after registering, W11.5).
   const priceLine =
-    ticketLine && ticketLine.label !== "Ticket" ? `${ticketLine.label} · ${ticketLine.amount === null ? "Paid" : ticketLine.amount > 0 ? rupees(ticketLine.amount) : "Free"}` : price;
-  // Only a paid order, or one with more than a ticket, lists its lines on the card.
-  const listed = hasOrder && (lines.length > 1 || (total ?? 1) > 0);
+    said ||
+    (ticketLine && ticketLine.label !== "Ticket" ? `${ticketLine.label} · ${ticketLine.amount === null ? "Paid" : ticketLine.amount > 0 ? rupees(ticketLine.amount) : "Free"}` : price);
+  // Only an order of more than a ticket (a code, add-ons) lists its lines on the card: one ticket is its own line (Figma W11.4).
+  const listed = hasOrder && lines.length > 1;
 
   return (
     <aside className={`rg-sum${open ? " is-open" : ""}${listed ? " is-listed" : ""}`} aria-label="Your registration">
@@ -97,7 +100,7 @@ export function Summary({ event, club, lines = null, total = null, picked = fals
             {sched ? (
               <p className="rg-sum-line">
                 {/* Figma W11: the start only ("Sun 20 Dec 2026 · 09:00 IST"); the event page has the rest. */}
-                <time dateTime={event.starts_at}>{sched.day}</time> · {sched.time.replace(/–\d\d:\d\d/, "")}
+                <time dateTime={event.starts_at}>{sched.day}</time> · {sched.time}
               </p>
             ) : null}
             {place ? <p className="rg-sum-line">{where}</p> : null}

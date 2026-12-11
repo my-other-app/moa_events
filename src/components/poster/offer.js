@@ -26,7 +26,7 @@ export function usePosterOffer(ticketid, { skip = false, load = postersApi.avail
       .then(
         (p) => {
           if (!alive) return;
-          setOffer(p?.available ? { phrase: p.moment?.phrase || null, made: Boolean(p.photo) || p.formats.some((f) => f.render.status === "ready") } : null);
+          setOffer(p?.available ? { phrase: p.moment?.phrase || null, referral: p.referral || null, made: Boolean(p.photo) || p.formats.some((f) => f.render.status === "ready") } : null);
         },
         () => alive && setOffer(null),
       );

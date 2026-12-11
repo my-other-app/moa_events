@@ -833,6 +833,9 @@ export function parseEventDetail(e) {
       city: parseEventCity,
       venue_address: (v, all) => (all.is_online ? null : str(v)?.trim() || null),
       venue_notes: (v, all) => (all.is_online ? null : str(v)?.trim() || null),
+      // Where the door scans tickets ("Gate 2"; backend ask, W11.5): "Show the QR at Gate 2." Else "the entrance".
+      entry_point: (v, all) =>
+        all.is_online ? null : str(v)?.trim().slice(0, 60) || null,
       rescheduled: parseRescheduled,
       // A paid ticket can be given back for a refund until this time (null: until the start); the card's foot (W10.02).
       paid_self_cancel: (v) => v === true,

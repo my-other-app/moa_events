@@ -61,6 +61,75 @@ export const PREVIEWS = {
     const club = registerClub(parseEventPage(geminiHackathon()).club);
     return <RegisterPreview event={registerEvent(page.event, page)} club={club} />;
   },
+  // W11.4 Payment failed (344:52949…): the W11.3 fixture without the code; the capture presses Pay and a stand-in
+  // Razorpay fails the try (e2e/tools/capture.mjs), at ?step=pay&ticket_type=21 (e2e/tools/frames.txt).
+  "w11-4": () => {
+    const page = parseEventPage(flutterForwardKochi());
+    const club = registerClub(parseEventPage(geminiHackathon()).club);
+    return (
+      <RegisterPreview event={registerEvent(page.event, page)} club={club} />
+    );
+  },
+  // W11.5 You're going (344:53365…): Meera's free ticket, signed in; the poster offer with referrals (api-stubs "w11-5").
+  "w11-5": () => {
+    const page = parseEventPage(geminiHackathon({ entry_point: "Gate 2" }));
+    const done = {
+      ticket_id: "GH-0412",
+      name: "Meera Iyer",
+      email: "meera.i@example.com",
+      paid: false,
+      amount: 0,
+      account: "meera.i@example.com",
+    };
+    return (
+      <RegisterPreview
+        event={registerEvent(page.event, page)}
+        club={registerClub(page.club)}
+        done={done}
+      />
+    );
+  },
+  // W11.6 Application sent (344:53764…): the civic tech hackathon as the frame's card names it, under review.
+  "w11-6": () => {
+    const page = parseEventPage(
+      civicTechHackathon({
+        name: "Civic tech hackathon",
+        location_name: "Kerala Startup Mission, Kochi",
+      }),
+    );
+    const club = registerClub(parseEventPage(geminiHackathon()).club);
+    const done = {
+      kind: "request",
+      request: {
+        id: 61,
+        token: "PxRequestToken0123456789abcdefgh",
+        status: "pending",
+      },
+      name: "Meera Iyer",
+      email: "meera.i@example.com",
+      pays: false,
+      amount: 0,
+    };
+    return (
+      <RegisterPreview
+        event={registerEvent(page.event, page)}
+        club={club}
+        done={done}
+      />
+    );
+  },
+  // W11.7 Joined the waitlist (344:54228…): Meera, signed in, #39 in line for the full Gemini hackathon (api-stubs "w11-7").
+  "w11-7": () => {
+    const page = parseEventPage(
+      geminiHackathon({ going: 475, seats_left: 0, interests: [] }),
+    );
+    return (
+      <RegisterPreview
+        event={registerEvent(page.event, page)}
+        club={{ ...registerClub(page.club), whatsapp_updates: true }}
+      />
+    );
+  },
   // W12.1 Your ticket (345:56090…): Meera's ticket, read in the browser (e2e/tools/api-stubs.json "w12-1").
   "w12-1": () => <TicketPreview ticketid="GH-0412" />,
   // W12.2 Cancel (345:56507…): Meera's paid Student ticket for Flutter Forward Kochi, ₹199 back (api-stubs "w12-2").

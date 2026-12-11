@@ -136,7 +136,7 @@ describe("registering signed in", () => {
     // A free ticket registers from the details (no review step).
     expect(document.querySelector(".rg-go")).toHaveTextContent("Register");
     go();
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
     expect(eventsApi.registerForEvent).toHaveBeenCalledWith("124", {
       full_name: "Asha Rao",
       email: "asha@example.org",
@@ -145,11 +145,15 @@ describe("registering signed in", () => {
       accepts_approval: true,
       follow_club: true,
     });
-    expect(screen.getByText("It’s in your MyOtherApp app")).toBeInTheDocument();
-    expect(screen.queryByText("Your ticket is also in your email.")).toBeNull();
-    expect(screen.queryByText(/Sign in to the MyOtherApp app with/)).toBeNull();
-    // The page's own link (the header has one too, signed in).
-    expect(screen.getAllByRole("link", { name: "My tickets" }).find((l) => !l.closest("header"))).toHaveAttribute("href", "/me/tickets");
+    // Figma W11.5: signed in, the ticket is in the email and under My tickets; Apple Wallet is offered.
+    expect(
+      screen.getByText(
+        /Your ticket is in your email and under My tickets\. Show the QR at the entrance\./,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add to Apple Wallet" }),
+    ).toBeInTheDocument();
     // No guest token: the ticket is the account's.
     expect(localStorage.getItem("access_token")).toBeNull();
   });
@@ -182,8 +186,8 @@ describe("registering signed in", () => {
     expect(razorpay.prefill).toEqual({ name: "Asha Rao", email: "asha@example.org", contact: "98765 43210", method: "upi" });
     await act(() => razorpay.handler({ razorpay_order_id: "order_1", razorpay_payment_id: "pay_1" }));
     expect(paymentsApi.verifyPayment).toHaveBeenCalledWith("order_1", "pay_1");
-    expect(await heading(/You.re in/)).toBeInTheDocument();
-    expect(screen.getByText("It’s in your MyOtherApp app")).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
+    expect(screen.getByText(/and under My tickets/)).toBeInTheDocument();
   });
 
   it("points an account already on the list to My tickets, not to another email", async () => {
@@ -265,9 +269,11 @@ describe("signed in, with a registration already there", () => {
     expect(razorpay).toMatchObject({ key: "rzp_test_club_not_real", order_id: "order_9", prefill: { name: "Asha Rao", email: "asha@example.org" } });
     await act(() => razorpay.handler({ razorpay_order_id: "order_9", razorpay_payment_id: "pay_9" }));
     expect(paymentsApi.verifyPayment).toHaveBeenCalledWith("order_9", "pay_9");
-    expect(await heading(/You.re in/)).toBeInTheDocument();
-    expect(screen.getByText("MOA9")).toBeInTheDocument();
-    expect(screen.getByText(/your payment of ₹250 went through/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
+    expect(screen.getByText(/Ticket #MOA9/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Your payment of ₹250 went through/),
+    ).toBeInTheDocument();
     expect(eventsApi.registerForEvent).not.toHaveBeenCalled();
   });
 
@@ -277,7 +283,7 @@ describe("signed in, with a registration already there", () => {
     showMine(closed, mine());
     expect(await heading("Finish your payment")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Finish payment" }));
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
     expect(window.Razorpay).not.toHaveBeenCalled();
     expect(eventsApi.registerForEvent).not.toHaveBeenCalled();
   });
@@ -330,9 +336,14 @@ describe("signed in, with a registration already there", () => {
     fireEvent.click(within(alert).getByRole("button", { name: "Finish payment" }));
     await waitFor(() => expect(window.Razorpay).toHaveBeenCalledTimes(1));
     expect(paymentsApi.createPaymentOrder).toHaveBeenCalledWith("123", "reg-9");
-    await act(() => razorpay.handler({ razorpay_order_id: "order_9", razorpay_payment_id: "pay_9" }));
-    expect(await heading(/You.re in/)).toBeInTheDocument();
-    expect(screen.getByText("MOA9")).toBeInTheDocument();
+    await act(() =>
+      razorpay.handler({
+        razorpay_order_id: "order_9",
+        razorpay_payment_id: "pay_9",
+      }),
+    );
+    expect(await heading(/You.re going/)).toBeInTheDocument();
+    expect(screen.getByText(/Ticket #MOA9/)).toBeInTheDocument();
   });
 });
 
@@ -360,7 +371,7 @@ describe("registering signed out, with sign-in on", () => {
     fireEvent.change(field(/^Phone/), { target: { value: "98765 43210" } });
     await toLast();
     go();
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
     expect(eventsApi.registerForEvent).toHaveBeenCalledWith("124", {
       full_name: "Asha Rao",
       email: "asha@example.org",
@@ -369,8 +380,12 @@ describe("registering signed out, with sign-in on", () => {
       accepts_approval: true,
       follow_club: true,
     });
-    expect(screen.getByText("Your ticket is also in your email.")).toBeInTheDocument();
-    expect(screen.queryByText("It’s in your MyOtherApp app")).toBeNull();
+    expect(
+      screen.getByText(/Your ticket is in your email\. Show the QR/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add to Apple Wallet" }),
+    ).toBeNull();
   });
 
   it("signing in part-way fills in the account's email and keeps what was typed", async () => {
@@ -444,7 +459,7 @@ describe("registering signed out, with sign-in on", () => {
     fireEvent.change(field(/^Phone/), { target: { value: "98765 00000" } });
     await toLast();
     go();
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
     expect(eventsApi.registerForEvent).toHaveBeenCalledWith("124", {
       full_name: "Ravi Kumar",
       email: "ravi@example.org",
@@ -453,7 +468,7 @@ describe("registering signed out, with sign-in on", () => {
       accepts_approval: true,
       follow_club: true,
     });
-    expect(screen.getByText("It’s in your MyOtherApp app")).toBeInTheDocument();
+    expect(screen.getByText(/and under My tickets/)).toBeInTheDocument();
   });
 
   it("offers signing in to finish a registration waiting for payment", async () => {

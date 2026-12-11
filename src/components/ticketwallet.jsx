@@ -8,7 +8,7 @@ import { eventsApi } from "@/api/events";
  * ticket's token, then handed to the browser as a .pkpass (Safari offers to
  * add it to Wallet; elsewhere it downloads). A failure is said under the row.
  */
-export function WalletButton({ ticketid }) {
+export function WalletButton({ ticketid, label = "Apple Wallet" }) {
   const [state, setState] = useState("idle"); // idle | busy | failed
   const add = async () => {
     if (state === "busy") return;
@@ -31,7 +31,7 @@ export function WalletButton({ ticketid }) {
   return (
     <>
       <button type="button" className="ep-action" onClick={add} disabled={state === "busy"} aria-describedby={state === "failed" ? `tk-wallet-${ticketid}` : undefined}>
-        Apple Wallet
+        {label}
       </button>
       {state === "failed" ? (
         <p className="tk-download-error" id={`tk-wallet-${ticketid}`} role="alert">

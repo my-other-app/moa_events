@@ -16,12 +16,40 @@ import { paymentsApi } from "../api/payments";
  */
 export const checkoutKey = (order, fallback = process.env.NEXT_PUBLIC_RAZORPAY_KEY) => order?.key_id || fallback;
 
+/** Figma W11.4's words under the reason: a failed try that took money gives it back by itself (Razorpay, 5–7 working days). */
+export const FAILED_TEXT =
+  "If money left your account, it comes back automatically in 5–7 working days — no need to contact us.";
+
+/** Whole minutes until a registration's hold ends (`hold_expires_at`), rounded up; null when unknown or over. */
+export function holdMinutesLeft(iso, now = Date.now()) {
+  const t = Date.parse(iso || "");
+  if (!Number.isFinite(t) || t <= now) return null;
+  const m = Math.ceil((t - now) / 60000);
+  return m <= 24 * 60 ? m : null;
+}
+
+/**
+ * Why a try failed (Figma W11.4 "Your UPI app declined the payment"), from Razorpay's `payment.failed` error and the way
+ * picked: the person's own cancel, a timeout, else a decline by the UPI app, the bank or the card's bank.
+ */
+export function failedReason(error, method = null) {
+  const reason = String(error?.reason || "");
+  if (/cancel/.test(reason)) return "The payment was cancelled";
+  if (/timed?_?out|expired/.test(reason)) return "The payment timed out";
+  if (method === "upi") return "Your UPI app declined the payment";
+  if (method === "card") return "Your bank declined the card payment";
+  if (method === "netbanking") return "Your bank declined the payment";
+  return "The payment was declined";
+}
+
 /**
  * Opens Razorpay's checkout for an order. `onSuccess()` once the server has
  * checked the payment (or says the order was already paid: a second tap, or
  * Razorpay's own word reaching it first); otherwise `onFailure(reason, error)`
  * with reason "load" (the checkout never opened), "verify" (paid, but not
- * confirmed: `error` says why) or "dismissed" (closed before paying).
+ * confirmed: `error` says why), "failed" (closed after Razorpay said a try
+ * failed: `error` is its `payment.failed` error) or "dismissed" (closed
+ * before paying).
  */
 export const processPayment = async ({
   paymentData,
@@ -69,12 +97,20 @@ export const processPayment = async ({
     },
     modal: {
       ondismiss: () => {
-        onFailure("dismissed");
+        // A try that failed (declined, timed out) and then the window closed: Figma W11.4, not "not completed".
+        if (failed) onFailure("failed", failed);
+        else onFailure("dismissed");
       },
     },
   };
 
+  let failed = null;
   const rzp = new window.Razorpay(options);
+  if (typeof rzp.on === "function") {
+    rzp.on("payment.failed", (r) => {
+      failed = (r && r.error) || {};
+    });
+  }
   rzp.open();
 };
 
@@ -210,9 +246,21 @@ const helpFor = (error) => ({ topic: "payments", errorCode: error?.code || null,
  *   kept      what is kept after a closed checkout: "details" (the form) or
  *             "registration" (Finish payment)
  */
-export function describePayment(outcome, error = null, { email = null, kept = "details" } = {}) {
+export function describePayment(
+  outcome,
+  error = null,
+  { email = null, kept = "details", method = null } = {},
+) {
   const to = email || "your email";
   if (outcome === "paid" || outcome === "nothing_due") return null;
+  if (outcome === "failed")
+    return {
+      tone: "error",
+      failed: true,
+      title: "Payment didn’t go through",
+      reason: failedReason(error, method),
+      text: FAILED_TEXT,
+    };
   if (outcome === "dismissed") {
     return {
       tone: "calm",

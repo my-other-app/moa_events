@@ -228,7 +228,7 @@ describe("choosing a ticket", () => {
     await toLast();
     expect(screen.getByRole("button", { name: "Register" })).toBeInTheDocument();
     go();
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
     expect(eventsApi.registerForEvent.mock.calls[0][1].ticket_type_id).toBe(15);
     // A link with no key sends none (an older link, before keys).
     expect(eventsApi.registerForEvent.mock.calls[0][1].ticket_key).toBeUndefined();
@@ -339,8 +339,10 @@ describe("a discount code", () => {
     expect(screen.getByRole("button", { name: "Register" })).toBeInTheDocument();
 
     go();
-    expect(await heading(/You.re in/)).toBeInTheDocument();
-    expect(screen.getByText(/Your code EARLY20 covered the ticket/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Your code EARLY20 covered the ticket/),
+    ).toBeInTheDocument();
     const payload = eventsApi.registerForEvent.mock.calls[0][1];
     expect(payload.discount_code).toBe("EARLY20");
     // One ticket, chosen by nobody: sent as it always was.

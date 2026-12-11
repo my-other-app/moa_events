@@ -138,21 +138,26 @@ describe("a paid event whose club reviews every registration", () => {
     expect(document.querySelector(".rg-main")).not.toHaveTextContent(OLD_WORDS);
 
     go();
-    expect(await heading("You’re registered!")).toBeInTheDocument();
+    expect(await heading(/We’ll let you know/)).toBeInTheDocument();
     const [, payload] = eventsApi.registerForEvent.mock.calls[0];
     expect(payload).toEqual({ full_name: "Asha Rao", email: "asha@example.org", phone: "98765 43210", additional_details: {}, accepts_approval: true, follow_club: true });
     expect(paymentsApi.createPaymentOrder).not.toHaveBeenCalled();
     expect(window.Razorpay).not.toHaveBeenCalled();
 
-    expect(screen.getByText(/If yours is confirmed, your ticket/)).toHaveTextContent(
-      "Circuit Society reviews every registration. If yours is confirmed, your ticket will come by email.",
-    );
-    expect(screen.getByText(/check on your registration/)).toHaveTextContent("We’ve emailed you a link to check on your registration, at asha@example.org.");
-    expect(screen.getByText(/Nothing has been charged/)).toHaveTextContent("Nothing has been charged. If yours is confirmed, we’ll email you a link to pay ₹250.");
-    expect(screen.getByRole("link", { name: "See your registration" })).toHaveAttribute("href", `/requests/${TOKEN}`);
-    expect(screen.getByRole("link", { name: "Back to the event" })).toHaveAttribute("href", "/events/hack-night-04");
-    expect(screen.getAllByText("asha@example.org").length).toBeGreaterThan(0);
-    expect(document.querySelector(".rg-main")).not.toHaveTextContent(OLD_WORDS);
+    // Figma W11.6: what happens next, in three steps; a paid ticket is paid for once accepted.
+    expect(screen.getByText("Application sent")).toBeInTheDocument();
+    expect(
+      screen.getByText(/You’ll get an email either way/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Accepted → a link to pay ₹250; nothing is charged till then/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "See my request" }),
+    ).toHaveAttribute("href", `/requests/${TOKEN}`);
+    // Figma W11.6 itself says "request" after applying ("See my request", "Your request page"): the old words stay off the form only.
     // No ticket, no QR.
     expect(screen.queryByRole("region", { name: "Your ticket" })).toBeNull();
   });
@@ -168,12 +173,16 @@ describe("a paid event whose club reviews every registration", () => {
     eventsApi.registerForEvent.mockResolvedValue(APPROVAL);
     await toReview(reviewing(paid));
     go();
-    await heading("You’re registered!");
-    expect(JSON.parse(sessionStorage.getItem("moa.register.done.123"))).toMatchObject({ kind: "request", request: { token: TOKEN } });
+    await heading(/We’ll let you know/);
+    expect(
+      JSON.parse(sessionStorage.getItem("moa.register.done.123")),
+    ).toMatchObject({ kind: "request", request: { token: TOKEN } });
     cleanup();
     show(reviewing(paid));
-    expect(await heading("You’re registered!")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See your registration" })).toHaveAttribute("href", `/requests/${TOKEN}`);
+    expect(await heading(/We’ll let you know/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "See my request" }),
+    ).toHaveAttribute("href", `/requests/${TOKEN}`);
     cleanup();
     await waitFor(() => expect(sessionStorage.getItem("moa.register.done.123")).toBeNull());
   });
@@ -195,10 +204,15 @@ describe("the form sent again for an address with a registration open", () => {
     await toReview(reviewing(paid));
     go();
     expect(await heading("You’ve already registered")).toBeInTheDocument();
-    expect(screen.getByText(/emailed the link to your registration/)).toHaveTextContent("We’ve emailed the link to your registration to asha@example.org again.");
-    expect(screen.queryByText(/check on your registration/)).toBeNull();
-    expect(screen.queryByRole("link", { name: "See your registration" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Back to the event" })).toHaveAttribute("href", "/events/hack-night-04");
+    expect(
+      screen.getByText(/emailed the link to your registration/),
+    ).toHaveTextContent(
+      "We’ve emailed the link to your registration to asha@example.org again.",
+    );
+    expect(screen.queryByRole("link", { name: "See my request" })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Back to the event" }),
+    ).toHaveAttribute("href", "/events/hack-night-04");
   });
 
   it("one the club confirmed already says so", async () => {
@@ -206,9 +220,13 @@ describe("the form sent again for an address with a registration open", () => {
     await toReview(reviewing(paid));
     go();
     expect(await heading("Your registration is confirmed")).toBeInTheDocument();
-    expect(screen.getByText(/has confirmed it/)).toHaveTextContent("You registered for Hack Night 04 already, and Circuit Society has confirmed it.");
-    expect(screen.queryByText(/Nothing has been charged/)).toBeNull();
-    expect(screen.getByRole("link", { name: "See your registration" })).toHaveAttribute("href", `/requests/${TOKEN}`);
+    expect(screen.getByText(/has confirmed it/)).toHaveTextContent(
+      "You registered for Hack Night 04 already, and Circuit Society has confirmed it.",
+    );
+    expect(screen.queryByText(/nothing is charged/)).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "See my request" }),
+    ).toHaveAttribute("href", `/requests/${TOKEN}`);
   });
 });
 
@@ -323,7 +341,7 @@ describe("signed in, with an earlier registration and none open", () => {
     // Said on the first step, which (nothing to pay now) is also the one that registers.
     expect(earlierNote()).toHaveTextContent("You cancelled your registration");
     go();
-    expect(await heading("You’re registered!")).toBeInTheDocument();
+    expect(await heading(/We’ll let you know/)).toBeInTheDocument();
     expect(eventsApi.registerForEvent).toHaveBeenCalledTimes(1);
   });
 
@@ -400,11 +418,11 @@ describe("a free event whose club reviews every registration", () => {
     expect(screen.queryByText(/You pay only/)).toBeNull();
     expect(document.querySelector(".rg-bar-total")).toHaveTextContent("PriceFree");
     go();
-    expect(await heading("You’re registered!")).toBeInTheDocument();
+    expect(await heading(/We’ll let you know/)).toBeInTheDocument();
     expect(screen.queryByText(/Nothing has been charged/)).toBeNull();
   });
 
-  it("signed in, says it's in My tickets too, under Under review", async () => {
+  it("signed in, links its request page", async () => {
     enableSignIn();
     signInAs();
     eventsApi.registerForEvent.mockResolvedValue(APPROVAL);
@@ -413,10 +431,10 @@ describe("a free event whose club reviews every registration", () => {
     fireEvent.change(field(/^Phone/), { target: { value: "98765 43210" } });
     await toLast();
     go();
-    expect(await heading("You’re registered!")).toBeInTheDocument();
-    expect(screen.getByText(/too, under/)).toHaveTextContent("It’s in My tickets too, under “Under review”.");
-    // The page's own link (the header has one too, signed in).
-    expect(screen.getAllByRole("link", { name: "My tickets" }).find((l) => !l.closest("header"))).toHaveAttribute("href", "/me/tickets");
+    expect(await heading(/We’ll let you know/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "See my request" }),
+    ).toHaveAttribute("href", `/requests/${TOKEN}`);
   });
 });
 
@@ -469,8 +487,10 @@ describe("add-ons sent after the club turned reviewing on", () => {
     expect(screen.getByRole("button", { name: "Register" })).toBeInTheDocument();
     expect(eventsApi.registerForEvent.mock.calls[0][1].store).toEqual([{ item_id: "tee", variant_id: "m", qty: 1 }]);
     go();
-    expect(await heading("You’re registered!")).toBeInTheDocument();
-    expect(eventsApi.registerForEvent.mock.calls[1][1]).not.toHaveProperty("store");
+    expect(await heading(/We’ll let you know/)).toBeInTheDocument();
+    expect(eventsApi.registerForEvent.mock.calls[1][1]).not.toHaveProperty(
+      "store",
+    );
     expect(paymentsApi.createPaymentOrder).not.toHaveBeenCalled();
   });
 });
@@ -484,8 +504,10 @@ describe("an event without the setting", () => {
     expect(screen.queryByText(/reviews every registration/)).toBeNull();
     expect(document.querySelector(".rg-bar-total")).toHaveTextContent("TotalFree");
     go();
-    expect(await heading(/You.re in/)).toBeInTheDocument();
-    expect(eventsApi.registerForEvent.mock.calls[0][1].accepts_approval).toBe(true);
+    expect(await heading(/You.re going/)).toBeInTheDocument();
+    expect(eventsApi.registerForEvent.mock.calls[0][1].accepts_approval).toBe(
+      true,
+    );
   });
 
   it("still shows the registration under review when the server answers with one (the club turned it on meanwhile)", async () => {
@@ -493,7 +515,7 @@ describe("an event without the setting", () => {
     await toReview(paid);
     expect(screen.getByRole("button", { name: "Pay ₹250 with UPI" })).toBeInTheDocument();
     go();
-    expect(await heading("You’re registered!")).toBeInTheDocument();
+    expect(await heading(/We’ll let you know/)).toBeInTheDocument();
     expect(paymentsApi.createPaymentOrder).not.toHaveBeenCalled();
   });
 

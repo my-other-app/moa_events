@@ -172,3 +172,14 @@ W1.1-1440 both 120,765,620,854 # Q38 (owner 11 Dec): "Near you · Coming up near
 W1.1-834 both 48,606,460,689 # Q38 (owner 11 Dec): "Coming up near {city}" and its honest eyebrow and line
 W1.1-390 both 20,619,370,732 # Q38 (owner 11 Dec): "Coming up near {city}" and its honest eyebrow and line
 W1.1-1440 both 900,4190,1320,4290 # Q40 (owner 11 Dec): the stores' official badges on the app band in place of Figma's download-arrow buttons (Figma's own note asks for them); 834/390 already inside the Q6 band masks
+W11.5-1440 both 163,284,259,380 # Q47 (owner 11 Dec): the ticket's own QR (its code) in place of Figma's placeholder pattern
+W11.5-834 both 91,423,187,519 # Q47 (owner 11 Dec): the ticket's own QR in place of Figma's placeholder pattern
+W11.5-390 both 147,383,243,479 # Q47 (owner 11 Dec): the ticket's own QR in place of Figma's placeholder pattern
+W11.5-834 both 0,846,834,1651 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W11.5-390 dark 0,1900,390,1901 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row (1900.6)
+W11.6-834 both 0,693,834,1498 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W11.6-390 dark 0,1645,390,1646 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
+W11.7-834 both 0,664,834,1469 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W11.7-390 dark 0,1628,390,1629 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row
+W11.4-834 both 0,712,834,1517 # Q6 (owner 8 Dec): Figma slip — the tablet footer is drawn at x 16; the site keeps the 48 margin
+W11.4-390 dark 0,1661,390,1662 # Q25 (owner 9 Dec): Figma's frame ends part-way through its last row

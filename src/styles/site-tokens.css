@@ -43,13 +43,24 @@
   }
 }
 
+@font-face {
+  font-family: "DM Sans Arrows";
+  src: url("/fonts/dm-sans-arrows.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2190-2199;
+}
+
 /* Aliases that read other tokens: declared at the root and again in the dark gate. */
 :root,
 :root[data-theme="dark"] .dc-page:has([data-dark]),
 :root[data-theme="dark"]:has(.dc-page [data-dark]) .ac-sheet {
   /* Figma --dc-primary is the teal of the stepper's current step, the same values as --dc-link-text. */
   --dc-primary: var(--dc-link-text);
-  --dc-font: var(--dc-font-sans);
+  /* DM Sans's own arrows (→ in "Accepted → your ticket is attached", Figma W11.6/W12.6): next/font's latin subset
+     has none, so the browser drew Arial's. A face with only U+2190–2199 (public/fonts, cut from DM Sans, OFL) comes first. */
+  --dc-font: "DM Sans Arrows", var(--dc-font-sans);
   --dc-mono: var(--dc-font-mono);
   /* Every field border (inputs, selects, search, checkboxes): one grey. */
   --dc-field: var(--dc-field-line);

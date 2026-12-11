@@ -3,18 +3,17 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { eventPath } from "@/utils/eventpage";
+import { formatDay } from "@/utils/format";
 import { rupees } from "@/utils/register";
-import { clubName, requestPath, underReviewNote } from "@/utils/requests";
-import Icon from "../discover/icons";
+import { clubName, requestPath } from "@/utils/requests";
 import { Summary } from "./summary";
 
 /**
- * After registering for an event that reviews registrations (registration
- * approval): the registration is under review, and there is no ticket yet.
- * What happens next, said once: the club reviews it, the email came, the
- * ticket (or, for a paid ticket, the link to pay) follows by email if it is
- * confirmed. The registration's own page (/requests/{token}) says where it
- * stands, and is where it can be cancelled.
+ * After applying to an event that reviews registrations (Figma W11.6
+ * "Application sent"): when the club decides (`decide_by`, Q34; else "by
+ * email"), how many it picks (the event's capacity), the three steps from
+ * here, and "See my request" (/requests/{token}, where it can be withdrawn).
+ * No ticket yet; a paid one is paid for once accepted.
  *
  * `done`: {kind: "request", request: {id, token, path, status}, name, email,
  * account, pays, amount, ticket_type}, as the form keeps it for a reload.
@@ -23,8 +22,7 @@ import { Summary } from "./summary";
  * already: the API answers with that registration but without its link
  * (whoever typed the address hasn't shown it is theirs), and emails the link
  * to the address again instead. Then this says "You've already registered",
- * and has no "See your registration". One the club has confirmed already
- * says that instead.
+ * and has no "See my request". One the club has confirmed already says that.
  */
 export default function Requested({ event, club, done }) {
   const heading = useRef(null);
@@ -35,91 +33,70 @@ export default function Requested({ event, club, done }) {
   const confirmed = done.request?.status === "approved";
   // Sent again, signed out: no link came back, so it was emailed again.
   const again = !path && !confirmed;
-  const email = done.email ? <strong>{done.email}</strong> : null;
+  const by = formatDay(event.decide_by);
+  const picks = Number.isInteger(event.capacity) && event.capacity > 0 ? event.capacity : null;
+  const price = `${done.pays ? (done.amount > 0 ? rupees(done.amount) : "Paid") : "Free"} · applications`;
 
-  let title = <>You&rsquo;re registered!</>;
-  let text = <p className="rg-closed-text">{underReviewNote(club)}</p>;
+  let kicker = "Application sent";
+  let title = by ? `We’ll let you know by ${by}` : "We’ll let you know by email";
+  let lede = <>{picks ? `The club picks ${picks} people. ` : ""}You&rsquo;ll get an email either way.</>;
   if (confirmed) {
+    kicker = "Accepted";
     title = "Your registration is confirmed";
-    text = (
-      <p className="rg-closed-text">
-        You registered for <strong>{event.name}</strong> already, and {clubName(club, { start: false })} has confirmed it. Your ticket, or the link to pay
-        for it, is in your email.
-      </p>
+    lede = (
+      <>
+        You registered for {event.name} already, and {clubName(club, { start: false })} has confirmed it. Your ticket, or the link to pay for it, is in your
+        email.
+      </>
     );
   } else if (again) {
-    title = <>You&rsquo;ve already registered</>;
-    text = (
-      <p className="rg-closed-text">
-        We&rsquo;ve emailed the link to your registration{email ? <> to {email}</> : null} again.
-      </p>
+    title = "You’ve already registered";
+    lede = (
+      <>
+        We&rsquo;ve emailed the link to your registration
+        {done.email ? ` to ${done.email}` : ""} again.
+      </>
     );
   }
 
   return (
-    <div className="rg-layout">
-      <Summary event={event} club={club} />
-      <div className="rg-main">
-        <div className="rg-closed rq-sent">
-          <span className="rg-closed-icon" aria-hidden="true">
-            <Icon name="mail" size={26} />
-          </span>
-          <h1 className="rg-h1" ref={heading} tabIndex={-1}>
-            {title}
-          </h1>
-          {text}
-          {confirmed || again ? null : (
-            <p className="rq-mine rq-emailed">
-              <Icon name="mail" size={16} />
-              <span>
-                We&rsquo;ve emailed you a link to check on your registration{email ? <>, at {email}</> : null}.
-              </span>
-            </p>
-          )}
-          {done.pays && !confirmed ? (
-            <p className="rg-closed-text">
-              Nothing has been charged. If yours is confirmed, we&rsquo;ll email you a link to pay{done.amount > 0 ? ` ${rupees(done.amount)}` : ""}.
-            </p>
-          ) : null}
-          <dl className="rg-dl rq-facts">
-            {done.name ? (
-              <div>
-                <dt>Name</dt>
-                <dd>{done.name}</dd>
-              </div>
-            ) : null}
-            {done.email ? (
-              <div>
-                <dt>Email</dt>
-                <dd>{done.email}</dd>
-              </div>
-            ) : null}
-            {done.ticket_type ? (
-              <div>
-                <dt>Ticket</dt>
-                <dd>{done.ticket_type}</dd>
-              </div>
-            ) : null}
-          </dl>
-          {done.account ? (
-            <p className="rq-mine">
-              <Icon name="ticket" size={16} />
-              <span>
-                It&rsquo;s in <Link href="/me/tickets">My tickets</Link> too, under &ldquo;Under review&rdquo;.
-              </span>
-            </p>
-          ) : null}
-          <div className="rg-closed-actions">
-            {path ? (
-              <Link className="dc-btn" href={path}>
-                See your registration
-              </Link>
-            ) : null}
-            <Link className={`dc-btn${path ? " dc-btn--ghost" : ""}`} href={eventPath(event)}>
-              Back to the event
-            </Link>
-          </div>
-        </div>
+    <div className="rg-layout rg-done">
+      <Summary event={event} club={club} price={price} />
+      <div className="rg-main rg-done-main">
+        <p className="rg-done-kicker rg-done-kicker--sent">{kicker}</p>
+        <h1 className="rg-h1 rg-done-title" ref={heading} tabIndex={-1}>
+          {title}
+        </h1>
+        <p className="rg-lede rg-done-lede">{lede}</p>
+        {confirmed ? null : (
+          <ol className="rg-next">
+            <li>
+              <p className="rg-next-title">1 · Club reviews applications</p>
+              <p className="rg-next-text">Usually within a week of closing</p>
+            </li>
+            <li>
+              <p className="rg-next-title">2 · You get an email</p>
+              <p className="rg-next-text">
+                {done.pays
+                  ? `Accepted → a link to pay${done.amount > 0 ? ` ${rupees(done.amount)}` : ""}; nothing is charged till then; not this time → a kind note and similar events`
+                  : "Accepted → your ticket is attached; not this time → a kind note and similar events"}
+              </p>
+            </li>
+            <li>
+              <p className="rg-next-title">3 · Check status anytime</p>
+              <p className="rg-next-text">{path ? "Your request page shows where it is" : "The link in your email shows where it is"}</p>
+            </li>
+          </ol>
+        )}
+        {path ? (
+          <Link className="dc-btn rg-done-go" href={path}>
+            See my request
+          </Link>
+        ) : (
+          <Link className="dc-btn rg-done-go" href={eventPath(event)}>
+            Back to the event
+          </Link>
+        )}
       </div>
     </div>
   );

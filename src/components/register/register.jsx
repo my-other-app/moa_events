@@ -7,7 +7,7 @@ import { eventsApi } from "@/api/events";
 import { useAuth } from "@/auth/context";
 import { cancelOneTap } from "@/auth/google";
 import { paymentsApi } from "@/api/payments";
-import { describePayment, payOrder } from "@/utils/payment";
+import { describePayment, holdMinutesLeft, payOrder } from "@/utils/payment";
 import { currentRef } from "@/utils/ref";
 import { picksTotal } from "@/utils/picks";
 import { eventPath, eventUrl, registerState } from "@/utils/eventpage";
@@ -64,6 +64,7 @@ import { GetHelpLink } from "../help/gethelp";
 import MerchPicker from "./merchpicker";
 import { Lines, Summary } from "./summary";
 import Requested from "./requested";
+import OnWaitlist from "./onwaitlist";
 import Success from "./success";
 import SignInStep from "./signinstep";
 import {
@@ -138,7 +139,50 @@ const METHODS = {
   netbanking: { label: "Net banking", short: "net banking", sub: "All major banks" },
 };
 
-const CANCEL_DAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+/** Figma W11.4's second button: the other common way ("Pay by card instead" after UPI). */
+const OTHER_METHOD = { upi: "card", card: "upi", netbanking: "upi" };
+
+/** Figma W11.4's alert (the reason, then "If money left your account…") and how long the ticket is held, when known. */
+function PayFailed({ problem }) {
+  return (
+    <>
+      <div className="rg-failed" role="alert">
+        <span className="rg-failed-icon" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="10" cy="10" r="8.33" />
+            <path d="M12.5 7.5l-5 5M7.5 7.5l5 5" />
+          </svg>
+        </span>
+        <div>
+          <p className="rg-failed-title">{problem.reason}</p>
+          <p className="rg-failed-text">{problem.text}</p>
+        </div>
+      </div>
+      {problem.holdMinutes ? (
+        <p className="rg-failed-hold">
+          Your ticket is held for {problem.holdMinutes} minute
+          {problem.holdMinutes === 1 ? "" : "s"}.
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+const CANCEL_DAY = new Intl.DateTimeFormat("en-IN", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "Asia/Kolkata",
+});
 /** "Sat 2 Jan": the last day a paid ticket can be given back here. */
 function cancelDay(iso) {
   const d = iso ? new Date(iso) : null;
@@ -430,7 +474,28 @@ function Panel({ event, club, icon = "ticket", title, children, actions }) {
 function Closed({ event, club, gate, ticketing = null, onTicketsChanged = null }) {
   const approval = event.requires_approval === true || ticketing?.requiresApproval === true;
   const joinable = !approval && waitlistTypes(ticketing).length > 0;
-  const waitable = gate.kind === "full" && ticketing && (joinable || liveEntries(ticketing.viewerWaitlist).length > 0);
+  const waitable =
+    gate.kind === "full" &&
+    ticketing &&
+    (joinable || liveEntries(ticketing.viewerWaitlist).length > 0);
+  // In line already (signed in): Figma W11.7's page, not the full event's panel. An offered place keeps the panel (its claim link).
+  const inLine =
+    gate.kind === "full" && !approval
+      ? liveEntries(ticketing?.viewerWaitlist).find(
+          (e) => e.status === "waiting",
+        )
+      : null;
+  if (inLine)
+    return (
+      <OnWaitlist
+        event={event}
+        club={club}
+        entry={inLine}
+        offerHours={ticketing?.waitlist?.offerHours ?? null}
+        usually={ticketing?.waitlist?.usually ?? null}
+        onLeft={onTicketsChanged}
+      />
+    );
   const copy = {
     soon: { title: gate.label, text: `${gate.note}. Add it to your calendar and come back then.` },
     closed: { title: "Registration has closed", text: "The organisers aren't taking new registrations for this event." },
@@ -765,6 +830,18 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   const [guest, setGuest] = useState(() => draft?.guest === true);
   // W11.3: how they mean to pay; Razorpay's checkout opens on it.
   const [method, setMethod] = useState("upi");
+  // Figma W11.4 "Pay by card instead": the way changes, then the payment starts again with it (once the change is in).
+  const [retryWith, setRetryWith] = useState(null);
+  const submitRef = useRef(null);
+  const payAnotherWay = (m) => {
+    setMethod(m);
+    setRetryWith(m);
+  };
+  useEffect(() => {
+    if (!retryWith || method !== retryWith) return;
+    setRetryWith(null);
+    submitRef.current?.();
+  }, [retryWith, method]);
   // The phone the account gave, shown masked until the field is used (Figma W11.2 "+91 98••• ••210").
   const [phoneOpen, setPhoneOpen] = useState(false);
   // Pay: the discount code's box, behind "Have a discount code?".
@@ -1162,7 +1239,12 @@ function Flow({ event, club, info, onDone, earlier = null }) {
     goTo(target.id, { edit: true });
   };
 
-  const paymentProblem = (outcome, error = null) => ({ kind: "payment", step: steps[lastIndex].id, ...describePayment(outcome, error, { email: values.email }) });
+  const paymentProblem = (outcome, error = null, extra = {}) => ({
+    kind: "payment",
+    step: steps[lastIndex].id,
+    ...describePayment(outcome, error, { email: values.email, method }),
+    ...extra,
+  });
 
   const submit = async () => {
     if (busy.current) return;
@@ -1227,7 +1309,13 @@ function Flow({ event, club, info, onDone, earlier = null }) {
         finish(responseData, true);
         return;
       }
-      setProblem(paymentProblem(result.outcome, result.error));
+      // Figma W11.4: a failed try says how long the ticket is held (`hold_expires_at` on the registration, backend ask).
+      setProblem(
+        paymentProblem(result.outcome, result.error, {
+          method,
+          holdMinutes: holdMinutesLeft(responseData?.hold_expires_at),
+        }),
+      );
       release();
     } catch (error) {
       if (stage !== "payment") showError(error);
@@ -1238,6 +1326,8 @@ function Flow({ event, club, info, onDone, earlier = null }) {
       release();
     }
   };
+
+  submitRef.current = submit;
 
   const onSubmit = (e) => {
     e.preventDefault();
@@ -1296,10 +1386,23 @@ function Flow({ event, club, info, onDone, earlier = null }) {
   }
 
   const onPay = step.id === "pay";
+  // Figma W11.4: a try Razorpay said failed takes the Pay step over (its reason, the hold, try again or another way).
+  const payFailed =
+    onPay && problem?.kind === "payment" && problem.failed === true;
   const firstShown = signInStep ? 1 : 0;
   // Figma W11.3 "Pay ₹N": what is actually paid, after a code (owner Q45: the frame's ₹299 over a ₹199 total is a slip).
-  const title = onPay ? (total === null ? "Pay" : total > 0 ? `Pay ${rupees(total)}` : "Confirm your ticket") : step.title;
-  const cancelUntil = event.paid_self_cancel ? cancelDay(event.paid_self_cancel_until) : null;
+  const title = payFailed
+    ? problem.title
+    : onPay
+      ? total === null
+        ? "Pay"
+        : total > 0
+          ? `Pay ${rupees(total)}`
+          : "Confirm your ticket"
+      : step.title;
+  const cancelUntil = event.paid_self_cancel
+    ? cancelDay(event.paid_self_cancel_until)
+    : null;
   const reviews = approvalNote(confirmerClub);
   const ledes = {
     signin: "So we can send your ticket. No password — we email you a code.",
@@ -1538,7 +1641,7 @@ function Flow({ event, club, info, onDone, earlier = null }) {
 
           {step.id === "addons" ? <MerchPicker items={shelf} picks={picks} onChange={setShelfPicks} /> : null}
 
-          {onPay ? (
+          {onPay && !payFailed ? (
             <div className="rg-pay">
               {total !== 0 ? (
                 <div className="rg-methods" role="radiogroup" aria-label="How you'll pay">
@@ -1569,7 +1672,8 @@ function Flow({ event, club, info, onDone, earlier = null }) {
             </div>
           ) : null}
 
-          {problemHere ? (
+          {payFailed ? <PayFailed problem={problem} /> : null}
+          {problemHere && !payFailed ? (
             <Problem
               problem={problem}
               event={event}
@@ -1620,14 +1724,37 @@ function Flow({ event, club, info, onDone, earlier = null }) {
                     <Spinner />
                     {busyLabel}
                   </>
+                ) : payFailed ? (
+                  `Try again with ${METHODS[method].short === "card" ? "card" : METHODS[method].label}`
                 ) : (
                   go
                 )}
               </button>
             </div>
           </div>
-          {step.id === "details" && sponsorBox ? <p className="rg-after">Sponsors only get your details if you tick the box. You can change this later in Settings.</p> : null}
-          {onPay && total !== 0 ? (
+          {payFailed ? (
+            <>
+              <button
+                type="button"
+                className="dc-btn rg-done-go"
+                disabled={busyNow}
+                onClick={() => payAnotherWay(OTHER_METHOD[method])}
+              >
+                Pay by {METHODS[OTHER_METHOD[method]].short} instead
+              </button>
+              <p className="rg-after">
+                Still stuck? <Link href="/help">Help → Payments</Link>, or{" "}
+                <Link href={eventPath(event)}>message the club</Link>.
+              </p>
+            </>
+          ) : null}
+          {step.id === "details" && sponsorBox ? (
+            <p className="rg-after">
+              Sponsors only get your details if you tick the box. You can change
+              this later in Settings.
+            </p>
+          ) : null}
+          {onPay && total !== 0 && !payFailed ? (
             <p className="rg-after">
               Payments are handled by Razorpay. We never see your card or UPI PIN.
               {cancelUntil ? (

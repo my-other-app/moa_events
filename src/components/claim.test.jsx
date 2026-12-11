@@ -107,12 +107,12 @@ describe("an offer standing", () => {
     ticketingApi.claim.mockResolvedValue(CLAIMED({ pay_amount: 0 }));
     show();
     fireEvent.click(await screen.findByRole("button", { name: "Claim my spot" }));
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
     expect(ticketingApi.claim).toHaveBeenCalledWith(TOKEN, { full_name: "Asha K" });
     expect(paymentsApi.createPaymentOrder).not.toHaveBeenCalled();
     const ticket = screen.getByRole("region", { name: "Your ticket" });
     expect(within(ticket).getByText("Early bird")).toBeInTheDocument();
-    expect(within(ticket).getByText("MOA5")).toBeInTheDocument();
+    expect(within(ticket).getByText(/Ticket #MOA5/)).toBeInTheDocument();
   });
 
   it("a paid place is claimed, then paid for with Razorpay", async () => {
@@ -127,8 +127,8 @@ describe("an offer standing", () => {
     expect(razorpay.key).toBe("rzp_test_club_not_real");
     expect(razorpay.prefill).toEqual({ name: "Asha K", email: "asha@gmail.com", contact: "9876543210" });
     await act(() => razorpay.handler({ razorpay_order_id: "order_5", razorpay_payment_id: "pay_5" }));
-    expect(await heading(/You.re in/)).toBeInTheDocument();
-    expect(screen.getByText(/your payment of ₹199 went through/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
+    expect(screen.getByText(/Your payment of ₹199 went through/)).toBeInTheDocument();
   });
 
   it("signed in as another address, pays as the guest the claim made", async () => {

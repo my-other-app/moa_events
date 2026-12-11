@@ -849,6 +849,49 @@ printed means, so that count stands.)
   `PY=~/.pyenv/versions/3.11.11/bin/python3`.
 - Open questions: Q50–Q56 below.
 
+#### Fourteenth session (12 Dec) — W11.4, W11.5, W11.6, W11.7 PASS 6/6 (stopped early on the owner's word)
+| Frame | W11.4 L / D | W11.5 L / D | W11.6 L / D | W11.7 L / D |
+|---|---|---|---|---|
+| 1440 | 0.96 / 0.83 | 1.17 / 0.98 | 0.98 / 0.84 | 1.34 / 1.14 |
+| 834 | 0.35 / 0.32 | 0.45 / 0.40 | 0.34 / 0.31 | 0.38 / 0.35 |
+| 390 | 1.88 / 1.66 | 1.79 / 1.56 | 1.86 / 1.63 | 1.96 / 1.73 |
+All 0 edges off. W11.1–W11.3 and W12.6 re-measured after the shared changes: still 6/6 (W12.6 a little better).
+
+Built:
+- **W11.5** success.jsx rewritten as the frame: "Registered", "You’re going!", "Your ticket is in your email[ and under My
+  tickets]. Show the QR at {entry_point | the entrance}." (`entry_point`, new optional event field, backend ask), the
+  ticket card (140 white QR box, links to /tickets/{id}, "Works offline once opened."), Add to Google Calendar (direct
+  link) / Add to Apple Wallet (signed in) / Get the app (the app dialog), "Bring a friend" (poster offer; the referral
+  clause only when the poster sends `referral`, Q52). Old "You're in" CSS removed. Masks: Q47 real QR, Q6, Q25.
+- **W11.6** requested.jsx rewritten: "Application sent" (teal), "We’ll let you know by {decide_by}" (else "by email"),
+  "The club picks {capacity} people. You’ll get an email either way.", the three steps, "See my request" (else "Back to
+  the event"). Paid: step 2 says the pay link. registerEvent now passes `decide_by`.
+- **W11.7** onwaitlist.jsx: a signed-in reader already waiting (viewer_waitlist status waiting) gets the frame's page
+  from Closed: "On the waitlist" (amber), "You’re #39 on the waitlist", the lede's "— usually 20–40 before the day"
+  only with `waitlist.typical_openings {low, high}` (Q22 → backend ask, optional), "If a spot opens" card (WhatsApp
+  only when the club sends updates; hold from offer_hours), "Leave the waitlist" (asks once).
+- **W11.4** a try Razorpay reports failed (`payment.failed`, then the window closes) → outcome "failed": the Pay step
+  becomes "Payment didn’t go through", the red alert (reason by method; "5–7 working days" copy), "Your ticket is held
+  for N minutes." (`hold_expires_at` on the registration response, backend ask, optional), "Try again with UPI",
+  "Pay by card instead" (switches method and pays), "Still stuck? Help → Payments, or message the club."
+- Summary: start-only date line (Figma W11, also multi-day), lines listed only for more than one line (W11.4), a
+  `price` override for the end states.
+- Site-wide: DM Sans's own arrows (public/fonts/dm-sans-arrows.woff2, U+2190–2199 cut from DM Sans, OFL) first in
+  --dc-font; next/font's latin subset has none, so Chrome drew Arial's →.
+
+Harness: capture.mjs `click` map + a stand-in Razorpay that fails the try (W11.4); previews w11-4…w11-7; stubs w11-4,
+w11-5, w11-7 (api-stubs.json was rewritten by json.dump with indent 2 — content unchanged otherwise); band art
+band-W11.{4,5,6,7}-*.png (W11.6's cut from its frames). Lesson: never run `prettier --write` here — there is no
+prettier config, so it reformats whole files to 80 columns (reverted this session by a 3-way merge).
+
+#### Resume here (end of fourteenth session)
+- Done: W11.4–W11.7 (6/6 each). States fully passing: 22 (the 18 of 6.2j + W11.4–W11.7), 132 frames. No full
+  re-measure this session (stopped by the owner); W11.1–3 and W12.6 re-measured.
+- Next, in order: **W12.4 (Q52 decided: build as drawn, referral + hoodie)** — refs on disk; `parseReferral` reads
+  `referral {url, top_n, reward}` on the poster (match BATCH24_REFERRALS.md in moa_be_wt/scale-clubs-v2 once it exists);
+  keep the poster maker reachable. Then W10.07, W10.10 (refs on disk), W10.11, W13–W15, W2.2–W2.5, W1.2, W3–W9, W16+,
+  W0.x; full re-measure at the end.
+
 ### 6.3 §5.7 visual checks (P5 components), 8 Dec
 1. Dark gate: W10.01, W1.1, W2.1 and W11.2 take `tokens-dark.css` in dark at all three widths; checked side by side with the dark frames.
 2. Sign-in sheet in dark: not opened (needs a click flow in the capture).
@@ -1002,3 +1045,26 @@ Open (new, 11 Dec, twelfth session):
   until then the copy over-promises.
 - **Q56 Join link after the event:** the ticket page hides the join card once the endpoint says `ended`.
   Recommendation: keep (a recording link can be a later field).
+
+Answered 12 Dec (coordinator), recorded in the fourteenth session:
+- **Q50 approved:** "5–7 working days" and "only by you and the organisers" stay, masked with reasons.
+- **Q51:** the backend adds the cancel preview's `ticket_label` + `refund.method`, the application's `answers_url` and
+  an edit-answers route; the site keeps reading them as optional.
+- **Q52 decided (owner):** build W12.4 as drawn, including the referral credit and the hoodie reward; the backend builds
+  referral credit (contract docs/scale/BATCH24_REFERRALS.md, not written yet). Site reads `referral` as optional; the
+  poster maker stays reachable. W11.5's "friends who sign up from it get credited to you" shows only with `referral`.
+- **Q53, Q54 approved** (real expiry, masked; official badges stack on phones, masked).
+- **Q55:** the online reminder email 1 hour before is being built by the backend; the copy stays.
+- **Q56:** the join card stays hidden after the event ends.
+
+Open (new, 12 Dec, fourteenth session):
+- **Q57 W11.5 "Show the QR at Gate 2":** no field says where tickets are scanned. Built from a new optional event
+  `entry_point` ("Gate 2"; else "the entrance"). Recommendation: backend adds `entry_point` (short text the club sets).
+- **Q58 W11.4 hold:** "Your ticket is held for 10 minutes." needs the unpaid registration's hold end. Read from
+  `hold_expires_at` on the register response; the line is left out without it. Recommendation: backend sends it.
+- **Q59 W11.7 / Q22 "usually 20–40 before the day":** read from `waitlist.typical_openings {low, high}`; left out
+  without it. Recommendation: backend derives it from the club's past events (or drop the clause).
+- **Q60 W11.5 buttons:** Share and the .ics option are gone (Figma draws Calendar / Wallet / Get the app; the poster
+  covers sharing); Apple Wallet shows only signed in (a guest can't fetch the pass). Recommendation: keep as built.
+- Backend fields asked this session: `entry_point` (event), `hold_expires_at` (register response),
+  `waitlist.typical_openings` (ticketing), `referral {url, top_n, reward}` (poster, BATCH24).

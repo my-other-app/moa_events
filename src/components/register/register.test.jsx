@@ -189,8 +189,10 @@ describe("registering for a paid event", () => {
     // Paid: verified, then the ticket.
     await act(() => razorpay.handler({ razorpay_order_id: "order_1", razorpay_payment_id: "pay_1" }));
     expect(paymentsApi.verifyPayment).toHaveBeenCalledWith("order_1", "pay_1");
-    expect(await heading(/You.re in/)).toBeInTheDocument();
-    expect(screen.getByText(/your payment of ₹250 went through/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Your payment of ₹250 went through/),
+    ).toBeInTheDocument();
   });
 
   it("after a closed checkout, says nothing was charged and tries again the same way", async () => {
@@ -298,7 +300,7 @@ describe("registering for a free event", () => {
     // Figma W11.2: a free ticket registers from the details.
     expect(screen.getByRole("button", { name: "Register" })).toBeInTheDocument();
     go();
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
 
     expect(eventsApi.registerForEvent).toHaveBeenCalledWith("124", {
       full_name: "Asha Rao",
@@ -313,14 +315,24 @@ describe("registering for a free event", () => {
     expect(window.Razorpay).not.toHaveBeenCalled();
     // The ticket: its QR, its id and the full ticket page.
     expect(screen.getByTitle("QR code for ticket MOA77")).toBeInTheDocument();
-    expect(screen.getByText("MOA77")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /View ticket/ })).toHaveAttribute("href", "/tickets/MOA77");
-    expect(screen.getByRole("button", { name: /Add to calendar/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Share/ })).toBeInTheDocument();
-    // Where the ticket lives from now on.
-    expect(screen.getByText("Your ticket is also in your email.")).toBeInTheDocument();
-    expect(screen.getByText(/Sign in to the MyOtherApp app with/).textContent).toContain("asha@example.org");
-    expect(within(screen.getByRole("main")).getByRole("link", { name: /Google Play/ })).toHaveAttribute("href", expect.stringContaining("play.google.com"));
+    expect(screen.getByText(/Ticket #MOA77/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Open ticket MOA77/ }),
+    ).toHaveAttribute("href", "/tickets/MOA77");
+    expect(
+      screen.getByRole("link", { name: "Add to Google Calendar" }),
+    ).toHaveAttribute("href", expect.stringContaining("calendar.google.com"));
+    expect(
+      within(screen.getByRole("main")).getByRole("button", {
+        name: "Get the app",
+      }),
+    ).toBeInTheDocument();
+    // Where the ticket lives from now on (signed out: the email).
+    expect(
+      screen.getByText(
+        /Your ticket is in your email\. Show the QR at the entrance\./,
+      ),
+    ).toBeInTheDocument();
     // The step left the address, and what was typed is forgotten. (The router
     // commits a navigation in a transition, so it can land a beat after the paint.)
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/events/quiet-evening/register"));
@@ -512,7 +524,7 @@ describe("when the server says no", () => {
     const confirm = screen.getByRole("button", { name: "Register" });
     expect(confirm).not.toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
     expect(eventsApi.registerForEvent).toHaveBeenCalledTimes(2);
   });
 });
@@ -628,7 +640,7 @@ describe("when the payment can't start or finish", () => {
     paymentsApi.createPaymentOrder.mockRejectedValue(coded("ALREADY_PAID", 409, "This registration is already paid for."));
     await toReview(paid);
     go();
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
     expect(window.Razorpay).not.toHaveBeenCalled();
   });
 
@@ -639,8 +651,13 @@ describe("when the payment can't start or finish", () => {
     await toReview(paid);
     go();
     await waitFor(() => expect(window.Razorpay).toHaveBeenCalledTimes(1));
-    await act(() => razorpay.handler({ razorpay_order_id: "order_1", razorpay_payment_id: "pay_1" }));
-    expect(await heading(/You.re in/)).toBeInTheDocument();
+    await act(() =>
+      razorpay.handler({
+        razorpay_order_id: "order_1",
+        razorpay_payment_id: "pay_1",
+      }),
+    );
+    expect(await heading(/You.re going/)).toBeInTheDocument();
   });
 
   it("says a refused check (PAYMENT_NOT_FOUND) without asking to pay again", async () => {
@@ -664,7 +681,7 @@ describe("a reload after registering", () => {
     const first = await (async () => {
       await toReview(free);
       go();
-      await heading(/You.re in/);
+      await heading(/You.re going/);
       return true;
     })();
     expect(first).toBe(true);
@@ -672,15 +689,15 @@ describe("a reload after registering", () => {
     cleanup();
     // The page again, as a reload brings it: the ticket, not an empty form.
     show(free);
-    expect(await heading(/You.re in/)).toBeInTheDocument();
-    expect(screen.getByText("MOA77")).toBeInTheDocument();
+    expect(await heading(/You.re going/)).toBeInTheDocument();
+    expect(screen.getByText(/Ticket #MOA77/)).toBeInTheDocument();
   });
 
   it("forgets the ticket once the page is left, so the next visit starts afresh", async () => {
     eventsApi.registerForEvent.mockResolvedValue({ ticket_id: "MOA77", pay_amount: 0 });
     await toReview(free);
     go();
-    await heading(/You.re in/);
+    await heading(/You.re going/);
     cleanup();
     await waitFor(() => expect(sessionStorage.getItem("moa.register.done.124")).toBeNull());
     show(free);
@@ -774,8 +791,10 @@ describe("the WhatsApp box", () => {
     await toLast();
     expect(screen.queryByText("WhatsApp")).toBeNull();
     go();
-    await heading(/You.re in/);
-    expect(eventsApi.registerForEvent.mock.calls[0][1]).not.toHaveProperty("whatsapp_opt_in");
+    await heading(/You.re going/);
+    expect(eventsApi.registerForEvent.mock.calls[0][1]).not.toHaveProperty(
+      "whatsapp_opt_in",
+    );
   });
 
   it("ticked, stays ticked up to registering and asks for WhatsApp with the registration", async () => {
@@ -789,7 +808,7 @@ describe("the WhatsApp box", () => {
     // No review page any more (Figma W11): the box itself says it, up to registering.
     expect(box()).toBeChecked();
     go();
-    await heading(/You.re in/);
+    await heading(/You.re going/);
     expect(eventsApi.registerForEvent).toHaveBeenCalledWith("124", {
       full_name: "Asha Rao",
       email: "asha@example.org",
@@ -860,8 +879,10 @@ describe("the club's updates on WhatsApp", () => {
     await toLast();
     expect(screen.queryByText("Club updates")).toBeNull();
     go();
-    await heading(/You.re in/);
-    expect(eventsApi.registerForEvent.mock.calls[0][1]).not.toHaveProperty("club_updates_whatsapp");
+    await heading(/You.re going/);
+    expect(eventsApi.registerForEvent.mock.calls[0][1]).not.toHaveProperty(
+      "club_updates_whatsapp",
+    );
   });
 
   it("names the club, shows beside the WhatsApp box once a number is typed, unticked, and goes only when ticked", async () => {
@@ -880,7 +901,7 @@ describe("the club's updates on WhatsApp", () => {
     // The ticket's box stayed unticked: one is not the other.
     expect(ticketBox()).not.toBeChecked();
     go();
-    await heading(/You.re in/);
+    await heading(/You.re going/);
     expect(eventsApi.registerForEvent).toHaveBeenCalledWith("124", {
       full_name: "Asha Rao",
       email: "asha@example.org",

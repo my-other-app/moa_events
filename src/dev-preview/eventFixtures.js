@@ -196,7 +196,7 @@ export function flutterForwardKochi() {
  * the club picks 120 from applications; Q34's fields carry Figma's values (hear by Mon 25 Jan, teams of up to 4, 3
  * questions). Poster art: band-W10.04-*.
  */
-export function civicTechHackathon() {
+export function civicTechHackathon(over = {}) {
   const at = (d, hm) => `2027-01-${d}T${hm}:00+05:30`;
   const base = geminiHackathon({
     id: 505,
@@ -220,6 +220,7 @@ export function civicTechHackathon() {
     team_max: 4,
     questions_count: 3,
     interests: [],
+    ...over,
   });
   return {
     ...base,

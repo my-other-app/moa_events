@@ -1,473 +1,663 @@
 {
- "w11-2": [
-  {
-   "match": "/api/v1/events/info/501",
-   "json": {
-    "id": 501,
-    "name": "Build with AI: Gemini Hackathon",
-    "has_fee": false,
-    "fee": 0,
-    "additional_details": [
-     {
-      "key": "first_hackathon",
-      "label": "Have you been to a hackathon before?",
-      "field_type": "text",
-      "required": true
-     },
-     {
-      "key": "build",
-      "label": "What would you like to build?",
-      "field_type": "textarea",
-      "required": false
-     }
-    ]
-   }
-  },
-  {
-   "match": "/api/v1/events/501/store/catalog",
-   "json": {
-    "items": []
-   }
-  },
-  {
-   "match": "/ticket",
-   "json": {
-    "types": []
-   }
-  }
- ],
- "w10-03": [
-  {
-   "match": "/ticket-types",
-   "json": {
-    "types": [
-     {
-      "id": 1,
-      "name": "General",
-      "description": null,
-      "price": 0,
-      "is_free": true,
-      "available": 0,
-      "status": "sold_out",
-      "waitlist": true,
-      "waiting": 38,
-      "next_position": 39
-     }
-    ],
-    "requires_choice": false,
-    "available": 0,
-    "sold_out": true,
-    "waitlist": {
-     "enabled": true,
-     "offer_hours": 12,
-     "waiting": 38
-    },
-    "viewer_waitlist": []
-   }
-  }
- ],
- "w10-06": [
-  {
-   "match": "/live/stream",
-   "json": {}
-  },
-  {
-   "match": "/live/banner",
-   "json": {
-    "banner": {
-     "text": "Doors are open. Show your QR at Gate 2."
-    }
-   }
-  }
- ],
- "w10-02": [
-  {
-   "match": "/ticket-types",
-   "json": {
-    "types": [
-     {
-      "id": 21,
-      "name": "Student",
-      "description": "College ID at the door",
-      "price": 299,
-      "is_free": false,
-      "available": 12,
-      "status": "on_sale",
-      "waitlist": false
-     },
-     {
-      "id": 22,
-      "name": "Professional",
-      "description": "Lunch and swag included",
-      "price": 799,
-      "is_free": false,
-      "available": null,
-      "status": "on_sale",
-      "waitlist": false
-     }
-    ],
-    "requires_choice": true,
-    "available": null,
-    "sold_out": false,
-    "waitlist": {
-     "enabled": false,
-     "offer_hours": 12,
-     "waiting": 0
-    },
-    "viewer_waitlist": []
-   }
-  }
- ],
- "w1-1": [
-  {
-   "match": "/api/near",
-   "json": {
-    "where": {
-     "city": "Thiruvananthapuram",
-     "region": "Kerala",
-     "lat": 8.5241,
-     "lng": 76.9366,
-     "source": "ip"
-    },
-    "near": [
-     {
-      "id": 501,
-      "slug": "build-with-ai-gemini-hackathon",
-      "name": "Build with AI: Gemini Hackathon",
-      "poster": "/dev-preview/poster-lime.svg",
-      "starts_at": "2026-12-20T09:00:00+05:30",
-      "location_name": "Technopark Phase 3, Thiruvananthapuram",
-      "is_online": false,
-      "has_fee": false,
-      "fee": null,
-      "club": {
-       "id": 7,
-       "name": "GDG Cloud Trivandrum",
-       "slug": "gdg-cloud-trivandrum",
-       "logo": null
-      },
-      "going": 0,
-      "capacity": 0,
-      "status": "upcoming",
-      "url": "https://myotherapp.in/events/build-with-ai-gemini-hackathon"
-     },
-     {
-      "id": 502,
-      "slug": "intro-to-rust-hands-on-workshop",
-      "name": "Intro to Rust — hands-on workshop",
-      "poster": "/dev-preview/poster-lime.svg",
-      "starts_at": "2026-12-16T17:30:00+05:30",
-      "location_name": null,
-      "is_online": true,
-      "has_fee": false,
-      "fee": null,
-      "club": {
-       "id": 9,
-       "name": "Campus Coders",
-       "slug": "campus-coders",
-       "logo": null
-      },
-      "going": 0,
-      "capacity": 0,
-      "status": "upcoming",
-      "url": "https://myotherapp.in/events/intro-to-rust-hands-on-workshop"
-     },
-     {
-      "id": 503,
-      "slug": "flutter-forward-kochi",
-      "name": "Flutter Forward Kochi",
-      "poster": "/dev-preview/poster-lime.svg",
-      "starts_at": "2027-01-09T10:00:00+05:30",
-      "location_name": "Infopark, Kochi",
-      "is_online": false,
-      "has_fee": false,
-      "fee": null,
-      "club": {
-       "id": 8,
-       "name": "Kochi Devs Collective",
-       "slug": "kochi-devs-collective",
-       "logo": null
-      },
-      "going": 0,
-      "capacity": 0,
-      "status": "upcoming",
-      "url": "https://myotherapp.in/events/flutter-forward-kochi"
-     }
-    ],
-    "clubs": [],
-    "clubs_more": []
-   }
-  }
- ],
- "w11-1": [
-  {
-   "match": "/api/v1/events/info/501",
-   "json": {
-    "id": 501,
-    "name": "Build with AI: Gemini Hackathon",
-    "has_fee": false,
-    "fee": 0,
-    "additional_details": [
-     {
-      "key": "first_hackathon",
-      "label": "Have you been to a hackathon before?",
-      "field_type": "text",
-      "required": true
-     },
-     {
-      "key": "build",
-      "label": "What would you like to build?",
-      "field_type": "textarea",
-      "required": false
-     }
-    ]
-   }
-  },
-  {
-   "match": "/api/v1/events/501/store/catalog",
-   "json": {
-    "items": []
-   }
-  },
-  {
-   "match": "/ticket",
-   "json": {
-    "types": []
-   }
-  }
- ],
- "w11-3": [
-  {
-   "match": "/api/v1/events/info/503",
-   "json": {
-    "id": 503,
-    "name": "Flutter Forward Kochi",
-    "has_fee": true,
-    "fee": 299,
-    "reg_fee": 299,
-    "additional_details": []
-   }
-  },
-  {
-   "match": "/api/v1/events/503/store/catalog",
-   "json": {
-    "items": []
-   }
-  },
-  {
-   "match": "/discount-codes/check",
-   "json": {
-    "code": "EARLYGDG",
-    "ticket_type_id": 21,
-    "price": 299,
-    "discount": 100,
-    "amount": 199,
-    "free": false
-   }
-  },
-  {
-   "match": "/ticket-types",
-   "json": {
-    "types": [
-     {
-      "id": 21,
-      "name": "Student",
-      "description": "College ID at the door",
-      "price": 299,
-      "is_free": false,
-      "available": 12,
-      "status": "on_sale",
-      "waitlist": false
-     }
-    ],
-    "requires_choice": false,
-    "available": null,
-    "sold_out": false,
-    "waitlist": {
-     "enabled": false,
-     "offer_hours": 12,
-     "waiting": 0
-    },
-    "viewer_waitlist": []
-   }
-  }
- ],
- "w12-1": [
-  {
-   "match": "/events/tickets/GH-0412/",
-   "status": 404,
-   "json": {}
-  },
-  {
-   "match": "/api/v1/events/tickets/GH-0412",
-   "json": {
-    "id": 9001,
-    "ticket_id": "GH-0412",
-    "is_paid": true,
-    "actual_amount": 0,
-    "paid_amount": 0,
-    "user": {
-     "full_name": "Meera Iyer"
-    },
-    "event": {
-     "id": 501,
-     "name": "Build with AI: Gemini Hackathon",
-     "slug": "build-with-ai-gemini-hackathon",
-     "event_datetime": "2026-12-20T09:00:00+05:30",
-     "duration": 9,
-     "is_online": false,
-     "location_name": "Technopark Phase 3, Gate 2",
-     "location_link": null,
-     "has_fee": false,
-     "status": "published"
-    },
-    "ticket_revoked": false,
-    "answers_needed": null,
-    "can_cancel": true,
-    "cancel_deadline": "2026-12-19T09:00:00+05:30",
-    "cancel_refusal": null,
-    "transfer": {
-     "can_transfer": true,
-     "refusal": null,
-     "enabled": true,
-     "cutoff_at": "2026-12-19T09:00:00+05:30",
-     "pending": null,
-     "transferred_at": null,
-     "received_by_transfer": false
-    },
-    "checked_in": false,
-    "checked_in_at": null,
-    "online_join": null
-   }
-  },
-  {
-   "match": "/api/v1/posters/GH-0412",
-   "json": {
-    "available": true,
-    "moment": {
-     "key": "going",
-     "phrase": "I’m going"
-    },
-    "photo": null,
-    "formats": [
-     {
-      "key": "square",
-      "render": {
-       "status": "none"
+  "w11-2": [
+    {
+      "match": "/api/v1/events/info/501",
+      "json": {
+        "id": 501,
+        "name": "Build with AI: Gemini Hackathon",
+        "has_fee": false,
+        "fee": 0,
+        "additional_details": [
+          {
+            "key": "first_hackathon",
+            "label": "Have you been to a hackathon before?",
+            "field_type": "text",
+            "required": true
+          },
+          {
+            "key": "build",
+            "label": "What would you like to build?",
+            "field_type": "textarea",
+            "required": false
+          }
+        ]
       }
-     }
-    ]
-   }
-  }
- ],
- "w12-3": [
-  {
-   "match": "/api/v1/tickets/transfer/mine/GH-0412",
-   "json": {
-    "can_transfer": true,
-    "refusal": null,
-    "enabled": true,
-    "cutoff_at": "2026-12-19T09:00:00+05:30",
-    "pending": null,
-    "transferred_at": null,
-    "received_by_transfer": false
-   }
-  }
- ],
- "w12-2": [
-  {
-   "match": "/api/v1/tickets/cancel/mine/GH-0412",
-   "json": {
-    "event": {
-     "id": 503,
-     "name": "Flutter Forward Kochi",
-     "slug": "flutter-forward-kochi",
-     "starts_at": "2027-01-09T10:00:00+05:30",
-     "poster": null
     },
-    "attendee_name": "Meera Iyer",
-    "ticket_code_masked": "GH-••••-0412",
-    "ticket_label": "Student",
-    "cancellable": true,
-    "reason": null,
-    "refund": {
-     "paid": 199.0,
-     "fee": 0.0,
-     "refund": 199.0,
-     "note": "₹199 comes back to the account you paid from.",
-     "method": "upi"
+    {
+      "match": "/api/v1/events/501/store/catalog",
+      "json": {
+        "items": []
+      }
     },
-    "paid_cancel_until": "2027-01-02T23:59:00+05:30",
-    "cancel_deadline": "2027-01-02T23:59:00+05:30",
-    "organiser_email": "hello@gdgkochi.example.org"
-   }
-  }
- ],
- "w12-5": [
-  {
-   "match": "/api/v1/waitlist/offers/PxClaimToken0123456789abcdefghij",
-   "json": {
-    "id": "6f1c",
-    "status": "offered",
-    "event": {
-     "id": 501,
-     "slug": "build-with-ai-gemini-hackathon",
-     "name": "Build with AI: Gemini Hackathon",
-     "event_datetime": "2026-12-20T09:00:00+05:30",
-     "location_name": "Technopark",
-     "poster": null,
-     "club": {
-      "name": "GDG Cloud Trivandrum",
-      "slug": "gdg-cloud-trivandrum"
-     }
+    {
+      "match": "/ticket",
+      "json": {
+        "types": []
+      }
+    }
+  ],
+  "w10-03": [
+    {
+      "match": "/ticket-types",
+      "json": {
+        "types": [
+          {
+            "id": 1,
+            "name": "General",
+            "description": null,
+            "price": 0,
+            "is_free": true,
+            "available": 0,
+            "status": "sold_out",
+            "waitlist": true,
+            "waiting": 38,
+            "next_position": 39
+          }
+        ],
+        "requires_choice": false,
+        "available": 0,
+        "sold_out": true,
+        "waitlist": {
+          "enabled": true,
+          "offer_hours": 12,
+          "waiting": 38
+        },
+        "viewer_waitlist": []
+      }
+    }
+  ],
+  "w10-06": [
+    {
+      "match": "/live/stream",
+      "json": {}
     },
-    "ticket_type": {
-     "id": 11,
-     "name": "General",
-     "price": 0,
-     "currency": "INR"
+    {
+      "match": "/live/banner",
+      "json": {
+        "banner": {
+          "text": "Doors are open. Show your QR at Gate 2."
+        }
+      }
+    }
+  ],
+  "w10-02": [
+    {
+      "match": "/ticket-types",
+      "json": {
+        "types": [
+          {
+            "id": 21,
+            "name": "Student",
+            "description": "College ID at the door",
+            "price": 299,
+            "is_free": false,
+            "available": 12,
+            "status": "on_sale",
+            "waitlist": false
+          },
+          {
+            "id": 22,
+            "name": "Professional",
+            "description": "Lunch and swag included",
+            "price": 799,
+            "is_free": false,
+            "available": null,
+            "status": "on_sale",
+            "waitlist": false
+          }
+        ],
+        "requires_choice": true,
+        "available": null,
+        "sold_out": false,
+        "waitlist": {
+          "enabled": false,
+          "offer_hours": 12,
+          "waiting": 0
+        },
+        "viewer_waitlist": []
+      }
+    }
+  ],
+  "w1-1": [
+    {
+      "match": "/api/near",
+      "json": {
+        "where": {
+          "city": "Thiruvananthapuram",
+          "region": "Kerala",
+          "lat": 8.5241,
+          "lng": 76.9366,
+          "source": "ip"
+        },
+        "near": [
+          {
+            "id": 501,
+            "slug": "build-with-ai-gemini-hackathon",
+            "name": "Build with AI: Gemini Hackathon",
+            "poster": "/dev-preview/poster-lime.svg",
+            "starts_at": "2026-12-20T09:00:00+05:30",
+            "location_name": "Technopark Phase 3, Thiruvananthapuram",
+            "is_online": false,
+            "has_fee": false,
+            "fee": null,
+            "club": {
+              "id": 7,
+              "name": "GDG Cloud Trivandrum",
+              "slug": "gdg-cloud-trivandrum",
+              "logo": null
+            },
+            "going": 0,
+            "capacity": 0,
+            "status": "upcoming",
+            "url": "https://myotherapp.in/events/build-with-ai-gemini-hackathon"
+          },
+          {
+            "id": 502,
+            "slug": "intro-to-rust-hands-on-workshop",
+            "name": "Intro to Rust — hands-on workshop",
+            "poster": "/dev-preview/poster-lime.svg",
+            "starts_at": "2026-12-16T17:30:00+05:30",
+            "location_name": null,
+            "is_online": true,
+            "has_fee": false,
+            "fee": null,
+            "club": {
+              "id": 9,
+              "name": "Campus Coders",
+              "slug": "campus-coders",
+              "logo": null
+            },
+            "going": 0,
+            "capacity": 0,
+            "status": "upcoming",
+            "url": "https://myotherapp.in/events/intro-to-rust-hands-on-workshop"
+          },
+          {
+            "id": 503,
+            "slug": "flutter-forward-kochi",
+            "name": "Flutter Forward Kochi",
+            "poster": "/dev-preview/poster-lime.svg",
+            "starts_at": "2027-01-09T10:00:00+05:30",
+            "location_name": "Infopark, Kochi",
+            "is_online": false,
+            "has_fee": false,
+            "fee": null,
+            "club": {
+              "id": 8,
+              "name": "Kochi Devs Collective",
+              "slug": "kochi-devs-collective",
+              "logo": null
+            },
+            "going": 0,
+            "capacity": 0,
+            "status": "upcoming",
+            "url": "https://myotherapp.in/events/flutter-forward-kochi"
+          }
+        ],
+        "clubs": [],
+        "clubs_more": []
+      }
+    }
+  ],
+  "w11-1": [
+    {
+      "match": "/api/v1/events/info/501",
+      "json": {
+        "id": 501,
+        "name": "Build with AI: Gemini Hackathon",
+        "has_fee": false,
+        "fee": 0,
+        "additional_details": [
+          {
+            "key": "first_hackathon",
+            "label": "Have you been to a hackathon before?",
+            "field_type": "text",
+            "required": true
+          },
+          {
+            "key": "build",
+            "label": "What would you like to build?",
+            "field_type": "textarea",
+            "required": false
+          }
+        ]
+      }
     },
-    "full_name": "Meera Iyer",
-    "email": "me•••@example.com",
-    "phone": null,
-    "expires_at": "2026-12-14T20:42:00+05:30",
-    "needs_email": false,
-    "needs_payment": false,
-    "registration_id": null
-   }
-  }
- ],
- "w12-6": [
-  {
-   "match": "/api/v1/registration-requests/PxRequestToken0123456789abcdefgh",
-   "json": {
-    "id": "9c2e",
-    "token": "PxRequestToken0123456789abcdefgh",
-    "status": "pending",
-    "event": {
-     "id": 505,
-     "slug": "civic-tech-hackathon",
-     "name": "Civic tech hackathon",
-     "event_datetime": "2027-01-30T09:00:00+05:30",
-     "location_name": "Kerala Startup Mission, Kalamassery",
-     "is_online": false,
-     "poster": null,
-     "club": {
-      "name": "Kochi Devs Collective",
-      "slug": "kochi-devs-collective"
-     },
-     "decide_by": "2027-01-25T18:00:00+05:30"
+    {
+      "match": "/api/v1/events/501/store/catalog",
+      "json": {
+        "items": []
+      }
     },
-    "ticket_type": null,
-    "full_name": "Meera Iyer",
-    "submitted_at": "2026-12-18T21:04:00+05:30",
-    "decided_at": null,
-    "decline_note": null,
-    "closed_reason": null,
-    "ticket_id": null,
-    "pay": null,
-    "answers_url": "/answers/505/edit?k=px-preview"
-   }
-  }
- ]
+    {
+      "match": "/ticket",
+      "json": {
+        "types": []
+      }
+    }
+  ],
+  "w11-3": [
+    {
+      "match": "/api/v1/events/info/503",
+      "json": {
+        "id": 503,
+        "name": "Flutter Forward Kochi",
+        "has_fee": true,
+        "fee": 299,
+        "reg_fee": 299,
+        "additional_details": []
+      }
+    },
+    {
+      "match": "/api/v1/events/503/store/catalog",
+      "json": {
+        "items": []
+      }
+    },
+    {
+      "match": "/discount-codes/check",
+      "json": {
+        "code": "EARLYGDG",
+        "ticket_type_id": 21,
+        "price": 299,
+        "discount": 100,
+        "amount": 199,
+        "free": false
+      }
+    },
+    {
+      "match": "/ticket-types",
+      "json": {
+        "types": [
+          {
+            "id": 21,
+            "name": "Student",
+            "description": "College ID at the door",
+            "price": 299,
+            "is_free": false,
+            "available": 12,
+            "status": "on_sale",
+            "waitlist": false
+          }
+        ],
+        "requires_choice": false,
+        "available": null,
+        "sold_out": false,
+        "waitlist": {
+          "enabled": false,
+          "offer_hours": 12,
+          "waiting": 0
+        },
+        "viewer_waitlist": []
+      }
+    }
+  ],
+  "w12-1": [
+    {
+      "match": "/events/tickets/GH-0412/",
+      "status": 404,
+      "json": {}
+    },
+    {
+      "match": "/api/v1/events/tickets/GH-0412",
+      "json": {
+        "id": 9001,
+        "ticket_id": "GH-0412",
+        "is_paid": true,
+        "actual_amount": 0,
+        "paid_amount": 0,
+        "user": {
+          "full_name": "Meera Iyer"
+        },
+        "event": {
+          "id": 501,
+          "name": "Build with AI: Gemini Hackathon",
+          "slug": "build-with-ai-gemini-hackathon",
+          "event_datetime": "2026-12-20T09:00:00+05:30",
+          "duration": 9,
+          "is_online": false,
+          "location_name": "Technopark Phase 3, Gate 2",
+          "location_link": null,
+          "has_fee": false,
+          "status": "published"
+        },
+        "ticket_revoked": false,
+        "answers_needed": null,
+        "can_cancel": true,
+        "cancel_deadline": "2026-12-19T09:00:00+05:30",
+        "cancel_refusal": null,
+        "transfer": {
+          "can_transfer": true,
+          "refusal": null,
+          "enabled": true,
+          "cutoff_at": "2026-12-19T09:00:00+05:30",
+          "pending": null,
+          "transferred_at": null,
+          "received_by_transfer": false
+        },
+        "checked_in": false,
+        "checked_in_at": null,
+        "online_join": null
+      }
+    },
+    {
+      "match": "/api/v1/posters/GH-0412",
+      "json": {
+        "available": true,
+        "moment": {
+          "key": "going",
+          "phrase": "I’m going"
+        },
+        "photo": null,
+        "formats": [
+          {
+            "key": "square",
+            "render": {
+              "status": "none"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "w12-3": [
+    {
+      "match": "/api/v1/tickets/transfer/mine/GH-0412",
+      "json": {
+        "can_transfer": true,
+        "refusal": null,
+        "enabled": true,
+        "cutoff_at": "2026-12-19T09:00:00+05:30",
+        "pending": null,
+        "transferred_at": null,
+        "received_by_transfer": false
+      }
+    }
+  ],
+  "w12-2": [
+    {
+      "match": "/api/v1/tickets/cancel/mine/GH-0412",
+      "json": {
+        "event": {
+          "id": 503,
+          "name": "Flutter Forward Kochi",
+          "slug": "flutter-forward-kochi",
+          "starts_at": "2027-01-09T10:00:00+05:30",
+          "poster": null
+        },
+        "attendee_name": "Meera Iyer",
+        "ticket_code_masked": "GH-••••-0412",
+        "ticket_label": "Student",
+        "cancellable": true,
+        "reason": null,
+        "refund": {
+          "paid": 199.0,
+          "fee": 0.0,
+          "refund": 199.0,
+          "note": "₹199 comes back to the account you paid from.",
+          "method": "upi"
+        },
+        "paid_cancel_until": "2027-01-02T23:59:00+05:30",
+        "cancel_deadline": "2027-01-02T23:59:00+05:30",
+        "organiser_email": "hello@gdgkochi.example.org"
+      }
+    }
+  ],
+  "w12-5": [
+    {
+      "match": "/api/v1/waitlist/offers/PxClaimToken0123456789abcdefghij",
+      "json": {
+        "id": "6f1c",
+        "status": "offered",
+        "event": {
+          "id": 501,
+          "slug": "build-with-ai-gemini-hackathon",
+          "name": "Build with AI: Gemini Hackathon",
+          "event_datetime": "2026-12-20T09:00:00+05:30",
+          "location_name": "Technopark",
+          "poster": null,
+          "club": {
+            "name": "GDG Cloud Trivandrum",
+            "slug": "gdg-cloud-trivandrum"
+          }
+        },
+        "ticket_type": {
+          "id": 11,
+          "name": "General",
+          "price": 0,
+          "currency": "INR"
+        },
+        "full_name": "Meera Iyer",
+        "email": "me•••@example.com",
+        "phone": null,
+        "expires_at": "2026-12-14T20:42:00+05:30",
+        "needs_email": false,
+        "needs_payment": false,
+        "registration_id": null
+      }
+    }
+  ],
+  "w12-6": [
+    {
+      "match": "/api/v1/registration-requests/PxRequestToken0123456789abcdefgh",
+      "json": {
+        "id": "9c2e",
+        "token": "PxRequestToken0123456789abcdefgh",
+        "status": "pending",
+        "event": {
+          "id": 505,
+          "slug": "civic-tech-hackathon",
+          "name": "Civic tech hackathon",
+          "event_datetime": "2027-01-30T09:00:00+05:30",
+          "location_name": "Kerala Startup Mission, Kalamassery",
+          "is_online": false,
+          "poster": null,
+          "club": {
+            "name": "Kochi Devs Collective",
+            "slug": "kochi-devs-collective"
+          },
+          "decide_by": "2027-01-25T18:00:00+05:30"
+        },
+        "ticket_type": null,
+        "full_name": "Meera Iyer",
+        "submitted_at": "2026-12-18T21:04:00+05:30",
+        "decided_at": null,
+        "decline_note": null,
+        "closed_reason": null,
+        "ticket_id": null,
+        "pay": null,
+        "answers_url": "/answers/505/edit?k=px-preview"
+      }
+    }
+  ],
+  "w11-5": [
+    {
+      "match": "/api/v1/posters/GH-0412",
+      "json": {
+        "available": true,
+        "moment": {
+          "key": "going",
+          "phrase": "I’m going"
+        },
+        "photo": null,
+        "formats": [
+          {
+            "key": "square",
+            "render": {
+              "status": "none"
+            }
+          }
+        ],
+        "referral": {
+          "url": "https://myo.app/e/gemini-hack/meera",
+          "top_n": 3,
+          "reward": "hoodie"
+        }
+      }
+    }
+  ],
+  "w11-7": [
+    {
+      "match": "/api/v1/events/info/501",
+      "json": {
+        "id": 501,
+        "name": "Build with AI: Gemini Hackathon",
+        "has_fee": false,
+        "fee": 0,
+        "additional_details": [],
+        "ticketing": {
+          "types": [
+            {
+              "id": 1,
+              "name": "General",
+              "description": null,
+              "price": 0,
+              "is_free": true,
+              "available": 0,
+              "status": "sold_out",
+              "waitlist": true,
+              "waiting": 39,
+              "next_position": 40
+            }
+          ],
+          "requires_choice": false,
+          "available": 0,
+          "sold_out": true,
+          "waitlist": {
+            "enabled": true,
+            "offer_hours": 12,
+            "waiting": 39,
+            "typical_openings": {
+              "low": 20,
+              "high": 40
+            }
+          },
+          "viewer_waitlist": [
+            {
+              "id": 91,
+              "ticket_type_id": 1,
+              "ticket_type_name": "General",
+              "status": "waiting",
+              "position": 39,
+              "joined_at": "2026-12-14T08:52:00+05:30"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "match": "/ticket-types",
+      "json": {
+        "types": [
+          {
+            "id": 1,
+            "name": "General",
+            "description": null,
+            "price": 0,
+            "is_free": true,
+            "available": 0,
+            "status": "sold_out",
+            "waitlist": true,
+            "waiting": 39,
+            "next_position": 40
+          }
+        ],
+        "requires_choice": false,
+        "available": 0,
+        "sold_out": true,
+        "waitlist": {
+          "enabled": true,
+          "offer_hours": 12,
+          "waiting": 39,
+          "typical_openings": {
+            "low": 20,
+            "high": 40
+          }
+        },
+        "viewer_waitlist": [
+          {
+            "id": 91,
+            "ticket_type_id": 1,
+            "ticket_type_name": "General",
+            "status": "waiting",
+            "position": 39,
+            "joined_at": "2026-12-14T08:52:00+05:30"
+          }
+        ]
+      }
+    }
+  ],
+  "w11-4": [
+    {
+      "match": "/api/v1/events/info/503",
+      "json": {
+        "id": 503,
+        "name": "Flutter Forward Kochi",
+        "has_fee": true,
+        "fee": 299,
+        "reg_fee": 299,
+        "additional_details": []
+      }
+    },
+    {
+      "match": "/api/v1/events/503/store/catalog",
+      "json": {
+        "items": []
+      }
+    },
+    {
+      "match": "/discount-codes/check",
+      "json": {
+        "code": "EARLYGDG",
+        "ticket_type_id": 21,
+        "price": 299,
+        "discount": 100,
+        "amount": 199,
+        "free": false
+      }
+    },
+    {
+      "match": "/ticket-types",
+      "json": {
+        "types": [
+          {
+            "id": 21,
+            "name": "Student",
+            "description": "College ID at the door",
+            "price": 299,
+            "is_free": false,
+            "available": 12,
+            "status": "on_sale",
+            "waitlist": false
+          }
+        ],
+        "requires_choice": false,
+        "available": null,
+        "sold_out": false,
+        "waitlist": {
+          "enabled": false,
+          "offer_hours": 12,
+          "waiting": 0
+        },
+        "viewer_waitlist": []
+      }
+    },
+    {
+      "match": "/registration/503/register",
+      "json": {
+        "ticket_id": "GH-0412",
+        "event_registration_id": 77,
+        "pay_amount": 299,
+        "hold_expires_at": "2026-12-14T09:10:00+05:30"
+      }
+    },
+    {
+      "match": "/payments/orders",
+      "json": {
+        "amount": 29900,
+        "razorpay_order_id": "order_px",
+        "key_id": "rzp_test_px"
+      }
+    }
+  ]
 }
