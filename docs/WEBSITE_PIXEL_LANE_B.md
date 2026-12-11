@@ -73,3 +73,22 @@ identical copy or an approved mask, mean ≤ 2.0, light and dark, a state counts
 - `POST /api/v1/event-alerts` accepting `{kind: "search", filters: {q}}` (a word alert).
 - Speaker talks (`GET /speakers/{slug}` → `talks.upcoming/past[]`): `room`, `city` (the event's), `slides_url`,
   `recording_url`; and `date` as the talk's own start time when it has a slot.
+
+## Resume here (stopped on the owner's word, 11 Dec)
+- Passing (6/6, 0 edges off): **W9.1, W9.2, W7.2** (W7.2 counts once Q-B2 is approved). Commit e522628.
+- Not started in code: W5.1, W5.2, W5.3, W6.1, W6.2, W6.3, W6.4 (refs are on disk; no previews, frames.txt rows or masks yet).
+- W5.1 findings (for the next session):
+  - Layout (desk): trail; "Browse by topic" Display 60/57 (36/36 tablet/phone); lede Body 16 `--dc-text`
+    "Events and clubs grouped by what you want to learn or build."; grid 4 × 282×300 cards, gap 24 (tablet 2 cols gap
+    20; phone 2 cols gap 10, cards hug their height); main gap 40/32/24; padding as W7.2.
+  - Topic Card: 1px line, r16; poster 200 tall, full card width; body padding 0 16 16, gap 4: name Display/S 26,
+    examples Body 14 `--dc-text` (fixture: the topic's description, "Web, apps, cloud, security"), count 12/600 teal
+    ("46 upcoming", or "Next: 9 Jan" — needs `next_event_at` on the topic, backend ask — or "Past events").
+  - Poster art = Figma's Poster component (Cover aspect, 600×200) in four themes cycling by index: Lime 44:455
+    (arcs), Sky 44:481 (sunburst), Ink 44:511 (rings), Slate 44:568 (dots). Constraints SCALE/SCALE: the 600×200 art
+    is stretched to the card's width with strokes NOT scaled → export each component as SVG (REST format=svg), use
+    preserveAspectRatio="none" + vector-effect="non-scaling-stroke". Dark: ink #242a28, blue #7fbbe8, Sky bg #151918,
+    dots #eef1ee / lime.
+  - The frame's grey line "Counts never show “0”: …" is a designer's note: don't render it; mask it and ask (Q-B6).
+- Tooling: `fdump.py` (frame tree via the nodes API), `rows.py` (per-band diff; ignores masks), `ink.py` (glyph rows)
+  were scratch scripts, not committed; the nodes endpoint is `GET /v1/files/HWxdE3fIrxxKkVdZvjIqLF/nodes?ids=`.
